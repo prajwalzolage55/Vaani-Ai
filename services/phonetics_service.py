@@ -9,7 +9,7 @@ Performs deterministic comparison between expected and produced sounds based on:
 
 from services.db_service import db_service
 
-# Classical Paninian Sutras for Sthāna
+# Classical Paninian Sutras for Sthāna (supports both ASCII & IAST key variants)
 SUTRAS = {
     "kanthya": "अकुहविसर्जनीयानां कण्ठः (Throat / Velum)",
     "talavya": "इचुयशानां तालु (Hard Palate)",
@@ -17,9 +17,13 @@ SUTRAS = {
     "dantya": "ऌतुलसानां दन्ताः (Upper Teeth / Dental)",
     "oshthya": "उपूपध्मानीयानामोष्ठौ (Lips / Labial)",
     "kanthatālavya": "एदैतोः कण्ठतालु (Throat & Palate)",
+    "kanthatalavya": "एदैतोः कण्ठतालु (Throat & Palate)",
     "kanthoṣṭhya": "ओदौतोः कण्ठोष्ठम् (Throat & Lips)",
+    "kanthoshthya": "ओदौतोः कण्ठोष्ठम् (Throat & Lips)",
     "dantoṣṭhya": "वकारस्य दन्तोष्ठम् (Teeth & Lips / Labiodental)",
-    "nasikya": "ञमङणननां नासिका च (Nasal Resonator)"
+    "dantoshthya": "वकारस्य दन्तोष्ठम् (Teeth & Lips / Labiodental)",
+    "nasikya": "ञमङणननां नासिका च (Nasal Resonator)",
+    "nasika": "नासिकानुस्वारस्य (Nasal Resonator)",
 }
 
 STHANA_NAMES_DEVA = {
@@ -29,9 +33,13 @@ STHANA_NAMES_DEVA = {
     "dantya": "दन्त्य (Dantya)",
     "oshthya": "ओष्ठ्य (Oṣṭhya)",
     "kanthatālavya": "कण्ठतालव्य (Kaṇṭhatālavya)",
+    "kanthatalavya": "कण्ठतालव्य (Kaṇṭhatālavya)",
     "kanthoṣṭhya": "कण्ठोष्ठ्य (Kaṇṭhoṣṭhya)",
+    "kanthoshthya": "कण्ठोष्ठ्य (Kaṇṭhoṣṭhya)",
     "dantoṣṭhya": "दन्तोष्ठ्य (Dantoṣṭhya)",
-    "nasikya": "नासिक्य (Nāsikya)"
+    "dantoshthya": "दन्तोष्ठ्य (Dantoṣṭhya)",
+    "nasikya": "नासिक्य (Nāsikya)",
+    "nasika": "नासिक्य (Nāsikya)",
 }
 
 class PhoneticsService:
@@ -45,6 +53,8 @@ class PhoneticsService:
         if expected_char == heard_char:
             sound = db_service.get_sound(expected_char)
             sthana = sound.get("sthana", "") if sound else ""
+            sthana_label = STHANA_NAMES_DEVA.get(sthana, sound.get("sthana_name", sthana) if sound else sthana)
+            sutra_text = SUTRAS.get(sthana, sound.get("sutra", "") if sound else "")
             return {
                 "expected_char": expected_char,
                 "heard_char": heard_char,
@@ -54,12 +64,16 @@ class PhoneticsService:
                 "ghosha_match": True,
                 "expected_sthana": sthana,
                 "heard_sthana": sthana,
-                "expected_sthana_name": STHANA_NAMES_DEVA.get(sthana, sthana),
-                "heard_sthana_name": STHANA_NAMES_DEVA.get(sthana, sthana),
-                "expected_sutra": SUTRAS.get(sthana, ""),
+                "expected_sthana_name": sthana_label,
+                "heard_sthana_name": sthana_label,
+                "expected_sutra": sutra_text,
                 "shiksha_rule": sound.get("sutra", "") if sound else "",
                 "difference_summary": "शुद्ध उच्चारणम् (Accurate Pāṇinian Articulation)",
-                "corrective_tip": f"उत्तमम्! '{expected_char}' was pronounced accurately with proper Sthāna ({STHANA_NAMES_DEVA.get(sthana, sthana)})."
+                "corrective_tip": (
+                    f"उत्तमम्! '{expected_char}' was pronounced accurately with proper Sthāna ({sthana_label})."
+                    if sthana_label
+                    else f"उत्तमम्! '{expected_char}' was pronounced accurately."
+                )
             }
 
         exp_sound = db_service.get_sound(expected_char)

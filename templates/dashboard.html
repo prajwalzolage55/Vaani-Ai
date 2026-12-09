@@ -2,6 +2,11 @@
 
 {% block title %}VaaniAI - Student Dashboard & IKS Analytics{% endblock %}
 
+{% block extra_head %}
+  <!-- Chart.js loaded only on Dashboard -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+{% endblock %}
+
 {% block content %}
 <!-- Dashboard Header -->
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 2rem;">
@@ -54,6 +59,10 @@
   </div>
   <div style="position: relative; height: 260px; width: 100%;">
     <canvas id="progressChart"></canvas>
+    <div id="chart-empty-state" class="chart-empty-overlay" style="display: none;">
+      <div style="font-weight: 700; color: var(--text-primary); margin-bottom: 0.25rem;">No pronunciation scores yet</div>
+      <div style="font-size: 0.88rem;">Complete your first exercise in Practice or Free Mode to plot your learning curve.</div>
+    </div>
   </div>
 </div>
 
@@ -89,7 +98,7 @@
         <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>
         </svg>
-        <span>Clear History (इतिहास निष्कासनम्)</span>
+        <span>Clear History</span>
       </button>
     </div>
   </div>
@@ -222,7 +231,7 @@
         <span>Delete This Record</span>
       </button>
       <button id="modal-btn-done" class="btn btn-secondary" style="font-size: 0.9rem;">
-        <span>Close Report (पिधत्ताम्)</span>
+        <span>Close Report</span>
       </button>
     </div>
   </div>
@@ -252,7 +261,7 @@
     <div class="history-modal-footer" style="padding-top: 0.75rem;">
       <button id="confirm-btn-cancel" class="btn btn-secondary" style="font-size: 0.9rem;">Cancel</button>
       <button id="confirm-btn-ok" class="btn btn-primary" style="background: var(--status-error); border-color: var(--status-error); font-size: 0.9rem;">
-        Yes, Delete (निष्कास्यताम्)
+        Yes, Delete
       </button>
     </div>
   </div>

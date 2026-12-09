@@ -11,6 +11,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const audioPreview = document.getElementById("free-audio-preview");
   const previewPlayer = document.getElementById("free-preview-player");
   const btnSubmit = document.getElementById("free-btn-submit");
+  const btnSample = document.getElementById("free-btn-sample");
+  const btnBackRecord = document.getElementById("free-btn-back-record");
+  const btnBackTranscribe = document.getElementById("free-btn-back-transcribe");
   const btnIdentify = document.getElementById("free-btn-identify");
   const btnAnalyze = document.getElementById("free-btn-analyze");
   const btnRestart = document.getElementById("free-btn-restart");
@@ -33,13 +36,17 @@ document.addEventListener("DOMContentLoaded", () => {
   let audioBlob = null;
   let currentAudioUrl = null;
   let audioToken = "";  // server-side reference to saved audio
+  let demoModeActive = false;
   let heardText = "";
   let heardTransliteration = "";
   let intendedText = "";
 
-  // Sthana diagram
+  // Sthana diagram (configured for Free Mode's banner element IDs)
   if (typeof SthanaDiagram !== "undefined") {
-    SthanaDiagram.init("free-sthana-diagram");
+    SthanaDiagram.init("free-sthana-diagram", {
+      bannerTitleId: "free-sthana-name",
+      bannerSutraId: "free-sthana-sutra"
+    });
   }
 
   // ── Step Navigation ──────────────────────────────────────
@@ -118,47 +125,70 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // ── STEP 1→2: Submit audio for transcription (Pass 1) ───
-  if (btnSubmit) {
-    btnSubmit.addEventListener("click", async () => {
-      if (!audioBlob) return showError("No recording found. Please record first.");
+  async function submitPass1(useDemo = false) {
+    if (!useDemo && !audioBlob) return showError("No recording found. Please record first.");
 
-      showLoading("Uploading audio to Gemini...");
-      setTimeout(() => { if (loadingStep) loadingStep.textContent = "Transcribing phonemes (Pass 1)..."; }, 800);
+    demoModeActive = useDemo;
+    showLoading(useDemo ? "Loading sample recitation..." : "Uploading audio to Gemini...");
+    setTimeout(() => { if (loadingStep) loadingStep.textContent = "Transcribing phonemes (Pass 1)..."; }, 800);
 
-      try {
-        const formData = new FormData();
+    try {
+      const formData = new FormData();
+      if (useDemo) {
+        formData.append("force_demo", "true");
+      } else {
         formData.append("audio", audioBlob, "free_speech.webm");
-
-        const res = await fetch("/api/free/transcribe", { method: "POST", body: formData });
-        const data = await res.json();
-
-        if (!data.success) throw new Error(data.error || "Transcription failed");
-
-        heardText = data.heard_text || "";
-        heardTransliteration = data.heard_transliteration || "";
-        audioToken = data.audio_token || "";
-
-        if (!heardText) throw new Error("Could not detect any speech. Please speak louder and try again.");
-
-        // Show Pass 1 result
-        const heardEl = document.getElementById("free-heard-text");
-        const translitEl = document.getElementById("free-heard-translit");
-        const clarityBar = document.getElementById("free-clarity-bar");
-        const clarityVal = document.getElementById("free-clarity-val");
-
-        if (heardEl) heardEl.textContent = heardText;
-        if (translitEl) translitEl.textContent = heardTransliteration;
-        if (clarityBar) clarityBar.style.width = `${data.clarity || 0}%`;
-        if (clarityVal) clarityVal.textContent = `${data.clarity || 0}%`;
-
-        activateStep(2);
-        showPanel(panelTranscribe);
-
-      } catch (err) {
-        showError(`Transcription failed: ${err.message}`);
-      } finally {
-        hideLoading();
       }
+
+      const res = await API.authFetch("/api/free/transcribe", { method: "POST", body: formData });
+      const data = await res.json();
+
+      if (!data.success) throw new Error(data.error || "Transcription failed");
+
+      heardText = data.heard_text || "";
+      heardTransliteration = data.heard_transliteration || "";
+      audioToken = data.audio_token || "";
+      if (data.demo_mode) demoModeActive = true;
+
+      if (!heardText) throw new Error("Could not detect any speech. Please speak louder and try again.");
+
+      // Show Pass 1 result
+      const heardEl = document.getElementById("free-heard-text");
+      const translitEl = document.getElementById("free-heard-translit");
+      const clarityBar = document.getElementById("free-clarity-bar");
+      const clarityVal = document.getElementById("free-clarity-val");
+
+      if (heardEl) heardEl.textContent = heardText;
+      if (translitEl) translitEl.textContent = heardTransliteration;
+      if (clarityBar) clarityBar.style.width = `${data.clarity || 0}%`;
+      if (clarityVal) clarityVal.textContent = `${data.clarity || 0}%`;
+
+      activateStep(2);
+      showPanel(panelTranscribe);
+
+    } catch (err) {
+      showError(`Transcription failed: ${err.message}`);
+    } finally {
+      hideLoading();
+    }
+  }
+
+  if (btnSubmit) {
+    btnSubmit.addEventListener("click", () => submitPass1(false));
+  }
+  if (btnSample) {
+    btnSample.addEventListener("click", () => submitPass1(true));
+  }
+  if (btnBackRecord) {
+    btnBackRecord.addEventListener("click", () => {
+      activateStep(1);
+      showPanel(panelRecord);
+    });
+  }
+  if (btnBackTranscribe) {
+    btnBackTranscribe.addEventListener("click", () => {
+      activateStep(2);
+      showPanel(panelTranscribe);
     });
   }
 
@@ -171,10 +201,10 @@ document.addEventListener("DOMContentLoaded", () => {
       setTimeout(() => { if (loadingStep) loadingStep.textContent = "Consulting Vedic corpus & IKS knowledge base..."; }, 1000);
 
       try {
-        const res = await fetch("/api/free/identify", {
+        const res = await API.authFetch("/api/free/identify", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ heard_text: heardText, audio_token: audioToken })
+          body: JSON.stringify({ heard_text: heardText, audio_token: audioToken, force_demo: demoModeActive })
         });
         const data = await res.json();
 
@@ -196,10 +226,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (iksPanel && iksDetails && Object.keys(iks).length > 0) {
           let iksHtml = "";
-          if (iks.vedanga_context) iksHtml += `<div style="display: flex; align-items: flex-start; gap: 0.4rem; margin-bottom: 0.4rem;">${Icons.book("ui-icon ui-icon-sm")} <div><strong>Vedāṅga Context:</strong> ${iks.vedanga_context}</div></div>`;
-          if (iks.chandas) iksHtml += `<div style="display: flex; align-items: flex-start; gap: 0.4rem; margin-bottom: 0.4rem;">${Icons.ruler("ui-icon ui-icon-sm")} <div><strong>Chandas (Meter):</strong> ${iks.chandas}</div></div>`;
-          if (iks.key_phonetic_features) iksHtml += `<div style="display: flex; align-items: flex-start; gap: 0.4rem; margin-bottom: 0.4rem;">${Icons.target("ui-icon ui-icon-sm")} <div><strong>Key Phonetic Features:</strong> ${iks.key_phonetic_features}</div></div>`;
-          if (iks.spiritual_significance) iksHtml += `<div style="display: flex; align-items: flex-start; gap: 0.4rem;">${Icons.lotus("ui-icon ui-icon-sm")} <div><strong>Spiritual Significance:</strong> ${iks.spiritual_significance}</div></div>`;
+          if (iks.vedanga_context) iksHtml += `<div style="display: flex; align-items: flex-start; gap: 0.4rem; margin-bottom: 0.4rem;">${Icons.book("ui-icon ui-icon-sm")} <div><strong>Vedāṅga Context:</strong> ${escapeHtml(iks.vedanga_context)}</div></div>`;
+          if (iks.chandas) iksHtml += `<div style="display: flex; align-items: flex-start; gap: 0.4rem; margin-bottom: 0.4rem;">${Icons.ruler("ui-icon ui-icon-sm")} <div><strong>Chandas (Meter):</strong> ${escapeHtml(iks.chandas)}</div></div>`;
+          if (iks.key_phonetic_features) iksHtml += `<div style="display: flex; align-items: flex-start; gap: 0.4rem; margin-bottom: 0.4rem;">${Icons.target("ui-icon ui-icon-sm")} <div><strong>Key Phonetic Features:</strong> ${escapeHtml(iks.key_phonetic_features)}</div></div>`;
+          if (iks.spiritual_significance) iksHtml += `<div style="display: flex; align-items: flex-start; gap: 0.4rem;">${Icons.lotus("ui-icon ui-icon-sm")} <div><strong>Spiritual Significance:</strong> ${escapeHtml(iks.spiritual_significance)}</div></div>`;
 
           if (iksHtml) {
             iksDetails.innerHTML = iksHtml;
@@ -236,7 +266,7 @@ document.addEventListener("DOMContentLoaded", () => {
       setTimeout(() => { if (loadingStep) loadingStep.textContent = "Applying Pāṇinīya Śikṣā rules (Sthāna & Prayatna)..."; }, 2500);
 
       try {
-        const res = await fetch("/api/free/analyze", {
+        const res = await API.authFetch("/api/free/analyze", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -301,13 +331,10 @@ document.addEventListener("DOMContentLoaded", () => {
         box.style.cursor = "pointer";
         box.addEventListener("click", () => {
           const meta = cr.feedback?.expected_meta;
-          if (meta && meta.sthana && typeof SthanaDiagram !== "undefined") {
-            SthanaDiagram.highlight(meta.sthana, meta.sthana_name);
-            // Update banner
-            const nameEl = document.getElementById("free-sthana-name");
-            const sutraEl = document.getElementById("free-sthana-sutra");
-            if (nameEl) nameEl.textContent = meta.sthana_name || meta.sthana;
-            if (sutraEl) sutraEl.textContent = meta.sutra || "";
+          const sthanaKey = meta?.sthana || cr.feedback?.expected_sthana;
+          const sthanaLabel = meta?.sthana_name || cr.feedback?.expected_sthana_name;
+          if (sthanaKey && typeof SthanaDiagram !== "undefined") {
+            SthanaDiagram.highlight(sthanaKey, sthanaLabel);
           }
         });
         charContainer.appendChild(box);
@@ -335,19 +362,24 @@ document.addEventListener("DOMContentLoaded", () => {
           const div = document.createElement("div");
           div.className = "error-item";
           div.style.cursor = "pointer";
+          const safeExp = escapeHtml(err.expected_char || "?");
+          const safeHrd = escapeHtml(err.heard_char || "?");
+          const safeDiff = escapeHtml(err.difference_summary || "Phonetic Deviation");
+          const safeTip = escapeHtml(err.corrective_tip || "");
+          const safeSutra = escapeHtml(err.expected_sutra || "");
           div.innerHTML = `
             <div class="error-title">
               <span class="deva-text" style="display: inline-flex; align-items: center; gap: 0.35rem;">
-                <span>दोष ${idx + 1}:</span> <strong>${err.expected_char || "?"}</strong> ${Icons.arrowRight("ui-icon ui-icon-sm")} <strong>${err.heard_char || "?"}</strong>
+                <span>दोष ${idx + 1}:</span> <strong>${safeExp}</strong> ${Icons.arrowRight("ui-icon ui-icon-sm")} <strong>${safeHrd}</strong>
               </span>
               <span class="badge-demo" style="background: var(--status-error-bg); color: var(--status-error); border-color: var(--status-error-border);">
-                ${err.difference_summary || "Phonetic Deviation"}
+                ${safeDiff}
               </span>
             </div>
-            <div class="error-sub">${err.corrective_tip || ""}</div>
-            ${err.expected_sutra ? `
+            <div class="error-sub">${safeTip}</div>
+            ${safeSutra ? `
               <div style="margin-top: 0.5rem; font-size: 0.85rem; color: var(--accent-gold-dark); font-weight: 700; display: flex; align-items: center; gap: 0.35rem;">
-                ${Icons.book("ui-icon ui-icon-sm")} <span>पाणिनिसूत्रम्:</span> <span class="deva-text" style="color: var(--text-primary);">${err.expected_sutra}</span>
+                ${Icons.book("ui-icon ui-icon-sm")} <span>पाणिनिसूत्रम्:</span> <span class="deva-text" style="color: var(--text-primary);">${safeSutra}</span>
               </div>
             ` : ""}
           `;

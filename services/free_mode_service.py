@@ -262,8 +262,8 @@ def analyze_free_mode(heard_text, intended_text, gemini_recheck_segments=None):
     # Composite score using Shiksha scoring
     composite_score = ScoringService.calculate_composite_score(char_results, raw_score)
     
-    # Overall tip
-    if composite_score >= 95:
+    # Overall tip: never claim perfection if any phonetic error was detected
+    if not errors and composite_score >= 95:
         tip = "उत्कृष्टम्! Your pronunciation excellently matches the standard Pāṇinian articulation."
     elif errors:
         first_err = errors[0]

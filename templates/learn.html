@@ -1,0 +1,731 @@
+{% extends "base.html" %}
+
+{% block title %}VaaniAI - Sanskrit Study Hub &amp; Vedic Heritage{% endblock %}
+
+{% block content %}
+<div class="section-head-wrap" style="margin-top: 0.5rem; margin-bottom: 2rem;">
+  <div class="section-tagline">Study Hub &amp; Heritage</div>
+  <h1 class="hero-epic-title" style="font-size: clamp(1.9rem, 4vw, 2.7rem); margin-bottom: 0.5rem;">
+    Sanskrit <span class="gradient-text">Study Hub</span> &amp; Vedic Gallery
+  </h1>
+  <p class="section-desc">
+    Explore classical Sandhi rules, noun declensions, verb conjugations, pronunciation pitfalls, and historical manuscripts.
+  </p>
+</div>
+
+<!-- ==========================================================================
+     VEDIC ART & HISTORICAL SANSKRIT MANUSCRIPTS GALLERY
+     Aesthetic Imagery inspired by Pinterest & Ancient Sanskrit Heritage
+     ========================================================================== -->
+<section id="vedic-gallery" class="vedic-gallery-section">
+  <div class="section-head-wrap" style="margin-bottom: 1.5rem;">
+    <div class="pitch-pill gold" style="margin-bottom: 0.5rem;">
+      <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      <span>Vedic Aesthetics &amp; Historical Manuscripts</span>
+    </div>
+    <h2 class="section-title">The Art &amp; Heritage of Sanskrit (संस्कृत सौन्दर्यम्)</h2>
+    <p class="section-desc">
+      From modern minimalist Devanagari typography to thousand-year-old preserved palm-leaf folios, 
+      explore the visual and spiritual heritage of the <em>Śikṣā Vedāṅga</em>.
+    </p>
+  </div>
+
+  <div class="vedic-art-grid">
+    <!-- Card 1: Pinterest Sanskrit Typography & Lotus Emblem -->
+    <div class="vedic-art-card">
+      <div class="art-media-wrap">
+        <span class="art-badge-tag gold">Pinterest Aesthetic</span>
+        <img src="{{ url_for('static', filename='images/sanskrit_minimal_badge.jpg') }}" alt="Sanskrit Minimalist Lotus Typography" loading="lazy" decoding="async">
+      </div>
+      <div class="art-card-body">
+        <h4 class="art-card-title">संस्कृतम् • Minimalist Typography</h4>
+        <p class="art-card-desc">
+          Modern aesthetic Sanskrit wordmark emphasizing the distinctive horizontal <em>shirorekha</em> 
+          and sacred geometric lotus emblem, blending Scandinavian minimalism with Vedic precision.
+        </p>
+        <div class="art-card-meta">
+          <span>Aesthetic Typography</span>
+          <span style="color: var(--brand-primary); font-weight: 700;">Wordmark Design</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2: Authentic Rigveda Manuscript -->
+    <div class="vedic-art-card">
+      <div class="art-media-wrap cover-mode">
+        <span class="art-badge-tag">Rigveda Folio</span>
+        <img src="{{ url_for('static', filename='images/rigveda_manuscript.jpg') }}" alt="Historical Rigveda Sanskrit Devanagari Manuscript" loading="lazy" decoding="async">
+      </div>
+      <div class="art-card-body">
+        <h4 class="art-card-title">ऋग्वेद पाण्डुलिपि • Vedic Manuscript</h4>
+        <p class="art-card-desc">
+          High-resolution photograph of an authentic preserved Sanskrit Rigveda folio in classical Devanagari, 
+          featuring sacred musical accents (उदात्त, अनुदात्त, स्वरित) required for canonical Vedic recitation.
+        </p>
+        <div class="art-card-meta">
+          <span>Historical Archive</span>
+          <span style="color: var(--accent-gold-dark); font-weight: 700;">Lalchand Library</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3: Lord Shiva Nataraja (Origin of Shiva Sutras) -->
+    <div class="vedic-art-card">
+      <div class="art-media-wrap cover-mode">
+        <span class="art-badge-tag gold">British Museum</span>
+        <img src="{{ url_for('static', filename='images/nataraja_shiva.jpg') }}" alt="Lord Shiva Nataraja Bronze Sculpture at British Museum" loading="lazy" decoding="async">
+      </div>
+      <div class="art-card-body">
+        <h4 class="art-card-title">नटराज • The Damaru of Shiva</h4>
+        <p class="art-card-desc">
+          Famous 1100 CE Chola bronze sculpture of Lord Shiva Nataraja at the British Museum. 
+          His upper right hand holds the sacred Damaru whose 14 acoustic beats revealed the 14 Shiva Sūtras.
+        </p>
+        <div class="art-card-meta">
+          <span>1100 CE Chola Bronze</span>
+          <span style="color: var(--brand-primary); font-weight: 700;">14 Shiva Sūtras</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 4: Ancient Rigveda Palm-Leaf Manuscript -->
+    <div class="vedic-art-card">
+      <div class="art-media-wrap cover-mode">
+        <span class="art-badge-tag">Palm-Leaf MS</span>
+        <img src="{{ url_for('static', filename='images/vedic_palmleaf_manuscript.jpg') }}" alt="Ancient Sanskrit Palm Leaf Manuscript MS 2097" loading="lazy" decoding="async">
+      </div>
+      <div class="art-card-body">
+        <h4 class="art-card-title">तालपत्र पाण्डुलिपि • Rigveda MS 2097</h4>
+        <p class="art-card-desc">
+          Historical long-strip palm-leaf folio preserving ancient Sanskrit verses with commentary, 
+          reflecting millennia of rigorous oral and scribal transmission across Indian universities.
+        </p>
+        <div class="art-card-meta">
+          <span>Vedic University Heritage</span>
+          <span style="color: var(--status-clean); font-weight: 700;">Palm-Leaf Archive</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 5: Sacred Sthana Geometry Graphic -->
+    <div class="vedic-art-card">
+      <div class="art-media-wrap">
+        <span class="art-badge-tag gold">IKS Science</span>
+        <img src="{{ url_for('static', filename='images/sthana_sacred_geometry.svg') }}" alt="Articulatory Sthana Sacred Geometry" loading="lazy" decoding="async">
+      </div>
+      <div class="art-card-body">
+        <h4 class="art-card-title">स्थान विन्यास • The 5 Vocal Sites</h4>
+        <p class="art-card-desc">
+          Minimalist graphic mapping the 5 canonical anatomical sound gates: 
+          Kaṇṭha (throat), Tālu (hard palate), Mūrdhā (palate roof), Danta (teeth), and Oṣṭha (lips).
+        </p>
+        <div class="art-card-meta">
+          <span>Pāṇinīya Śikṣā</span>
+          <span style="color: var(--accent-gold-dark); font-weight: 700;">Anatomical Nodes</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 6: Shiva Damaru Sound Frequencies -->
+    <div class="vedic-art-card">
+      <div class="art-media-wrap">
+        <span class="art-badge-tag">Acoustic Origin</span>
+        <img src="{{ url_for('static', filename='images/shiva_damaru_sound.svg') }}" alt="Shiva Damaru Sound Frequencies Graphic" loading="lazy" decoding="async">
+      </div>
+      <div class="art-card-body">
+        <h4 class="art-card-title">नादब्रह्म • Sound Frequency Matrix</h4>
+        <p class="art-card-desc">
+          Acoustic waveform model illustrating how the Damaru's percussion generated the 14 Maheshwara Sutras, 
+          forming the world's first algorithmic phonetic classification table.
+        </p>
+        <div class="art-card-meta">
+          <span>Nāda Brahma</span>
+          <span style="color: var(--brand-primary); font-weight: 700;">Pāṇinian Grammar</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==========================================================================
+     COMPLETE SANSKRIT MASTER NOTES & STUDY HUB (शिक्षा ज्ञानकोश)
+     "How to Learn Sanskrit & Complete Study Notes"
+     ========================================================================== -->
+<section id="sanskrit-notes" class="notes-container">
+  <div class="section-head-wrap" style="margin-bottom: 1.75rem;">
+    <div class="pitch-pill" style="margin-bottom: 0.5rem;">
+      <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10"/><path d="M6 10h10"/></svg>
+      <span>शिक्षा ज्ञानकोश • Comprehensive Reference Hub</span>
+    </div>
+    <h2 class="section-title">How to Learn Sanskrit: Master Study Notes</h2>
+    <p class="section-desc">
+      A complete pedagogical blueprint from phonetic mastery to Vedic shloka recitation. 
+      Navigate the tabs below to explore roadmaps, Sandhi rules, Vibhakti case matrices, and critical pronunciation pitfalls.
+    </p>
+  </div>
+
+  <!-- Note Navigation Tabs -->
+  <div class="notes-nav-pills">
+    <button class="note-tab-btn active" data-pane="pane-roadmap">
+      <span>🗺️ 4-Step Learning Roadmap</span>
+    </button>
+    <button class="note-tab-btn" data-pane="pane-sandhi">
+      <span>🔀 सन्धि (Sandhi Rules Simplified)</span>
+    </button>
+    <button class="note-tab-btn" data-pane="pane-vibhakti">
+      <span>📊 विभक्ति (8 Noun Cases - राम शब्द)</span>
+    </button>
+    <button class="note-tab-btn" data-pane="pane-dhatu">
+      <span>⚡ धातुरूप (Verb Tenses - पठ् धातु)</span>
+    </button>
+    <button class="note-tab-btn" data-pane="pane-pitfalls">
+      <span>🎯 5 Fatal Pronunciation Pitfalls</span>
+    </button>
+    <button class="note-tab-btn" data-pane="pane-shiva-code">
+      <span>📜 माहेश्वर सूत्रम् (Cosmic Alphabet Code)</span>
+    </button>
+  </div>
+
+  <!-- Note Panes -->
+  <div class="notes-panes-wrap">
+    
+    <!-- PANE 1: 4-STEP ROADMAP -->
+    <div id="pane-roadmap" class="note-pane active">
+      <div style="margin-bottom: 1.5rem;">
+        <h3 class="classical-heading" style="font-size: 1.35rem; margin-bottom: 0.4rem;">
+          शुरुआत से श्लोक तक: The 4-Stage Sanskrit Mastery Path
+        </h3>
+        <p style="color: var(--text-secondary); font-size: 0.92rem;">
+          Unlike European languages, Sanskrit is <strong>100% phonetic</strong> (यथा लिखितं तथा पठितम् - What is written is what is spoken). 
+          Follow this systematic sequence used for millennia in canonical Gurukulas.
+        </p>
+      </div>
+
+      <div class="roadmap-timeline">
+        <!-- Step 1 -->
+        <div class="roadmap-card">
+          <span class="roadmap-step-badge">Stage 1 • चरणम् १</span>
+          <h4>वर्णज्ञान व स्थान (Phonetics)</h4>
+          <p>Master the exact anatomical origin (Sthāna) of each sound before learning spelling.</p>
+          <ul>
+            <li>Isolate Kaṇṭha (throat) from Oṣṭha (lips)</li>
+            <li>Master Dental 'त' vs Retroflex 'ट'</li>
+            <li>Understand 1-Mātrā vs 2-Mātrā timing</li>
+            <li>Eliminate mother-tongue phonetic bias</li>
+          </ul>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="roadmap-card">
+          <span class="roadmap-step-badge">Stage 2 • चरणम् २</span>
+          <h4>सन्धि विज्ञान (Sound Junctions)</h4>
+          <p>Learn how adjacent sounds merge organically to preserve poetic metre and ease of speech.</p>
+          <ul>
+            <li>Svara Sandhi (Dīrgha, Guṇa, Vṛddhi)</li>
+            <li>Yaṇ Sandhi (इ + अ = य्)</li>
+            <li>Visarga Sandhi (नमः + ते = नमस्ते)</li>
+            <li>Avagraha ( ऽ ) elision rules</li>
+          </ul>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="roadmap-card">
+          <span class="roadmap-step-badge">Stage 3 • चरणम् ३</span>
+          <h4>पद परिचय (Nouns & Verbs)</h4>
+          <p>Learn the 8 Vibhaktis (noun case endings) and verb roots across the primary Lakāras.</p>
+          <ul>
+            <li>अकारान्त पुंल्लिङ्ग (राम शब्द)</li>
+            <li>आकारान्त स्त्रीलिङ्ग (रमा शब्द)</li>
+            <li>लट् लकार (Present: पठति, पठतः, पठन्ति)</li>
+            <li>लृट् लकार (Future: पठिष्यति)</li>
+          </ul>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="roadmap-card">
+          <span class="roadmap-step-badge">Stage 4 • चरणम् ४</span>
+          <h4>अन्वय व श्लोकपाठ (Metre & Chhandas)</h4>
+          <p>Synthesize sentence order (अन्वय) and recite sacred verses in classical metres.</p>
+          <ul>
+            <li>Anuṣṭubh Metre (8+8+8+8 = 32 syllables)</li>
+            <li>Correct pause at Yati (यति विराम)</li>
+            <li>Gāyatrī and Triṣṭubh recitation</li>
+            <li>Bhagavad Gītā chanting fluency</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANE 2: SANDHI RULES -->
+    <div id="pane-sandhi" class="note-pane">
+      <div style="margin-bottom: 1.5rem;">
+        <h3 class="classical-heading" style="font-size: 1.35rem; margin-bottom: 0.4rem;">
+          सन्धि नियम (Sandhi Rules Simplified)
+        </h3>
+        <p style="color: var(--text-secondary); font-size: 0.92rem;">
+          Sandhi (euphonic combination) is the biological flow of vocal organs when two phonemes meet without pause.
+        </p>
+      </div>
+
+      <div class="sandhi-grid">
+        <!-- Dirgha Sandhi -->
+        <div class="sandhi-card">
+          <span class="pitch-pill" style="font-size: 0.72rem; margin-bottom: 0.4rem;">अकः सवर्णे दीर्घः</span>
+          <h4 style="font-size: 1.1rem; color: var(--text-primary); font-weight: 800;">१. सवर्णदीर्घ सन्धि (Dīrgha Sandhi)</h4>
+          <p style="font-size: 0.85rem; color: var(--text-secondary); margin: 0.35rem 0;">When two similar vowels meet, they merge into their corresponding long vowel.</p>
+          <div class="sandhi-formula">अ / आ + अ / आ = आ &bull; इ + इ = ई</div>
+          <div class="sandhi-example">
+            <strong>उदा.</strong> विद्या + आलयः = <strong>विद्यालयः</strong><br>
+            <strong>उदा.</strong> हिम + आलयः = <strong>हिमालयः</strong> &bull; गिरि + ईशः = <strong>गिरीशः</strong>
+          </div>
+        </div>
+
+        <!-- Guna Sandhi -->
+        <div class="sandhi-card">
+          <span class="pitch-pill" style="font-size: 0.72rem; margin-bottom: 0.4rem;">आद्गुणः</span>
+          <h4 style="font-size: 1.1rem; color: var(--text-primary); font-weight: 800;">२. गुण सन्धि (Guṇa Sandhi)</h4>
+          <p style="font-size: 0.85rem; color: var(--text-secondary); margin: 0.35rem 0;">When 'अ' or 'आ' is followed by 'इ', 'उ', or 'ऋ', they turn into 'ए', 'ओ', and 'अर्'.</p>
+          <div class="sandhi-formula">अ + इ = ए &bull; अ + उ = ओ &bull; अ + ऋ = अर्</div>
+          <div class="sandhi-example">
+            <strong>उदा.</strong> महा + ईशः = <strong>महेशः</strong><br>
+            <strong>उदा.</strong> सूर्य + उदयः = <strong>सूर्योदयः</strong> &bull; महा + ऋषिः = <strong>महर्षिः</strong>
+          </div>
+        </div>
+
+        <!-- Vriddhi Sandhi -->
+        <div class="sandhi-card">
+          <span class="pitch-pill" style="font-size: 0.72rem; margin-bottom: 0.4rem;">वृद्धिरेचि</span>
+          <h4 style="font-size: 1.1rem; color: var(--text-primary); font-weight: 800;">३. वृद्धि सन्धि (Vṛddhi Sandhi)</h4>
+          <p style="font-size: 0.85rem; color: var(--text-secondary); margin: 0.35rem 0;">When 'अ' or 'आ' is followed by 'ए' / 'ऐ' or 'ओ' / 'औ', they turn into 'ऐ' and 'औ'.</p>
+          <div class="sandhi-formula">अ + ए = ऐ &bull; अ + ओ = औ</div>
+          <div class="sandhi-example">
+            <strong>उदा.</strong> सदा + एव = <strong>सदैव</strong><br>
+            <strong>उदा.</strong> महा + औषधिः = <strong>महौषधिः</strong> &bull; एक + एकम् = <strong>एकैकम्</strong>
+          </div>
+        </div>
+
+        <!-- Yan Sandhi -->
+        <div class="sandhi-card">
+          <span class="pitch-pill" style="font-size: 0.72rem; margin-bottom: 0.4rem;">इको यणचि</span>
+          <h4 style="font-size: 1.1rem; color: var(--text-primary); font-weight: 800;">४. यण् सन्धि (Yaṇ Sandhi)</h4>
+          <p style="font-size: 0.85rem; color: var(--text-secondary); margin: 0.35rem 0;">When 'इ', 'उ', or 'ऋ' are followed by a dissimilar vowel, they become 'य्', 'व्', or 'र्'.</p>
+          <div class="sandhi-formula">इ + स्वर = य् &bull; उ + स्वर = व्</div>
+          <div class="sandhi-example">
+            <strong>उदा.</strong> यदि + अपि = <strong>यद्यपि</strong><br>
+            <strong>उदा.</strong> सु + आगतम् = <strong>स्वागतम्</strong> &bull; इति + आदि = <strong>इत्यादि</strong>
+          </div>
+        </div>
+
+        <!-- Ayadi Sandhi -->
+        <div class="sandhi-card">
+          <span class="pitch-pill" style="font-size: 0.72rem; margin-bottom: 0.4rem;">एचोऽयवायावः</span>
+          <h4 style="font-size: 1.1rem; color: var(--text-primary); font-weight: 800;">५. अयादि सन्धि (Ayādi Sandhi)</h4>
+          <p style="font-size: 0.85rem; color: var(--text-secondary); margin: 0.35rem 0;">When 'ए', 'ऐ', 'ओ', or 'औ' are followed by any vowel, they transform into अय्, आय्, अव्, आव्.</p>
+          <div class="sandhi-formula">ए = अय् &bull; ओ = अव् &bull; ऐ = आय् &bull; औ = आव्</div>
+          <div class="sandhi-example">
+            <strong>उदा.</strong> ने + अनम् = <strong>नयनम्</strong> &bull; पो + अनः = <strong>पवनः</strong><br>
+            <strong>उदा.</strong> गै + अकः = <strong>गायकः</strong> &bull; पौ + अकः = <strong>पावकः</strong>
+          </div>
+        </div>
+
+        <!-- Visarga Sandhi -->
+        <div class="sandhi-card">
+          <span class="pitch-pill" style="font-size: 0.72rem; margin-bottom: 0.4rem;">विसर्जनीयस्य सः</span>
+          <h4 style="font-size: 1.1rem; color: var(--text-primary); font-weight: 800;">६. विसर्ग सन्धि (Visarga Sandhi)</h4>
+          <p style="font-size: 0.85rem; color: var(--text-secondary); margin: 0.35rem 0;">Visarga transforms into 'स्', 'श्', 'ष्' or drops depending on the following consonant.</p>
+          <div class="sandhi-formula">ः + त = स्त &bull; ः + च = श्च</div>
+          <div class="sandhi-example">
+            <strong>उदा.</strong> नमः + ते = <strong>नमस्ते</strong><br>
+            <strong>उदा.</strong> कः + अपि = <strong>कोऽपि</strong> &bull; रामः + च = <strong>रामश्च</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANE 3: VIBHAKTI (NOUN DECLENSIONS) -->
+    <div id="pane-vibhakti" class="note-pane">
+      <div style="margin-bottom: 1.5rem;">
+        <h3 class="classical-heading" style="font-size: 1.35rem; margin-bottom: 0.4rem;">
+          कारक व विभक्ति चक्र (The 8 Noun Cases - राम शब्द)
+        </h3>
+        <p style="color: var(--text-secondary); font-size: 0.92rem;">
+          In Sanskrit, prepositions like "in", "by", "for", and "of" are coded directly as case endings (विभक्ति). 
+          Master this matrix of <strong>राम (Masculine ending in 'a')</strong>:
+        </p>
+      </div>
+
+      <div class="vibhakti-table-wrap">
+        <table class="vibhakti-table">
+          <thead>
+            <tr>
+              <th>विभक्ति (Case)</th>
+              <th>कारक (Semantic Role)</th>
+              <th>English Analogy</th>
+              <th>एकवचन (Singular)</th>
+              <th>द्विवचन (Dual)</th>
+              <th>बहुवचन (Plural)</th>
+              <th>Sentence Example</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="vibhakti-case-tag">१. प्रथमा</span></td>
+              <td><strong>कर्ता (Subject)</strong></td>
+              <td>Who does it? (Rāma)</td>
+              <td><strong class="deva-text" style="font-size:1.05rem;">रामः</strong></td>
+              <td>रामौ</td>
+              <td>रामाः</td>
+              <td><em>रामः गच्छति</em> (Rāma goes)</td>
+            </tr>
+            <tr>
+              <td><span class="vibhakti-case-tag">२. द्वितीया</span></td>
+              <td><strong>कर्म (Direct Object)</strong></td>
+              <td>To whom? (to Rāma)</td>
+              <td><strong class="deva-text" style="font-size:1.05rem;">रामम्</strong></td>
+              <td>रामौ</td>
+              <td>रामान्</td>
+              <td><em>अहं रामं पश्यामि</em> (I see Rāma)</td>
+            </tr>
+            <tr>
+              <td><span class="vibhakti-case-tag">३. तृतीया</span></td>
+              <td><strong>करण (Instrument)</strong></td>
+              <td>By/With whom? (with Rāma)</td>
+              <td><strong class="deva-text" style="font-size:1.05rem;">रामेण</strong></td>
+              <td>रामाभ्याम्</td>
+              <td>रामैः</td>
+              <td><em>रामेण सह सीता गता</em> (Sītā went with Rāma)</td>
+            </tr>
+            <tr>
+              <td><span class="vibhakti-case-tag">४. चतुर्थी</span></td>
+              <td><strong>सम्प्रदान (Recipient)</strong></td>
+              <td>For whom? (for Rāma)</td>
+              <td><strong class="deva-text" style="font-size:1.05rem;">रामाय</strong></td>
+              <td>रामाभ्याम्</td>
+              <td>रामेभ्यः</td>
+              <td><em>रामाय नमः</em> (Salutations for/to Rāma)</td>
+            </tr>
+            <tr>
+              <td><span class="vibhakti-case-tag">५. पञ्चमी</span></td>
+              <td><strong>अपादान (Separation)</strong></td>
+              <td>From where? (from Rāma)</td>
+              <td><strong class="deva-text" style="font-size:1.05rem;">रामात्</strong></td>
+              <td>रामाभ्याम्</td>
+              <td>रामेभ्यः</td>
+              <td><em>रामात् ऋते न मुक्तिः</em> (No liberation without Rāma)</td>
+            </tr>
+            <tr>
+              <td><span class="vibhakti-case-tag">६. षष्ठी</span></td>
+              <td><strong>सम्बन्ध (Genitive / 's)</strong></td>
+              <td>Whose? (Rāma's / of Rāma)</td>
+              <td><strong class="deva-text" style="font-size:1.05rem;">रामस्य</strong></td>
+              <td>रामयोः</td>
+              <td>रामाणाम्</td>
+              <td><em>अयोध्या रामस्य नगरी</em> (Ayodhyā is Rāma's city)</td>
+            </tr>
+            <tr>
+              <td><span class="vibhakti-case-tag">७. सप्तमी</span></td>
+              <td><strong>अधिकरण (Locative)</strong></td>
+              <td>In/On where? (in Rāma)</td>
+              <td><strong class="deva-text" style="font-size:1.05rem;">रामे</strong></td>
+              <td>रामयोः</td>
+              <td>रामेषु</td>
+              <td><em>रामे मम भक्तिरस्ति</em> (My devotion is in Rāma)</td>
+            </tr>
+            <tr>
+              <td><span class="vibhakti-case-tag">८. सम्बोधन</span></td>
+              <td><strong>सम्बोधन (Vocative)</strong></td>
+              <td>Addressing (O Rāma!)</td>
+              <td><strong class="deva-text" style="font-size:1.05rem;">हे राम!</strong></td>
+              <td>हे रामौ!</td>
+              <td>हे रामाः!</td>
+              <td><em>हे राम! मां त्राहि</em> (O Rāma! Protect me)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PANE 4: DHATU RUPA (VERB CONJUGATION) -->
+    <div id="pane-dhatu" class="note-pane">
+      <div style="margin-bottom: 1.5rem;">
+        <h3 class="classical-heading" style="font-size: 1.35rem; margin-bottom: 0.4rem;">
+          क्रियापद व धातुरूप (Verb Conjugation Matrix - पठ् धातु)
+        </h3>
+        <p style="color: var(--text-secondary); font-size: 0.92rem;">
+          Sanskrit verbs do not rely on auxiliary words like "is/was/will". Every person, number, and tense is coded directly into the suffix.
+        </p>
+      </div>
+
+      <!-- Lat Lakara Table -->
+      <div class="vibhakti-table-wrap" style="margin-bottom: 1.5rem;">
+        <div style="background: var(--surface-sub); padding: 0.75rem 1rem; border-bottom: 1px solid var(--border-subtle); font-weight: 700;">
+          लट् लकार (Present Tense - वर्तमान काल) of <span class="deva-text" style="color: var(--brand-primary); font-size: 1.1rem;">पठ्</span> (To Read / Study)
+        </div>
+        <table class="vibhakti-table">
+          <thead>
+            <tr>
+              <th>पुरुष (Person)</th>
+              <th>एकवचन (Singular)</th>
+              <th>द्विवचन (Dual)</th>
+              <th>बहुवचन (Plural)</th>
+              <th>Meaning</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>प्रथम पुरुष (3rd Person)</strong><br><small style="color:var(--text-muted);">He / She / It</small></td>
+              <td><strong class="deva-text">पठति</strong><br><small>सः पठति (He reads)</small></td>
+              <td><strong class="deva-text">पठतः</strong><br><small>तौ पठतः (Two read)</small></td>
+              <td><strong class="deva-text">पठन्ति</strong><br><small>ते पठन्ति (They read)</small></td>
+              <td>Action performed by third party</td>
+            </tr>
+            <tr>
+              <td><strong>मध्यम पुरुष (2nd Person)</strong><br><small style="color:var(--text-muted);">You</small></td>
+              <td><strong class="deva-text">पठसि</strong><br><small>त्वं पठसि (You read)</small></td>
+              <td><strong class="deva-text">पठथः</strong><br><small>युवां पठथः (You two read)</small></td>
+              <td><strong class="deva-text">पठथ</strong><br><small>यूयं पठथ (You all read)</small></td>
+              <td>Action addressed to listener</td>
+            </tr>
+            <tr>
+              <td><strong>उत्तम पुरुष (1st Person)</strong><br><small style="color:var(--text-muted);">I / We</small></td>
+              <td><strong class="deva-text">पठामि</strong><br><small>अहं पठामि (I read)</small></td>
+              <td><strong class="deva-text">पठावः</strong><br><small>आवां पठावः (We two read)</small></td>
+              <td><strong class="deva-text">पठामः</strong><br><small>वयं पठामः (We all read)</small></td>
+              <td>Action performed by speaker</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 5 Key Lakaras Grid -->
+      <div class="roadmap-timeline">
+        <div class="roadmap-card">
+          <span class="roadmap-step-badge">१. लट् लकार</span>
+          <h4>Present Tense (वर्तमान)</h4>
+          <p>Indicates current ongoing action.</p>
+          <div class="deva-text" style="font-weight: 700; color: var(--brand-primary);">पठति &bull; गच्छति &bull; वदति</div>
+        </div>
+        <div class="roadmap-card">
+          <span class="roadmap-step-badge">२. लङ् लकार</span>
+          <h4>Past Tense (अनद्यतन भूत)</h4>
+          <p>Indicates past completed action with prefix 'अ-'.</p>
+          <div class="deva-text" style="font-weight: 700; color: var(--brand-primary);">अपठत् &bull; अगच्छत् &bull; अवदत्</div>
+        </div>
+        <div class="roadmap-card">
+          <span class="roadmap-step-badge">३. लृट् लकार</span>
+          <h4>Future Tense (भविष्यत्)</h4>
+          <p>Indicates future intention with '-ष्य-'.</p>
+          <div class="deva-text" style="font-weight: 700; color: var(--brand-primary);">पठिष्यति &bull; गमिष्यति &bull; वदिष्यति</div>
+        </div>
+        <div class="roadmap-card">
+          <span class="roadmap-step-badge">४. लोट् लकार</span>
+          <h4>Imperative / Request (आज्ञा)</h4>
+          <p>Used for blessings, orders, and polite requests.</p>
+          <div class="deva-text" style="font-weight: 700; color: var(--brand-primary);">पठतु &bull; गच्छतु &bull; वदतु</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANE 5: 5 FATAL PRONUNCIATION PITFALLS -->
+    <div id="pane-pitfalls" class="note-pane">
+      <div style="margin-bottom: 1.5rem;">
+        <h3 class="classical-heading" style="font-size: 1.35rem; margin-bottom: 0.4rem;">
+          The 5 Fatal Pronunciation Pitfalls (Why VaaniAI Exists!)
+        </h3>
+        <p style="color: var(--text-secondary); font-size: 0.92rem;">
+          These 5 phonetic distinctions are routinely violated by non-native speakers, causing complete semantic corruption. 
+          This highlights the exact technical problem VaaniAI solves.
+        </p>
+      </div>
+
+      <div class="pitfall-cards-grid">
+        <!-- Pitfall 1: Dental vs Retroflex -->
+        <div class="pitfall-card">
+          <div class="pitfall-header">
+            <span class="pitfall-title">१. Dental vs Retroflex (त vs ट)</span>
+            <span class="pitch-pill" style="font-size:0.7rem; color:#DC2626; border-color:#FECACA; background:#FEF2F2;">#1 Error</span>
+          </div>
+          <div class="pitfall-compare">
+            <div class="pitfall-col">
+              <div class="pitfall-symbol" style="color: var(--status-clean);">त</div>
+              <div class="pitfall-tag" style="color: var(--status-clean);">दन्त्य (Dental)</div>
+              <small>Tongue tip touches upper front teeth</small>
+            </div>
+            <div class="pitfall-col">
+              <div class="pitfall-symbol" style="color: #DC2626;">ट</div>
+              <div class="pitfall-tag" style="color: #DC2626;">मूर्धन्य (Retroflex)</div>
+              <small>Tongue tip curled back to palate dome</small>
+            </div>
+          </div>
+          <p style="font-size: 0.84rem; color: var(--text-secondary); margin-top: 0.5rem;">
+            English speakers pronounce English 'T' on the alveolar ridge (halfway), corrupting both Sanskrit 'त' and 'ट'!
+          </p>
+        </div>
+
+        <!-- Pitfall 2: Alpaprana vs Mahaprana -->
+        <div class="pitfall-card">
+          <div class="pitfall-header">
+            <span class="pitfall-title">२. Unaspirated vs Aspirated (ग vs घ)</span>
+            <span class="pitch-pill" style="font-size:0.7rem; color:var(--accent-gold-dark); border-color:#FDE68A; background:#FFFBEB;">Effort Delta</span>
+          </div>
+          <div class="pitfall-compare">
+            <div class="pitfall-col">
+              <div class="pitfall-symbol" style="color: var(--brand-primary);">ग</div>
+              <div class="pitfall-tag" style="color: var(--brand-primary);">अल्पप्राण</div>
+              <small>Minimal breath release (smooth)</small>
+            </div>
+            <div class="pitfall-col">
+              <div class="pitfall-symbol" style="color: var(--accent-gold-dark);">घ</div>
+              <div class="pitfall-tag" style="color: var(--accent-gold-dark);">महाप्राण</div>
+              <small>Energetic warm burst from throat</small>
+            </div>
+          </div>
+          <p style="font-size: 0.84rem; color: var(--text-secondary); margin-top: 0.5rem;">
+            Failing to release the aspirated breath converts <em>घटः</em> (pot) into <em>गटः</em> (meaningless)!
+          </p>
+        </div>
+
+        <!-- Pitfall 3: The Three Sibilants -->
+        <div class="pitfall-card">
+          <div class="pitfall-header">
+            <span class="pitfall-title">३. The Three Sibilants (श, ष, स)</span>
+            <span class="pitch-pill" style="font-size:0.7rem; color:#4338CA; border-color:#C7D2FE; background:#EEF2FF;">Triple Distinction</span>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.4rem; background: var(--surface-sub); padding: 0.6rem; border-radius: var(--radius-sm); text-align: center; margin: 0.5rem 0;">
+            <div>
+              <div class="pitfall-symbol" style="color:#4338CA;">श</div>
+              <div class="pitfall-tag" style="color:#4338CA; font-size:0.65rem;">तालव्य</div>
+              <small style="font-size:0.68rem;">Palatal soft hiss (शिव)</small>
+            </div>
+            <div>
+              <div class="pitfall-symbol" style="color:#DC2626;">ष</div>
+              <div class="pitfall-tag" style="color:#DC2626; font-size:0.65rem;">मूर्धन्य</div>
+              <small style="font-size:0.68rem;">Curled roof friction (विष्णु)</small>
+            </div>
+            <div>
+              <div class="pitfall-symbol" style="color:#059669;">स</div>
+              <div class="pitfall-tag" style="color:#059669; font-size:0.65rem;">दन्त्य</div>
+              <small style="font-size:0.68rem;">Crisp dental hiss (सत्य)</small>
+            </div>
+          </div>
+          <p style="font-size: 0.84rem; color: var(--text-secondary);">
+            Confusing <em>सकल</em> (entire universe) with <em>शकल</em> (a broken fragment) completely reverses the sentence meaning!
+          </p>
+        </div>
+
+        <!-- Pitfall 4: Matra Timing -->
+        <div class="pitfall-card">
+          <div class="pitfall-header">
+            <span class="pitfall-title">४. Mātrā Duration (ह्रस्व vs दीर्घ)</span>
+            <span class="pitch-pill" style="font-size:0.7rem; color:#9333EA; border-color:#E9D5FF; background:#FAF5FF;">Acoustic Rhythm</span>
+          </div>
+          <div class="pitfall-compare">
+            <div class="pitfall-col">
+              <div class="pitfall-symbol" style="color:#9333EA;">अ, इ, उ</div>
+              <div class="pitfall-tag" style="color:#9333EA;">ह्रस्व (१ मात्रा)</div>
+              <small>Exact 1 unit duration (blink of an eye)</small>
+            </div>
+            <div class="pitfall-col">
+              <div class="pitfall-symbol" style="color:#9333EA;">आ, ई, ऊ</div>
+              <div class="pitfall-tag" style="color:#9333EA;">दीर्घ (२ मात्रा)</div>
+              <small>Exactly double duration (held for 2 beats)</small>
+            </div>
+          </div>
+          <p style="font-size: 0.84rem; color: var(--text-secondary); margin-top: 0.5rem;">
+            Rushing long vowels ruins the poetic Chhandas meter and causes grammar errors.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANE 6: SHIVA SUTRAS COSMIC CODE -->
+    <div id="pane-shiva-code" class="note-pane">
+      <div style="margin-bottom: 1.5rem;">
+        <h3 class="classical-heading" style="font-size: 1.35rem; margin-bottom: 0.4rem;">
+          माहेश्वर सूत्राणि: The 14 Primordial Code Blocks
+        </h3>
+        <p style="color: var(--text-secondary); font-size: 0.92rem;">
+          How Pāṇini compressed all human vocal acoustics into 14 mathematical sound arrays (Pratyāhāras) 
+          that serve as the world's first formal algorithmic alphabet:
+        </p>
+      </div>
+
+      <div class="shiva-sutras-grid">
+        <div class="shiva-sutra-card">
+          <div class="sutra-index">१</div>
+          <div><div class="sutra-deva deva-text">अ इ उ ण्</div><div class="sutra-desc">Basic simple vowels ending at marker 'ण्'.</div></div>
+        </div>
+        <div class="shiva-sutra-card">
+          <div class="sutra-index">२</div>
+          <div><div class="sutra-deva deva-text">ऋ ऌ क्</div><div class="sutra-desc">Vocalic liquids. Generates 'अक्' pratyāhāra (Simple vowels).</div></div>
+        </div>
+        <div class="shiva-sutra-card">
+          <div class="sutra-index">३</div>
+          <div><div class="sutra-deva deva-text">ए ओ ङ्</div><div class="sutra-desc">Diphthongs formed with throat + palate/lips (Guṇa vowels).</div></div>
+        </div>
+        <div class="shiva-sutra-card">
+          <div class="sutra-index">४</div>
+          <div><div class="sutra-deva deva-text">ऐ औ च्</div><div class="sutra-desc">Vṛddhi vowels. 'अच्' denotes ALL vowels in Sanskrit!</div></div>
+        </div>
+        <div class="shiva-sutra-card">
+          <div class="sutra-index">५</div>
+          <div><div class="sutra-deva deva-text">ह य व र ट्</div><div class="sutra-desc">Glottal aspirate + primary semivowels.</div></div>
+        </div>
+        <div class="shiva-sutra-card">
+          <div class="sutra-index">६</div>
+          <div><div class="sutra-deva deva-text">लँ ण्</div><div class="sutra-desc">Dental lateral semivowel. 'यण्' denotes all 4 semivowels.</div></div>
+        </div>
+        <div class="shiva-sutra-card">
+          <div class="sutra-index">७</div>
+          <div><div class="sutra-deva deva-text">ञ म ङ ण न म्</div><div class="sutra-desc">The 5th column nasals of all five classes.</div></div>
+        </div>
+        <div class="shiva-sutra-card">
+          <div class="sutra-index">८</div>
+          <div><div class="sutra-deva deva-text">झ भ ञ्</div><div class="sutra-desc">Voiced aspirated stops of Palatal & Labial classes.</div></div>
+        </div>
+        <div class="shiva-sutra-card">
+          <div class="sutra-index">९</div>
+          <div><div class="sutra-deva deva-text">घ ढ ध ष्</div><div class="sutra-desc">Remaining voiced aspirated stops of Velar, Retroflex, Dental.</div></div>
+        </div>
+        <div class="shiva-sutra-card">
+          <div class="sutra-index">१०</div>
+          <div><div class="sutra-deva deva-text">ज ब ग ड द श्</div><div class="sutra-desc">All 3rd column voiced unaspirated stops ('जश्' sandhi).</div></div>
+        </div>
+        <div class="shiva-sutra-card">
+          <div class="sutra-index">११</div>
+          <div><div class="sutra-deva deva-text">ख फ छ ठ थ च ट त व्</div><div class="sutra-desc">Unvoiced aspirates followed by unvoiced stops.</div></div>
+        </div>
+        <div class="shiva-sutra-card">
+          <div class="sutra-index">१२</div>
+          <div><div class="sutra-deva deva-text">क प य्</div><div class="sutra-desc">Final unvoiced stops of Velar & Labial classes.</div></div>
+        </div>
+        <div class="shiva-sutra-card">
+          <div class="sutra-index">१३</div>
+          <div><div class="sutra-deva deva-text">श ष स र्</div><div class="sutra-desc">The three distinct sibilants (Palatal, Retroflex, Dental).</div></div>
+        </div>
+        <div class="shiva-sutra-card">
+          <div class="sutra-index">१४</div>
+          <div><div class="sutra-deva deva-text">ह ल्</div><div class="sutra-desc">Final glottal. 'हल्' pratyāhāra marks ALL consonants!</div></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll(".note-tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".note-tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".note-pane").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      const targetPane = document.getElementById(btn.dataset.pane);
+      if (targetPane) targetPane.classList.add("active");
+    });
+  });
+});
+</script>
+{% endblock %}

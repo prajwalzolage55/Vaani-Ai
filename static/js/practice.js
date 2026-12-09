@@ -16,6 +16,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const audioPreview = document.getElementById("audio-preview");
   const previewPlayer = document.getElementById("preview-player");
   const btnAnalyze = document.getElementById("btn-analyze");
+  const btnSampleDemo = document.getElementById("btn-sample-demo");
   const loadingOverlay = document.getElementById("loading-overlay");
   const loadingStep = document.getElementById("loading-step");
   const resultContainer = document.getElementById("result-container");
@@ -33,11 +34,23 @@ document.addEventListener("DOMContentLoaded", async () => {
   let currentFilter = "all";
   let currentAudioUrl = null; // track blob URL for cleanup
 
-  // Preferences from localStorage or defaults
-  const userLang = localStorage.getItem("vaani_lang") || "sanskrit";
-  const userLevel = localStorage.getItem("vaani_level") || "beginner";
-  const userName = localStorage.getItem("vaani_username") || "Arya Sharma";
-  const userId = "student_demo";
+  // Preferences from localStorage or authenticated profile
+  let userLang = localStorage.getItem("vaani_lang") || "sanskrit";
+  let userLevel = localStorage.getItem("vaani_level") || "beginner";
+  if (window.VaaniAuth && typeof window.VaaniAuth.waitForAuthReady === "function") {
+    const authUser = await window.VaaniAuth.waitForAuthReady();
+    if (authUser) {
+      try {
+        const profRes = await API.getProfile();
+        if (profRes?.profile) {
+          userLang = profRes.profile.preferred_language || userLang;
+          userLevel = profRes.profile.level || userLevel;
+        }
+      } catch (e) {
+        console.debug("Using local preferences:", e);
+      }
+    }
+  }
 
   // 1. Initialize Sthāna Diagram
   if (typeof SthanaDiagram !== "undefined") {
@@ -50,7 +63,13 @@ document.addEventListener("DOMContentLoaded", async () => {
       let data = await API.getItems(userLevel, userLang);
       allItems = data.items || [];
 
-      // If user level filter returned empty, fetch all items as fallback
+      // If selected level has no items in this language, try all levels in the same language first
+      if (allItems.length === 0 && userLevel) {
+        data = await API.getItems("", userLang);
+        allItems = data.items || [];
+      }
+
+      // Final fallback to all items if language still has none
       if (allItems.length === 0) {
         data = await API.getItems("", "");
         allItems = data.items || [];
@@ -61,7 +80,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         applyFilter();
       } else {
         if (micErrorBanner) {
-          micErrorBanner.textContent = "No practice items found. Please run seed.bat to populate the database.";
+          micErrorBanner.textContent = "No practice items found for your selected language. Try switching language in your Profile or seeding the database.";
           micErrorBanner.style.display = "block";
         }
       }
@@ -254,11 +273,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   // Execution pipeline for pronunciation analysis
-  async function executeAnalysis() {
+  async function executeAnalysis(forceDemo = false) {
     if (!currentItem) return;
 
     if (loadingOverlay) loadingOverlay.classList.add("active");
-    if (loadingStep) loadingStep.textContent = "Capturing audio waveform...";
+    if (loadingStep) loadingStep.textContent = forceDemo ? "Running sample pronunciation..." : "Capturing audio waveform...";
 
     setTimeout(() => {
       if (loadingStep) loadingStep.textContent = "Transcribing phonemes with Google Gemini...";
@@ -270,11 +289,13 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     try {
       const formData = new FormData();
-      if (audioBlob && audioBlob.size > 0) {
+      if (!forceDemo && audioBlob && audioBlob.size > 0) {
         formData.append("audio", audioBlob, "user_speech.webm");
       }
+      if (forceDemo) {
+        formData.append("force_demo", "true");
+      }
       formData.append("item_id", currentItem._id);
-      formData.append("user_id", userId);
 
       const result = await API.analyze(formData);
       renderResults(result);
@@ -289,7 +310,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   // Button clicks
   if (btnAnalyze) {
-    btnAnalyze.addEventListener("click", () => executeAnalysis());
+    btnAnalyze.addEventListener("click", () => executeAnalysis(false));
+  }
+  if (btnSampleDemo) {
+    btnSampleDemo.addEventListener("click", () => executeAnalysis(true));
   }
 
   // Render Result Screen
@@ -309,9 +333,21 @@ document.addEventListener("DOMContentLoaded", async () => {
         (scoreVal >= 85 ? "score-perfect" : scoreVal >= 60 ? "score-mid" : "score-low");
     }
 
-    // 2. Recognized text display
+    // 2. Recognized text display ("What You Said")
     const recText = result.recognized_text || "";
     const recTranslit = result.recognized_transliteration || "";
+    const compareWrap = document.getElementById("res-utterance-compare");
+    const resTargetEl = document.getElementById("res-target-text");
+    const resHeardEl = document.getElementById("res-heard-text");
+    const resHeardTranslitEl = document.getElementById("res-heard-translit");
+    if (compareWrap && resTargetEl && resHeardEl) {
+      resTargetEl.textContent = currentItem?.text || result.target_item?.text || "--";
+      resHeardEl.textContent = recText || "—";
+      if (resHeardTranslitEl) {
+        resHeardTranslitEl.textContent = recTranslit ? `(${recTranslit})` : "";
+      }
+      compareWrap.style.display = "grid";
+    }
 
     // 3. Character Breakdown
     const charBoxContainer = document.getElementById("char-breakdown-container");
@@ -333,8 +369,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         box.style.cursor = "pointer";
         box.addEventListener("click", () => {
           const soundMeta = cr.feedback?.expected_meta;
-          if (soundMeta && soundMeta.sthana && typeof SthanaDiagram !== "undefined") {
-            SthanaDiagram.highlight(soundMeta.sthana, soundMeta.sthana_name);
+          const sthanaKey = soundMeta?.sthana || cr.feedback?.expected_sthana;
+          const sthanaLabel = soundMeta?.sthana_name || cr.feedback?.expected_sthana_name;
+          if (sthanaKey && typeof SthanaDiagram !== "undefined") {
+            SthanaDiagram.highlight(sthanaKey, sthanaLabel);
           }
         });
 
@@ -348,15 +386,19 @@ document.addEventListener("DOMContentLoaded", async () => {
       resTipContent.textContent = result.tip || "Pronunciation analyzed successfully.";
     }
 
-    // 5. Demo mode indicator
-    if (result.demo_mode) {
-      const demoNote = document.createElement("div");
-      demoNote.style.cssText = "text-align:center; margin-top:0.5rem; font-size:0.8rem; color:#856404; font-weight:600; display:flex; align-items:center; justify-content:center; gap:0.35rem;";
-      demoNote.innerHTML = `${Icons.bolt("ui-icon ui-icon-sm")} <span>Demo Mode — results are pre-computed for reliability</span>`;
-      if (charBoxContainer) charBoxContainer.parentElement.insertBefore(demoNote, charBoxContainer.nextSibling);
+    // 5. Demo mode indicator (reuse single slot so repeated clicks never stack duplicates)
+    const demoNoteEl = document.getElementById("practice-demo-note");
+    if (demoNoteEl) {
+      if (result.demo_mode) {
+        demoNoteEl.innerHTML = `${Icons.bolt("ui-icon ui-icon-sm")} <span>Demo Mode — results are pre-computed for reliability</span>`;
+        demoNoteEl.style.display = "flex";
+      } else {
+        demoNoteEl.style.display = "none";
+        demoNoteEl.innerHTML = "";
+      }
     }
 
-    // 6. Error Details List
+    // 6. Error Details List (all dynamic text escaped to prevent XSS)
     const errorListContainer = document.getElementById("error-list-container");
     if (errorListContainer) {
       errorListContainer.innerHTML = "";
@@ -377,19 +419,25 @@ document.addEventListener("DOMContentLoaded", async () => {
         errors.forEach((err, idx) => {
           const itemDiv = document.createElement("div");
           itemDiv.className = "error-item";
+          const safeExp = escapeHtml(err.expected_char || "?");
+          const safeHrd = escapeHtml(err.heard_char || "?");
+          const safeDiff = escapeHtml(err.difference_summary || "Phonetic Deviation");
+          const safeTip = escapeHtml(err.corrective_tip || "");
+          const safeSutra = escapeHtml(err.expected_sutra || "");
+
           itemDiv.innerHTML = `
             <div class="error-title">
               <span class="deva-text" style="display: inline-flex; align-items: center; gap: 0.35rem;">
-                <span>दोष ${idx + 1}:</span> <strong>${err.expected_char}</strong> ${Icons.arrowRight("ui-icon ui-icon-sm")} <strong>${err.heard_char}</strong>
+                <span>दोष ${idx + 1}:</span> <strong>${safeExp}</strong> ${Icons.arrowRight("ui-icon ui-icon-sm")} <strong>${safeHrd}</strong>
               </span>
               <span class="badge-demo" style="background: var(--status-error-bg); color: var(--status-error); border-color: var(--status-error-border);">
-                ${err.difference_summary || "Phonetic Deviation"}
+                ${safeDiff}
               </span>
             </div>
-            <div class="error-sub">${err.corrective_tip || ""}</div>
-            ${err.expected_sutra ? `
+            <div class="error-sub">${safeTip}</div>
+            ${safeSutra ? `
               <div style="margin-top: 0.5rem; font-size: 0.85rem; color: var(--accent-gold-dark); font-weight: 700; display: flex; align-items: center; gap: 0.35rem;">
-                ${Icons.book("ui-icon ui-icon-sm")} <span>पाणिनिसूत्रम्:</span> <span class="deva-text" style="color: var(--text-primary);">${err.expected_sutra}</span>
+                ${Icons.book("ui-icon ui-icon-sm")} <span>पाणिनिसूत्रम्:</span> <span class="deva-text" style="color: var(--text-primary);">${safeSutra}</span>
               </div>
             ` : ""}
           `;
@@ -423,7 +471,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         SthanaDiagram.highlight(currentItem.sthana_primary || "kanthya");
       }
       if (targetDeva) {
-        window.scrollTo({ top: targetDeva.offsetTop - 100, behavior: "smooth" });
+        const y = targetDeva.getBoundingClientRect().top + window.scrollY - 110;
+        window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
       }
     });
   }
@@ -431,10 +480,12 @@ document.addEventListener("DOMContentLoaded", async () => {
   // Next Item Button
   if (btnNextItem) {
     btnNextItem.addEventListener("click", () => {
+      if (!filteredItems.length) return;
       const nextIdx = (currentItemIndex + 1) % filteredItems.length;
       selectItem(nextIdx);
       if (targetDeva) {
-        window.scrollTo({ top: targetDeva.offsetTop - 100, behavior: "smooth" });
+        const y = targetDeva.getBoundingClientRect().top + window.scrollY - 110;
+        window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
       }
     });
   }

@@ -52,11 +52,10 @@
 <div class="free-panel" id="panel-record">
   <div class="iks-card" style="text-align: center; padding: 2.5rem 2rem; max-width: 680px; margin: 0 auto;">
     <h2 class="classical-heading" style="font-size: 1.5rem; color: var(--text-primary); margin-bottom: 0.5rem;">
-      उच्चारयतु (Record Your Recitation)
+      Record Your Recitation
     </h2>
     <p style="color: var(--text-muted); margin-bottom: 2rem; font-size: 0.95rem;">
-      Speak any Sanskrit shloka, mantra, or verse clearly into your microphone.
-      No need to select from a list — just recite freely.
+      Speak any Sanskrit shloka, mantra, or verse clearly into your microphone, or try a sample recitation.
     </p>
 
     <!-- Mic Error Banner -->
@@ -64,13 +63,16 @@
 
     <!-- Record Button -->
     <div style="display: flex; flex-direction: column; align-items: center; gap: 0.75rem;">
-      <button id="free-btn-record" class="btn-record" title="Click to start/stop recording">
+      <button id="free-btn-record" class="btn-record" title="Click to start/stop recording" aria-label="Record shloka">
         <svg class="ui-icon-record" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/>
         </svg>
         <span id="free-record-label">Record</span>
       </button>
       <div id="free-rec-timer" class="rec-timer">0.0s</div>
+      <button id="free-btn-sample" type="button" class="btn btn-outline" style="font-size: 0.84rem; padding: 0.45rem 0.95rem;">
+        Try Sample Recitation (No Mic Needed)
+      </button>
     </div>
 
     <!-- Audio Preview -->
@@ -82,7 +84,7 @@
     <!-- Submit Button -->
     <div style="margin-top: 2rem;">
       <button id="free-btn-submit" class="btn btn-primary btn-lg" style="display: none;">
-        <span>श्रवणम् आरभ्यताम् (Analyze My Recording)</span>
+        <span>Analyze My Recording</span>
         <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left: 0.35rem;"><line x1="5" x2="19" y1="12" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
       </button>
     </div>
@@ -116,9 +118,12 @@
       <span id="free-clarity-val" style="font-weight: 700;"></span>
     </div>
 
-    <div style="text-align: center;">
+    <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
+      <button type="button" id="free-btn-back-record" class="btn btn-secondary btn-lg">
+        <span>← Re-record</span>
+      </button>
       <button id="free-btn-identify" class="btn btn-primary btn-lg">
-        <span>Identify Shloka (श्लोकं ज्ञायताम्)</span>
+        <span>Identify Shloka</span>
         <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left: 0.35rem;"><line x1="5" x2="19" y1="12" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
       </button>
     </div>
@@ -175,9 +180,12 @@
       </div>
     </div>
 
-    <div style="text-align: center;">
+    <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
+      <button type="button" id="free-btn-back-transcribe" class="btn btn-secondary btn-lg">
+        <span>← Back</span>
+      </button>
       <button id="free-btn-analyze" class="btn btn-primary btn-lg">
-        <span>Perform Śikṣā Analysis (परीक्षणम्)</span>
+        <span>Run Śikṣā Analysis</span>
         <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left: 0.35rem;"><line x1="5" x2="19" y1="12" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
       </button>
     </div>
@@ -272,7 +280,7 @@
         <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
         </svg>
-        <span>पुनः उच्चारयतु (Record Again)</span>
+        <span>Record Again</span>
       </button>
       <a href="{{ url_for('practice') }}" class="btn btn-primary btn-lg">
         <span>Guided Practice</span>

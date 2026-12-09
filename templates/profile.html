@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}VaaniAI - My Learner Profile & Growth{% endblock %}
+
+{% block content %}
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 2rem;">
+  <div>
+    <h1 class="hero-title classical-heading" style="font-size: 2.1rem; margin-bottom: 0.25rem;">
+      Learner Profile &amp; Growth
+    </h1>
+    <p style="color: var(--text-muted);">
+      Track your Sanskrit pronunciation milestones, daily practice goal, and personal preferences.
+    </p>
+  </div>
+  <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+    <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">View Analytics</a>
+    <a href="{{ url_for('practice') }}" class="btn btn-primary">Start Practicing</a>
+  </div>
+</div>
+
+<!-- Profile Identity Header Card -->
+<div class="iks-card profile-hero-card" style="margin-bottom: 1.75rem;">
+  <div class="profile-identity-row">
+    <div id="profile-avatar-lg" class="profile-avatar-lg">V</div>
+    <div style="flex: 1; min-width: 220px;">
+      <div style="display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;">
+        <h2 id="profile-display-name" class="classical-heading" style="font-size: 1.55rem; margin: 0;">Loading...</h2>
+        <span id="profile-provider-badge" class="badge-demo" style="height: 26px; font-size: 0.72rem;">Account</span>
+      </div>
+      <div id="profile-email" style="color: var(--text-muted); font-size: 0.92rem; margin-top: 0.2rem;">--</div>
+      <div id="profile-member-since" style="color: var(--text-subtle); font-size: 0.8rem; margin-top: 0.2rem;">Member since --</div>
+    </div>
+    <div class="profile-goal-box">
+      <div style="display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.35rem;">
+        <span>Today's Practice Goal</span>
+        <span id="profile-goal-progress-text">0 / 5</span>
+      </div>
+      <div style="height: 9px; background: var(--surface-sub); border-radius: 999px; overflow: hidden; border: 1px solid var(--border-subtle); margin-bottom: 0.75rem;">
+        <div id="profile-goal-bar" style="height: 100%; width: 0%; background: var(--status-clean); transition: width 0.4s ease;"></div>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; color: var(--text-muted); border-top: 1px solid var(--border-subtle); padding-top: 0.55rem;">
+        <span><strong id="profile-plan-name" style="color: var(--brand-primary);">Free Starter</strong> • <span id="profile-quota-text">0 / 10 AI</span></span>
+        <a href="{{ url_for('pricing') }}" style="color: var(--brand-primary); font-weight: 700; text-decoration: none;">Plans →</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Growth Metrics Grid -->
+<div class="stats-grid" style="margin-bottom: 1.75rem;">
+  <div class="stat-card">
+    <div id="growth-attempts" class="stat-val">0</div>
+    <div class="stat-label">Total Practice Attempts</div>
+  </div>
+  <div class="stat-card">
+    <div id="growth-avg" class="stat-val">--</div>
+    <div class="stat-label">Average Śikṣā Score</div>
+  </div>
+  <div class="stat-card">
+    <div id="growth-best" class="stat-val" style="color: var(--status-clean);">--</div>
+    <div class="stat-label">Personal Best Score</div>
+  </div>
+  <div class="stat-card">
+    <div id="growth-trend" class="stat-val">--</div>
+    <div class="stat-label">Score Growth Trend</div>
+  </div>
+  <div class="stat-card">
+    <div id="growth-streak" class="stat-val" style="color: var(--accent-gold-dark);">0 days</div>
+    <div class="stat-label">Active Practice Streak</div>
+  </div>
+  <div class="stat-card">
+    <div id="growth-weak-varga" class="stat-val" style="font-size: 1.35rem;">None yet</div>
+    <div class="stat-label">Focus Area (Weakest Varga)</div>
+  </div>
+</div>
+
+<!-- Edit Profile & Learning Preferences -->
+<div class="iks-card">
+  <h3 class="classical-heading" style="font-size: 1.3rem; margin-bottom: 0.35rem;">
+    Learning Preferences &amp; Account Details
+  </h3>
+  <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">
+    Changes here personalize your practice sessions and daily goal tracker.
+  </p>
+
+  <div id="profile-save-alert" class="auth-alert" style="display: none; margin-bottom: 1.25rem;"></div>
+
+  <form id="profile-form">
+    <div class="pref-grid">
+      <div>
+        <label for="inp-display-name" class="auth-label">Display Name</label>
+        <input type="text" id="inp-display-name" class="form-control" style="width: 100%;" maxlength="80" required>
+      </div>
+
+      <div>
+        <label for="inp-daily-goal" class="auth-label">Daily Practice Goal (Attempts / Day)</label>
+        <input type="number" id="inp-daily-goal" class="form-control" style="width: 100%;" min="1" max="50" value="5" required>
+      </div>
+
+      <div>
+        <label for="inp-language" class="auth-label">Preferred Language</label>
+        <select id="inp-language" class="form-control" style="width: 100%;">
+          <option value="sanskrit">Sanskrit Classical (संस्कृतम्)</option>
+          <option value="hindi">Hindi Standard (हिन्दी)</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="inp-level" class="auth-label">Mastery Level</label>
+        <select id="inp-level" class="form-control" style="width: 100%;">
+          <option value="beginner">Beginner (Minimal Pairs &amp; Letters)</option>
+          <option value="intermediate">Intermediate (Words &amp; Shlokas)</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="margin-bottom: 1.5rem;">
+      <label for="inp-bio" class="auth-label">Learning Goal / Notes</label>
+      <textarea id="inp-bio" rows="2" class="form-control" style="width: 100%; resize: vertical;" maxlength="280" placeholder="e.g., Master Bhagavad Gita Chapter 2 pronunciation"></textarea>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+      <button type="submit" id="btn-save-profile" class="btn btn-primary">
+        Save Profile Changes
+      </button>
+      <button type="button" id="btn-profile-signout" class="btn btn-outline" style="color: var(--status-error); border-color: var(--status-error-border);">
+        Sign Out
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/profile.js') }}"></script>
+{% endblock %}

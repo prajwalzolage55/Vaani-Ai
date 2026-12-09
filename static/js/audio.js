@@ -2,7 +2,7 @@
  * Audio Recording and Speech Synthesis Service for VaaniAI
  */
 
-const AudioService = (function() {
+const AudioService = (function () {
   let mediaRecorder = null;
   let audioChunks = [];
   let recordingStream = null;
@@ -27,9 +27,22 @@ const AudioService = (function() {
     speakWithTTS(text, onEnd);
   }
 
+  function pickIndianVoice() {
+    const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+    if (!voices || voices.length === 0) return null;
+    return (
+      voices.find(v => /^sa(-|_|$)/i.test(v.lang)) ||
+      voices.find(v => /^hi(-|_|$)/i.test(v.lang)) ||
+      voices.find(v => /sanskrit|hindi|india/i.test(v.name || "")) ||
+      null
+    );
+  }
+
   function speakWithTTS(text, onEnd) {
     if (!("speechSynthesis" in window)) {
-      alert("Speech synthesis is not supported on this browser.");
+      if (window.showToast) {
+        window.showToast("Speech playback is not supported in this browser.", "error");
+      }
       if (onEnd) onEnd();
       return;
     }
@@ -37,11 +50,20 @@ const AudioService = (function() {
     // Cancel ongoing
     window.speechSynthesis.cancel();
 
-    // Clean text for pronunciation (remove "vs")
-    const cleanText = text.replace(/vs/gi, "।");
+    // Clean text for pronunciation (replace "vs" with pause)
+    const cleanText = text.replace(/\bvs\b/gi, " , ").trim();
     const utterance = new SpeechSynthesisUtterance(cleanText);
-    utterance.lang = "hi-IN"; // Highest fidelity Indian accent fallback
-    utterance.rate = 0.82;   // Slightly slower for distinct phonetic enunciation
+    const voice = pickIndianVoice();
+    if (voice) {
+      utterance.voice = voice;
+      utterance.lang = voice.lang;
+    } else {
+      utterance.lang = "hi-IN";
+      if (window.showToast) {
+        window.showToast("Using browser voice — check the IAST guide & mouth diagram for exact Sanskrit articulation.", "info");
+      }
+    }
+    utterance.rate = 0.78;
     utterance.pitch = 1.0;
 
     utterance.onend = () => {

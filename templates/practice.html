@@ -49,10 +49,10 @@
     <!-- Recording Console Card -->
     <div class="iks-card" style="text-align: center; padding: 2rem 1.5rem;">
       <h3 class="classical-heading" style="font-size: 1.25rem; margin-bottom: 0.5rem; color: var(--text-primary);">
-        उच्चारयतु (Record Your Voice)
+        Record Your Voice
       </h3>
       <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.5rem;">
-        Speak clearly into your microphone when the indicator turns red.
+        Click Record and speak clearly, or try a sample evaluation if you don't have a microphone handy.
       </p>
 
       <!-- Microphone Permission Error Banner -->
@@ -62,7 +62,7 @@
       <!-- Record Button & Timer -->
       <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.75rem; margin: 1rem 0;">
         <div style="display: flex; align-items: center; gap: 1rem;">
-          <button id="btn-record" class="btn-record" title="Click to start/stop live microphone recording">
+          <button id="btn-record" class="btn-record" title="Click to start/stop live microphone recording" aria-label="Record pronunciation">
             <svg class="ui-icon-record" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/>
             </svg>
@@ -70,6 +70,9 @@
           </button>
         </div>
         <div id="rec-timer" class="rec-timer">0.0s</div>
+        <button id="btn-sample-demo" type="button" class="btn btn-outline" style="font-size: 0.84rem; padding: 0.45rem 0.95rem;" title="Run a sample pronunciation diagnostic without a microphone">
+          Try Sample Audio (No Mic Needed)
+        </button>
       </div>
 
       <!-- Audio Preview Player -->
@@ -81,7 +84,7 @@
       <!-- Analyze Action Button -->
       <div style="margin-top: 1.5rem;">
         <button id="btn-analyze" class="btn btn-primary btn-lg" style="display: none;">
-          <span>परीक्षणं क्रियताम् (Analyze Pronunciation)</span>
+          <span>Analyze Pronunciation</span>
           <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left: 0.35rem;"><line x1="5" x2="19" y1="12" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
         </button>
       </div>
@@ -92,7 +95,7 @@
   <div class="iks-card sthana-panel">
     <div style="display: flex; justify-content: space-between; align-items: center;">
       <h3 class="classical-heading" style="font-size: 1.25rem; color: var(--brown-dark);">
-        स्थान विन्यास (Place of Articulation)
+        Place of Articulation (Sthāna)
       </h3>
       <span class="badge-demo" style="background: var(--gold-light); color: var(--gold-accent); border-color: rgba(183, 129, 3, 0.3);">
         Pāṇinīya Śikṣā
@@ -142,6 +145,22 @@
       <!-- Injected dynamically: Green = Correct, Red = Error -->
     </div>
 
+    <!-- Demo Mode Indicator (single reusable slot) -->
+    <div id="practice-demo-note" style="display: none; text-align: center; margin-top: 0.4rem; font-size: 0.82rem; color: #856404; font-weight: 600; align-items: center; justify-content: center; gap: 0.35rem;"></div>
+
+    <!-- Target vs. Heard Side-by-Side Comparison -->
+    <div id="res-utterance-compare" class="compare-grid" style="display: none; text-align: left;">
+      <div class="sutra-banner" style="margin-bottom: 0; border-left-color: var(--status-clean); background: var(--status-clean-bg);">
+        <div class="sutra-title" style="color: var(--status-clean);">Target Phrase (अपेक्षितम्):</div>
+        <div id="res-target-text" class="deva-text" style="font-size: 1.2rem; font-weight: 700;">--</div>
+      </div>
+      <div class="sutra-banner" style="margin-bottom: 0; border-left-color: var(--brand-primary); background: var(--brand-light);">
+        <div class="sutra-title" style="color: var(--brand-primary);">What You Said (श्रुतम्):</div>
+        <div id="res-heard-text" class="deva-text" style="font-size: 1.2rem; font-weight: 700;">--</div>
+        <div id="res-heard-translit" style="font-size: 0.85rem; color: var(--text-muted); font-style: italic; margin-top: 0.15rem;"></div>
+      </div>
+    </div>
+
     <!-- Shiksha Corrective Tip Box -->
     <div class="tip-box">
       <div class="tip-header">
@@ -166,10 +185,10 @@
         <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
         </svg>
-        <span>पुनः प्रयत्नः क्रियताम् (Try Again)</span>
+        <span>Try Again</span>
       </button>
       <button id="btn-next-item" class="btn btn-primary btn-lg">
-        <span>अग्रिमः वर्णः (Next Sound)</span>
+        <span>Next Sound</span>
         <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left: 0.35rem;"><line x1="5" x2="19" y1="12" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
       </button>
     </div>

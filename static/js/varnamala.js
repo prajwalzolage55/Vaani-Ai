@@ -1,9 +1,8 @@
 /**
- * VaaniAI - Sanskrit Varṇamālā & Advanced Study Hub Controller
- * Built for High-Impact Judge & Exhibition Pitches
+ * VaaniAI - Sanskrit Varṇamālā & Interactive Sound Matrix Controller
  */
 
-(function() {
+(function () {
   // Comprehensive Canonical Sanskrit Varṇamālā Catalog
   const VARNAMALA_DATA = [
     // --- SVARA (Vowels - 13 + 2) ---
@@ -167,7 +166,7 @@
     if (modalVargaBadge) modalVargaBadge.textContent = item.varga.toUpperCase();
     if (modalSutraText) modalSutraText.textContent = item.sutra || "पाणिनि सूत्रम्";
     if (modalTipText) modalTipText.textContent = item.tip || "Anatomical articulatory guidance.";
-    
+
     if (modalPrayatnaText) {
       const ghoshaStr = item.ghosha ? "घोष (Voiced)" : "अघोष (Unvoiced)";
       const pranaStr = item.mahaprana ? "महाप्राण (Aspirated)" : "अल्पप्राण (Unaspirated)";
@@ -242,7 +241,7 @@
     if (filtered.length === 0) {
       html = `
         <div style="text-align: center; padding: 3rem 1rem; color: var(--text-muted);">
-          <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🔍</div>
+          <div style="margin-bottom: 0.5rem;">${window.Icons ? Icons.search("ui-icon ui-icon-lg") : ""}</div>
           <h4>No matching letters found</h4>
           <p style="font-size: 0.9rem;">Try clearing your search or selecting 'All' in filters.</p>
         </div>
@@ -265,8 +264,8 @@
 
     let html = `
       <div style="margin-bottom: 1rem; text-align: right;">
-        <span style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600;">
-          💡 Tip: Click any character card to inspect Panini Sutras & anatomical placement!
+        <span style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600; display: inline-flex; align-items: center; gap: 0.35rem;">
+          ${window.Icons ? Icons.lightbulb("ui-icon ui-icon-sm") : ""} Tip: Click any character card to inspect Panini Sutras &amp; anatomical placement!
         </span>
       </div>
       <div class="varga-table-container">
@@ -337,7 +336,7 @@
             <div class="sutra-deva deva-text">${s.sutra}</div>
             <div class="sutra-desc">${s.desc}</div>
           </div>
-          <button class="varna-audio-btn" title="Pronounce sutra" onclick="window.speechSynthesis && window.speechSynthesis.speak(new SpeechSynthesisUtterance('${s.sutra.replace(/\s+/g, '')}'))">
+          <button type="button" class="varna-audio-btn shiva-audio-btn" data-sutra="${s.sutra.replace(/\s+/g, " ")}" title="Pronounce sutra" aria-label="Pronounce sutra ${s.num}">
             <svg class="ui-icon" style="width:12px;height:12px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/></svg>
           </button>
         </div>
@@ -346,6 +345,14 @@
 
     html += `</div>`;
     container.innerHTML = html;
+
+    container.querySelectorAll(".shiva-audio-btn").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const text = btn.dataset.sutra || "";
+        if (text) playSound(text, btn);
+      });
+    });
   }
 
   // Event bindings for tiles
@@ -447,10 +454,21 @@
     initQuiz();
   }
 
-  // Interactive Mini-Quiz
+  // Interactive Mini-Quiz with Reset Support
   function initQuiz() {
     const quizOptions = document.querySelectorAll(".quiz-option-btn");
     const feedbackBox = document.getElementById("quiz-feedback");
+
+    function resetQuiz() {
+      quizOptions.forEach(o => {
+        o.classList.remove("correct", "wrong");
+        o.disabled = false;
+      });
+      if (feedbackBox) {
+        feedbackBox.style.display = "none";
+        feedbackBox.innerHTML = "";
+      }
+    }
 
     quizOptions.forEach(opt => {
       opt.addEventListener("click", () => {
@@ -462,33 +480,45 @@
           o.disabled = true;
         });
 
+        const resetBtnHtml = `
+          <div style="margin-top: 0.85rem;">
+            <button type="button" id="btn-reset-quiz" class="btn btn-secondary" style="font-size: 0.84rem; padding: 0.45rem 1rem;">
+              Try Again / Reset Quiz
+            </button>
+          </div>
+        `;
+
         if (isCorrect) {
           opt.classList.add("correct");
           if (feedbackBox) {
             feedbackBox.style.display = "block";
             feedbackBox.innerHTML = `
-              <div style="color: var(--status-clean); font-weight: 700; margin-bottom: 0.25rem;">
-                🎉 साधु! (Correct!)
+              <div style="color: var(--status-clean); font-weight: 700; margin-bottom: 0.25rem; display: inline-flex; align-items: center; gap: 0.35rem;">
+                ${window.Icons ? Icons.check("ui-icon ui-icon-sm") : ""} <span>Correct! (साधु!)</span>
               </div>
-              <div style="font-size: 0.9rem; color: var(--text-secondary);">${explanation}</div>
+              <div style="font-size: 0.9rem; color: var(--text-secondary);">${window.escapeHtml ? escapeHtml(explanation) : explanation}</div>
+              ${resetBtnHtml}
             `;
           }
         } else {
           opt.classList.add("wrong");
-          // highlight correct
           quizOptions.forEach(o => {
             if (o.dataset.correct === "true") o.classList.add("correct");
           });
           if (feedbackBox) {
             feedbackBox.style.display = "block";
             feedbackBox.innerHTML = `
-              <div style="color: var(--status-error); font-weight: 700; margin-bottom: 0.25rem;">
-                ❌ पुनर्प्रयत्नः क्रियताम् (Not quite!)
+              <div style="color: var(--status-error); font-weight: 700; margin-bottom: 0.25rem; display: inline-flex; align-items: center; gap: 0.35rem;">
+                ${window.Icons ? Icons.alert("ui-icon ui-icon-sm") : ""} <span>Not quite!</span>
               </div>
-              <div style="font-size: 0.9rem; color: var(--text-secondary);">${explanation}</div>
+              <div style="font-size: 0.9rem; color: var(--text-secondary);">${window.escapeHtml ? escapeHtml(explanation) : explanation}</div>
+              ${resetBtnHtml}
             `;
           }
         }
+
+        const resetBtn = document.getElementById("btn-reset-quiz");
+        if (resetBtn) resetBtn.addEventListener("click", resetQuiz);
       });
     });
   }

@@ -322,5 +322,65 @@
     "focus_sounds": ["व", "द", "य", "त", "न"],
     "sthana_primary": "dantya",
     "audio_url": ""
+  },
+  {
+    "_id": "hi_pair_pha_fa",
+    "text": "फल vs फूल",
+    "transliteration": "phala vs phūla",
+    "meaning": "Hindi Bilabial Aspirate 'फ' (both lips, not English 'f') in 'fruit' and 'flower'.",
+    "type": "letter",
+    "language": "hindi",
+    "level": "beginner",
+    "focus_sounds": ["फ", "ल"],
+    "sthana_primary": "oshthya",
+    "audio_url": ""
+  },
+  {
+    "_id": "hi_word_namaste",
+    "text": "नमस्ते",
+    "transliteration": "namaste",
+    "meaning": "Respectful Hindi greeting (Dental 'न' + 'स' + 'त' with labial 'म').",
+    "type": "word",
+    "language": "hindi",
+    "level": "beginner",
+    "focus_sounds": ["न", "म", "स", "त"],
+    "sthana_primary": "dantya",
+    "audio_url": ""
+  },
+  {
+    "_id": "hi_word_bharat",
+    "text": "भारत",
+    "transliteration": "bhārata",
+    "meaning": "India — focus on voiced bilabial aspirate 'भ' (Mahāprāṇa) and clean dental 'त'.",
+    "type": "word",
+    "language": "hindi",
+    "level": "beginner",
+    "focus_sounds": ["भ", "र", "त"],
+    "sthana_primary": "oshthya",
+    "audio_url": ""
+  },
+  {
+    "_id": "hi_word_prakash",
+    "text": "प्रकाश",
+    "transliteration": "prakāśa",
+    "meaning": "Light / Brilliance — keep palatal 'श' distinct from dental 'स'.",
+    "type": "word",
+    "language": "hindi",
+    "level": "intermediate",
+    "focus_sounds": ["प", "र", "क", "श"],
+    "sthana_primary": "talavya",
+    "audio_url": ""
+  },
+  {
+    "_id": "hi_shloka_vasudhaiva",
+    "text": "वसुधैव कुटुम्बकम्",
+    "transliteration": "vasudhaiva kuṭumbakam",
+    "meaning": "The world is one family — practice 'व', dental 'ध', and retroflex 'ट'.",
+    "type": "shloka",
+    "language": "hindi",
+    "level": "intermediate",
+    "focus_sounds": ["व", "स", "ध", "क", "ट", "म", "ब"],
+    "sthana_primary": "dantya",
+    "audio_url": ""
   }
 ]

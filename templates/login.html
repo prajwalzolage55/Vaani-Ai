@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+
+{% block title %}VaaniAI - Sign In or Create Your Learner Account{% endblock %}
+
+{% block content %}
+<div class="auth-page-wrap">
+  <div class="iks-card auth-card">
+    <div style="text-align: center; margin-bottom: 1.5rem;">
+      <img src="{{ url_for('static', filename='images/vaani_logo.jpg') }}" alt="VaaniAI Logo" style="width: 56px; height: 56px; border-radius: 12px; object-fit: cover; border: 1px solid var(--border-subtle); margin-bottom: 0.75rem;">
+      <h1 class="classical-heading" style="font-size: 1.75rem; color: var(--text-primary); margin-bottom: 0.35rem;">
+        Welcome to Vaani<span style="color: var(--brand-primary);">AI</span>
+      </h1>
+      <p style="color: var(--text-muted); font-size: 0.92rem;">
+        Sign in to track your Sanskrit pronunciation growth, streaks, and personal analytics.
+      </p>
+    </div>
+
+    <!-- Mode Tabs -->
+    <div class="filter-pills" style="margin-bottom: 1.5rem;">
+      <button type="button" class="pill-btn active" id="tab-signin">Sign In</button>
+      <button type="button" class="pill-btn" id="tab-signup">Create Account</button>
+    </div>
+
+    <!-- Error / Status Alert -->
+    <div id="auth-alert" class="auth-alert" style="display: none;"></div>
+
+    <!-- Google OAuth Button -->
+    <button type="button" id="btn-google-signin" class="btn btn-secondary auth-google-btn">
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+        <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+      </svg>
+      <span>Continue with Google</span>
+    </button>
+
+    <div class="auth-divider">
+      <span>or continue with email</span>
+    </div>
+
+    <!-- Email / Password Form -->
+    <form id="auth-form">
+      <div id="signup-name-group" style="margin-bottom: 1rem; display: none;">
+        <label for="auth-name" class="auth-label">Full Name</label>
+        <input type="text" id="auth-name" class="form-control" style="width: 100%;" placeholder="e.g., Arya Sharma" autocomplete="name">
+      </div>
+
+      <div style="margin-bottom: 1rem;">
+        <label for="auth-email" class="auth-label">Email Address</label>
+        <input type="email" id="auth-email" class="form-control" style="width: 100%;" placeholder="you@example.com" required autocomplete="email">
+      </div>
+
+      <div style="margin-bottom: 0.75rem;">
+        <label for="auth-password" class="auth-label">Password</label>
+        <input type="password" id="auth-password" class="form-control" style="width: 100%;" placeholder="Enter password (min. 6 characters)" required autocomplete="current-password">
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; margin-bottom: 1.25rem;">
+        <button type="button" id="btn-forgot-password" class="auth-link-btn">Forgot password?</button>
+      </div>
+
+      <button type="submit" id="btn-auth-submit" class="btn btn-primary btn-lg" style="width: 100%;">
+        Sign In
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const nextUrl = {{ next_url | tojson }};
+  const tabSignin = document.getElementById("tab-signin");
+  const tabSignup = document.getElementById("tab-signup");
+  const nameGroup = document.getElementById("signup-name-group");
+  const nameInput = document.getElementById("auth-name");
+  const emailInput = document.getElementById("auth-email");
+  const passwordInput = document.getElementById("auth-password");
+  const submitBtn = document.getElementById("btn-auth-submit");
+  const googleBtn = document.getElementById("btn-google-signin");
+  const forgotBtn = document.getElementById("btn-forgot-password");
+  const authForm = document.getElementById("auth-form");
+  const alertBox = document.getElementById("auth-alert");
+
+  let mode = "signin";
+
+  function showAlert(msg, isSuccess = false) {
+    alertBox.textContent = msg;
+    alertBox.className = "auth-alert " + (isSuccess ? "auth-alert-success" : "auth-alert-error");
+    alertBox.style.display = "block";
+  }
+
+  function clearAlert() {
+    alertBox.style.display = "none";
+  }
+
+  function setBusy(busy, labelText) {
+    submitBtn.disabled = busy;
+    googleBtn.disabled = busy;
+    if (labelText) submitBtn.textContent = labelText;
+  }
+
+  function switchMode(newMode) {
+    mode = newMode;
+    clearAlert();
+    if (mode === "signup") {
+      tabSignup.classList.add("active");
+      tabSignin.classList.remove("active");
+      nameGroup.style.display = "block";
+      passwordInput.setAttribute("autocomplete", "new-password");
+      submitBtn.textContent = "Create Account";
+      forgotBtn.style.display = "none";
+    } else {
+      tabSignin.classList.add("active");
+      tabSignup.classList.remove("active");
+      nameGroup.style.display = "none";
+      passwordInput.setAttribute("autocomplete", "current-password");
+      submitBtn.textContent = "Sign In";
+      forgotBtn.style.display = "inline-block";
+    }
+  }
+
+  tabSignin.addEventListener("click", () => switchMode("signin"));
+  tabSignup.addEventListener("click", () => switchMode("signup"));
+
+  // Wait for Firebase Auth initialization
+  const existingUser = await window.VaaniAuth.waitForAuthReady();
+  if (existingUser) {
+    try {
+      await window.VaaniAuth.syncServerSession(existingUser);
+      window.location.href = nextUrl || "/dashboard";
+      return;
+    } catch (e) {
+      console.warn("Session re-sync error:", e);
+    }
+  }
+
+  authForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    clearAlert();
+
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
+    const name = nameInput.value.trim();
+
+    if (mode === "signup" && !name) {
+      return showAlert("Please enter your full name to create your learner profile.");
+    }
+
+    setBusy(true, mode === "signup" ? "Creating account..." : "Signing in...");
+    try {
+      if (mode === "signup") {
+        await window.VaaniAuth.signUpEmail(name, email, password);
+      } else {
+        await window.VaaniAuth.signInEmail(email, password);
+      }
+      window.location.href = nextUrl || "/dashboard";
+    } catch (err) {
+      showAlert(window.VaaniAuth.formatAuthError(err));
+      setBusy(false, mode === "signup" ? "Create Account" : "Sign In");
+    }
+  });
+
+  googleBtn.addEventListener("click", async () => {
+    clearAlert();
+    setBusy(true, "Connecting to Google...");
+    try {
+      const res = await window.VaaniAuth.signInGoogle();
+      if (!res?.redirected) {
+        window.location.href = nextUrl || "/dashboard";
+      }
+    } catch (err) {
+      showAlert(window.VaaniAuth.formatAuthError(err));
+      setBusy(false, mode === "signup" ? "Create Account" : "Sign In");
+    }
+  });
+
+  forgotBtn.addEventListener("click", async () => {
+    clearAlert();
+    const email = emailInput.value.trim();
+    if (!email) {
+      return showAlert("Enter your email address above first, then click Forgot password.");
+    }
+    try {
+      await window.VaaniAuth.resetPassword(email);
+      showAlert("Password reset email sent! Check your inbox.", true);
+    } catch (err) {
+      showAlert(window.VaaniAuth.formatAuthError(err));
+    }
+  });
+});
+</script>
+{% endblock %}

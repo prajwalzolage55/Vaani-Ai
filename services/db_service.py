@@ -6,9 +6,10 @@ with automatic fallback to JSON seed files if MongoDB is not running locally.
 
 import json
 import logging
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from config import Config
+from services.plan_service import get_plan_info
 
 logger = logging.getLogger("vaaniai.db")
 
@@ -52,39 +53,42 @@ class DatabaseService:
                 logger.info(f"Loaded {len(self._practice_items)} practice items from seed JSON.")
             except Exception as e:
                 logger.error(f"Error loading practice_items.json: {e}")
-                
-        # Default demo user
-        self._users["student_demo"] = {
-            "_id": "student_demo",
-            "name": "Arya Sharma",
-            "language": "sanskrit",
-            "level": "beginner"
-        }
 
     def _init_mongo(self):
         """Attempt to connect to MongoDB; gracefully handle absence."""
         try:
             from pymongo import MongoClient
-            self.client = MongoClient(Config.MONGO_URI, serverSelectionTimeoutMS=1500)
+            self.client = MongoClient(
+                Config.MONGO_URI,
+                serverSelectionTimeoutMS=1000,
+                connectTimeoutMS=1000,
+                socketTimeoutMS=2500,
+            )
             # Test ping
             self.client.admin.command('ping')
             self.db = self.client[Config.DB_NAME]
             self.use_mongo = True
             logger.info(f"Connected to MongoDB at {Config.MONGO_URI} (DB: {Config.DB_NAME})")
             
-            # Sync memory to Mongo if Mongo collections are empty
-            if self.db["sounds"].count_documents({}) == 0 and self._sounds_cache:
+            # Sync seed data to MongoDB when collections are empty or missing newly added seed entries
+            if self._sounds_cache and self.db["sounds"].count_documents({}) < len(self._sounds_cache):
                 for sound in self._sounds_cache.values():
                     self.db["sounds"].update_one({"symbol": sound["symbol"]}, {"$set": sound}, upsert=True)
-            if self.db["practice_items"].count_documents({}) == 0 and self._practice_items:
+            if self._practice_items and self.db["practice_items"].count_documents({}) < len(self._practice_items):
                 for item in self._practice_items:
                     self.db["practice_items"].update_one({"_id": item["_id"]}, {"$set": item}, upsert=True)
-            if self.db["users"].count_documents({"_id": "student_demo"}) == 0:
-                self.db["users"].update_one({"_id": "student_demo"}, {"$set": self._users["student_demo"]}, upsert=True)
+
+            # Warm in-memory sound cache from MongoDB to prevent N+1 lookups on Dashboard
+            for doc in self.db["sounds"].find({}, {"_id": 0}):
+                if doc.get("symbol"):
+                    self._sounds_cache[doc["symbol"]] = doc
                 
         except Exception as e:
             self.use_mongo = False
-            logger.warning(f"MongoDB not available ({e}). Using in-memory fallback store.")
+            logger.warning(
+                f"MongoDB not available ({e}). Using in-memory fallback store — "
+                "data will reset on restart and requires a single worker process."
+            )
 
     def is_mongo_connected(self):
         if not self.use_mongo or not self.client:
@@ -96,31 +100,40 @@ class DatabaseService:
             return False
 
     def get_sound(self, symbol):
-        """Fetch sound characteristics by Devanagari character."""
+        """Fetch sound characteristics by Devanagari character (memory-cached)."""
         if not symbol:
             return None
-            
+
+        cached = self._sounds_cache.get(symbol)
+        if cached:
+            return cached
+
         if self.use_mongo:
             try:
                 sound = self.db["sounds"].find_one({"symbol": symbol}, {"_id": 0})
                 if sound:
+                    self._sounds_cache[symbol] = sound
                     return sound
             except Exception as e:
                 logger.error(f"Mongo error in get_sound: {e}")
-                
-        # Fallback to in-memory dictionary
-        return self._sounds_cache.get(symbol)
+
+        return None
 
     def get_all_sounds(self):
-        """Fetch all sounds."""
+        """Fetch all sounds (memory-cached)."""
+        if self._sounds_cache:
+            return list(self._sounds_cache.values())
         if self.use_mongo:
             try:
                 sounds = list(self.db["sounds"].find({}, {"_id": 0}))
+                for s in sounds:
+                    if s.get("symbol"):
+                        self._sounds_cache[s["symbol"]] = s
                 if sounds:
                     return sounds
             except Exception as e:
                 logger.error(f"Mongo error in get_all_sounds: {e}")
-        return list(self._sounds_cache.values())
+        return []
 
     def get_items(self, level=None, language=None):
         """Fetch practice items filtered by level and language."""
@@ -171,9 +184,12 @@ class DatabaseService:
         return None
 
     def save_attempt(self, user_id, item_id, score, errors, recognized_text="", target_text="", char_results=None, tip=""):
-        """Record an articulation attempt with detected errors."""
+        """Record an articulation attempt with detected errors for an authenticated user."""
+        if not user_id:
+            raise ValueError("user_id is required to save an attempt")
+
         doc = {
-            "user_id": user_id or "student_demo",
+            "user_id": user_id,
             "item_id": item_id,
             "target_text": target_text or "",
             "score": int(score),
@@ -181,7 +197,7 @@ class DatabaseService:
             "char_results": char_results or [],
             "tip": tip or "",
             "recognized_text": recognized_text or "",
-            "created_at": datetime.utcnow().isoformat() + "Z"
+            "created_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
         }
         
         if self.use_mongo:
@@ -242,21 +258,19 @@ class DatabaseService:
                 att.setdefault("item_type", item.get("type", "letter"))
 
     def delete_attempt(self, attempt_id, user_id=None):
-        """Deletes a single attempt record by ID."""
-        if not attempt_id:
+        """Deletes a single attempt record by ID, scoped strictly to user_id."""
+        if not attempt_id or not user_id:
             return False
 
         deleted = False
         if self.use_mongo:
             try:
                 from bson.objectid import ObjectId
-                query = {}
+                query = {"user_id": user_id}
                 try:
                     query["_id"] = ObjectId(attempt_id)
                 except Exception:
                     query["_id"] = attempt_id
-                if user_id:
-                    query["user_id"] = user_id
 
                 res = self.db["attempts"].delete_one(query)
                 deleted = res.deleted_count > 0
@@ -267,40 +281,38 @@ class DatabaseService:
         before = len(self._attempts)
         self._attempts = [
             a for a in self._attempts 
-            if not (str(a.get("_id")) == str(attempt_id) and (not user_id or a.get("user_id") == user_id))
+            if not (str(a.get("_id")) == str(attempt_id) and a.get("user_id") == user_id)
         ]
         if len(self._attempts) < before:
             deleted = True
 
         return deleted
 
-    def delete_all_attempts(self, user_id="student_demo"):
-        """Deletes all session history records for a student."""
-        user_id = user_id or "student_demo"
+    def delete_all_attempts(self, user_id=None):
+        """Deletes all session history records for an authenticated student."""
+        if not user_id:
+            return 0
         deleted_count = 0
 
         if self.use_mongo:
             try:
-                query = {"user_id": user_id} if user_id else {}
-                res = self.db["attempts"].delete_many(query)
+                res = self.db["attempts"].delete_many({"user_id": user_id})
                 deleted_count = res.deleted_count
             except Exception as e:
                 logger.error(f"Mongo error in delete_all_attempts: {e}")
 
         before = len(self._attempts)
-        if user_id:
-            self._attempts = [a for a in self._attempts if a.get("user_id") != user_id]
-        else:
-            self._attempts = []
+        self._attempts = [a for a in self._attempts if a.get("user_id") != user_id]
         deleted_count = max(deleted_count, before - len(self._attempts))
 
         return deleted_count
 
     def get_user_progress(self, user_id):
         """
-        Fetch attempts and compute weak sounds aggregated by varga.
+        Fetch attempts and compute weak sounds aggregated by varga for an authenticated user.
         """
-        user_id = user_id or "student_demo"
+        if not user_id:
+            return {"user_id": "", "total_attempts": 0, "attempts": [], "weak_sounds": {}}
         attempts = []
         
         if self.use_mongo:
@@ -319,14 +331,14 @@ class DatabaseService:
                 self._enrich_attempt_item_info(a)
             attempts = mem_attempts
 
-        # Calculate weak sounds grouped by varga
+        # Calculate weak sounds grouped by varga (prefer local cache to avoid N+1 DB calls)
         weak_counts = {}
         for att in attempts:
             for err in att.get("errors", []):
                 sym = err.get("expected_char") or err.get("target_symbol")
                 if not sym:
                     continue
-                sound_meta = self.get_sound(sym)
+                sound_meta = self._sounds_cache.get(sym) or self.get_sound(sym)
                 varga = sound_meta.get("varga", "other") if sound_meta else "other"
                 
                 if varga not in weak_counts:
@@ -351,6 +363,252 @@ class DatabaseService:
             "attempts": attempts,
             "weak_sounds": weak_counts
         }
+
+    # -----------------------------------------------------------------
+    # User Profile & Growth Tracking
+    # -----------------------------------------------------------------
+
+    def upsert_user_profile(self, uid, email="", display_name="", photo_url="", auth_provider="password"):
+        """Create or update a user's profile on Firebase sign-in."""
+        if not uid:
+            raise ValueError("uid is required")
+
+        now_iso = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+        fallback_name = (email.split("@")[0] if email and "@" in email else "Sanskrit Learner")
+        clean_name = (display_name or "").strip() or fallback_name
+
+        existing = self.get_user_profile(uid)
+        if existing:
+            updates = {"last_login_at": now_iso}
+            if email:
+                updates["email"] = email
+            if photo_url:
+                updates["photo_url"] = photo_url
+            if auth_provider:
+                updates["auth_provider"] = auth_provider
+            if not existing.get("display_name") or existing.get("display_name") == "Sanskrit Learner":
+                updates["display_name"] = clean_name
+
+            if self.use_mongo:
+                try:
+                    self.db["users"].update_one({"_id": uid}, {"$set": updates})
+                except Exception as e:
+                    logger.error(f"Mongo error updating profile on login: {e}")
+
+            existing.update(updates)
+            self._users[uid] = existing
+            return existing
+
+        profile = {
+            "_id": uid,
+            "uid": uid,
+            "email": email or "",
+            "display_name": clean_name,
+            "photo_url": photo_url or "",
+            "auth_provider": auth_provider or "password",
+            "plan": "free",
+            "usage_date": datetime.now(timezone.utc).date().isoformat(),
+            "daily_ai_used": 0,
+            "preferred_language": "sanskrit",
+            "level": "beginner",
+            "daily_goal": 5,
+            "bio": "",
+            "created_at": now_iso,
+            "last_login_at": now_iso,
+        }
+
+        if self.use_mongo:
+            try:
+                self.db["users"].update_one({"_id": uid}, {"$set": profile}, upsert=True)
+            except Exception as e:
+                logger.error(f"Mongo error creating profile: {e}")
+
+        self._users[uid] = profile
+        return profile
+
+    def get_user_profile(self, uid):
+        """Fetch a user's profile by Firebase uid."""
+        if not uid:
+            return None
+
+        if self.use_mongo:
+            try:
+                doc = self.db["users"].find_one({"_id": uid})
+                if doc:
+                    doc["_id"] = str(doc["_id"])
+                    self._users[uid] = doc
+                    return doc
+            except Exception as e:
+                logger.error(f"Mongo error in get_user_profile: {e}")
+
+        return self._users.get(uid)
+
+    def update_user_profile(self, uid, updates):
+        """Update allowed profile settings for an authenticated user."""
+        if not uid:
+            return None
+
+        profile = self.get_user_profile(uid)
+        if not profile:
+            profile = self.upsert_user_profile(uid)
+
+        allowed = {}
+        if "display_name" in updates:
+            name = str(updates.get("display_name") or "").strip()[:80]
+            if name:
+                allowed["display_name"] = name
+        if "preferred_language" in updates:
+            lang = str(updates.get("preferred_language") or "").strip().lower()
+            if lang in ("sanskrit", "hindi"):
+                allowed["preferred_language"] = lang
+        if "level" in updates:
+            lvl = str(updates.get("level") or "").strip().lower()
+            if lvl in ("beginner", "intermediate"):
+                allowed["level"] = lvl
+        if "daily_goal" in updates:
+            try:
+                goal = int(updates.get("daily_goal"))
+                allowed["daily_goal"] = max(1, min(50, goal))
+            except (TypeError, ValueError):
+                pass
+        if "bio" in updates:
+            allowed["bio"] = str(updates.get("bio") or "").strip()[:280]
+
+        if allowed:
+            allowed["updated_at"] = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+            if self.use_mongo:
+                try:
+                    self.db["users"].update_one({"_id": uid}, {"$set": allowed}, upsert=True)
+                except Exception as e:
+                    logger.error(f"Mongo error in update_user_profile: {e}")
+            profile.update(allowed)
+            self._users[uid] = profile
+
+        return profile
+
+    def get_user_growth_summary(self, uid):
+        """Compute personal growth metrics from a user's historical attempts."""
+        progress = self.get_user_progress(uid)
+        attempts = progress.get("attempts", [])
+        weak_sounds = progress.get("weak_sounds", {})
+
+        total = len(attempts)
+        if total == 0:
+            return {
+                "total_attempts": 0,
+                "average_score": 0,
+                "best_score": 0,
+                "latest_score": 0,
+                "improvement_delta": 0,
+                "perfect_count": 0,
+                "streak_days": 0,
+                "today_attempts": 0,
+                "weakest_varga": "None yet"
+            }
+
+        scores = [int(a.get("score", 0)) for a in attempts]
+        avg_score = round(sum(scores) / total)
+        best_score = max(scores)
+        latest_score = scores[-1]
+        perfect_count = sum(1 for s in scores if s >= 85)
+
+        if total >= 2:
+            window = min(5, max(1, total // 2))
+            early_avg = sum(scores[:window]) / window
+            recent_avg = sum(scores[-window:]) / window
+            improvement_delta = round(recent_avg - early_avg)
+        else:
+            improvement_delta = 0
+
+        # Calculate practice streak & today's count using UTC dates
+        today = datetime.now(timezone.utc).date()
+        active_dates = set()
+        today_attempts = 0
+        for a in attempts:
+            ts = a.get("created_at", "")
+            try:
+                dt = datetime.fromisoformat(ts.replace("Z", "+00:00")).date()
+                active_dates.add(dt)
+                if dt == today:
+                    today_attempts += 1
+            except Exception:
+                pass
+
+        streak_days = 0
+        cursor_day = today if today in active_dates else (today - timedelta(days=1))
+        while cursor_day in active_dates:
+            streak_days += 1
+            cursor_day -= timedelta(days=1)
+
+        weakest_varga = "None (All Clean)"
+        max_err = 0
+        for varga_name, info in weak_sounds.items():
+            if info.get("error_count", 0) > max_err:
+                max_err = info["error_count"]
+                weakest_varga = varga_name
+
+        return {
+            "total_attempts": total,
+            "average_score": avg_score,
+            "best_score": best_score,
+            "latest_score": latest_score,
+            "improvement_delta": improvement_delta,
+            "perfect_count": perfect_count,
+            "streak_days": streak_days,
+            "today_attempts": today_attempts,
+            "weakest_varga": weakest_varga
+        }
+
+    def get_user_quota(self, uid):
+        """Return current plan and daily AI usage quota for an authenticated user."""
+        profile = self.get_user_profile(uid) or self.upsert_user_profile(uid)
+        plan_info = get_plan_info(profile.get("plan", "free"))
+        today_str = datetime.now(timezone.utc).date().isoformat()
+        used = int(profile.get("daily_ai_used", 0)) if profile.get("usage_date") == today_str else 0
+        limit = int(plan_info["daily_ai_limit"])
+        return {
+            "plan": plan_info["id"],
+            "plan_name": plan_info["name"],
+            "daily_limit": limit,
+            "used_today": used,
+            "remaining_today": max(0, limit - used),
+            "usage_date": today_str,
+        }
+
+    def consume_ai_quota(self, uid, is_demo=False):
+        """
+        Check and consume 1 AI analysis credit for the user's daily quota.
+        Sample/demo evaluations (`is_demo=True`) do not consume live AI quota.
+        Returns (allowed: bool, quota: dict).
+        """
+        quota = self.get_user_quota(uid)
+        if is_demo:
+            return True, quota
+
+        if quota["used_today"] >= quota["daily_limit"]:
+            return False, quota
+
+        today_str = quota["usage_date"]
+        new_used = quota["used_today"] + 1
+
+        if self.use_mongo:
+            try:
+                self.db["users"].update_one(
+                    {"_id": uid},
+                    {"$set": {"usage_date": today_str, "daily_ai_used": new_used}},
+                    upsert=True,
+                )
+            except Exception as e:
+                logger.error(f"Mongo error updating AI quota: {e}")
+
+        profile = self._users.get(uid) or {}
+        profile["usage_date"] = today_str
+        profile["daily_ai_used"] = new_used
+        self._users[uid] = profile
+
+        quota["used_today"] = new_used
+        quota["remaining_today"] = max(0, quota["daily_limit"] - new_used)
+        return True, quota
 
 # Singleton instance
 db_service = DatabaseService()

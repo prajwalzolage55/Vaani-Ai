@@ -21,7 +21,7 @@ logger = logging.getLogger("vaaniai.gemini")
 
 # Fallback models to try when the primary model returns 503/429 rate-limit errors.
 # Order matters: first working model wins.
-FALLBACK_MODELS = ["gemini-3.5-flash", "gemini-3.8-flash"]
+FALLBACK_MODELS = ["gemini-2.5-flash-lite", "gemini-2.0-flash"]
 
 # System prompt enforcing strict Paninian Shiksha phonetics without auto-correction
 SHIKSHA_SYSTEM_INSTRUCTION = """
@@ -314,6 +314,47 @@ def _build_demo_response(item_id, target_text, target_item):
                 {"expected_char": "त", "heard_char": "त", "is_match": True, "confidence": 0.97},
                 {"expected_char": "न", "heard_char": "न", "is_match": True, "confidence": 0.98}
             ]
+        },
+        "hi_pair_pha_fa": {
+            "recognized_text": "फल vs फूल",
+            "recognized_transliteration": "phala vs phūla",
+            "overall_clarity": 92,
+            "detected_segments": [
+                {"expected_char": "फ", "heard_char": "फ", "is_match": True, "confidence": 0.95},
+                {"expected_char": "ल", "heard_char": "ल", "is_match": True, "confidence": 0.97}
+            ]
+        },
+        "hi_word_bharat": {
+            "recognized_text": "बारत",
+            "recognized_transliteration": "bārata",
+            "overall_clarity": 93,
+            "detected_segments": [
+                {"expected_char": "भ", "heard_char": "ब", "is_match": False, "confidence": 0.91},
+                {"expected_char": "र", "heard_char": "र", "is_match": True, "confidence": 0.97},
+                {"expected_char": "त", "heard_char": "त", "is_match": True, "confidence": 0.98}
+            ]
+        },
+        "hi_word_namaste": {
+            "recognized_text": "नमस्ते",
+            "recognized_transliteration": "namaste",
+            "overall_clarity": 96,
+            "detected_segments": [
+                {"expected_char": "न", "heard_char": "न", "is_match": True, "confidence": 0.97},
+                {"expected_char": "म", "heard_char": "म", "is_match": True, "confidence": 0.98},
+                {"expected_char": "स", "heard_char": "स", "is_match": True, "confidence": 0.96},
+                {"expected_char": "त", "heard_char": "त", "is_match": True, "confidence": 0.97}
+            ]
+        },
+        "hi_word_prakash": {
+            "recognized_text": "प्रकास",
+            "recognized_transliteration": "prakāsa",
+            "overall_clarity": 91,
+            "detected_segments": [
+                {"expected_char": "प", "heard_char": "प", "is_match": True, "confidence": 0.97},
+                {"expected_char": "र", "heard_char": "र", "is_match": True, "confidence": 0.95},
+                {"expected_char": "क", "heard_char": "क", "is_match": True, "confidence": 0.97},
+                {"expected_char": "श", "heard_char": "स", "is_match": False, "confidence": 0.90}
+            ]
         }
     }
     
@@ -350,7 +391,7 @@ class GeminiService:
             except Exception as e:
                 logger.warning(f"Could not initialize GenAI client: {e}")
 
-    def _call_with_retry(self, contents, config, max_retries=3, initial_delay=1.0):
+    def _call_with_retry(self, contents, config, max_retries=2, initial_delay=0.5):
         """
         Call Gemini generate_content with exponential backoff and model fallback.
         On 503 UNAVAILABLE or 429 RESOURCE_EXHAUSTED errors, retries with increasing
@@ -565,18 +606,19 @@ class GeminiService:
     # FREE MODE — 3-Pass Pipeline Methods
     # ===================================================================
 
-    def transcribe_audio_free(self, audio_path):
+    def transcribe_audio_free(self, audio_path, is_demo_requested=False):
         """
         FREE MODE Pass 1: Raw transcription of audio to Devanagari.
-        No target text — just transcribe exactly what was spoken.
-        Returns: { heard_text, heard_transliteration, clarity }
+        Supports Demo Mode fallback when DEMO_MODE is active or Gemini is unconfigured.
+        Returns: { heard_text, heard_transliteration, clarity, demo_mode }
         """
-        if not self.client or not self.api_key:
+        if Config.DEMO_MODE or is_demo_requested or not self.client or not self.api_key:
+            logger.info("Using Free Mode DEMO transcription response.")
             return {
-                "heard_text": "",
-                "heard_transliteration": "",
-                "clarity": 0,
-                "error": "Gemini API not configured. Please set GEMINI_API_KEY in .env"
+                "heard_text": "ॐ भूर्बुवः स्वः",
+                "heard_transliteration": "oṃ bhūr buvaḥ svaḥ",
+                "clarity": 93,
+                "demo_mode": True
             }
 
         if not audio_path or not Path(audio_path).exists():
@@ -635,24 +677,30 @@ Output ONLY valid JSON:
                         "heard_text": "",
                         "heard_transliteration": "",
                         "clarity": 0,
-                        "error": f"Transcription failed: {str(e)}"
+                        "error": "Transcription failed. Please try again."
                     }
 
         return {"heard_text": "", "heard_transliteration": "", "clarity": 0, "error": "Unknown error"}
 
-    def identify_shloka(self, heard_text, audio_path=None):
+    def identify_shloka(self, heard_text, audio_path=None, is_demo_requested=False):
         """
         FREE MODE Pass 2: Identify the shloka/mantra from transcribed text.
         Returns: { source, standard_text, standard_transliteration, meaning, iks_analysis }
         """
-        if not self.client or not self.api_key:
+        if Config.DEMO_MODE or is_demo_requested or not self.client or not self.api_key:
+            logger.info("Using Free Mode DEMO shloka identification response.")
             return {
-                "source": "Unknown",
-                "standard_text": heard_text,
-                "standard_transliteration": "",
-                "meaning": "",
-                "iks_analysis": {},
-                "error": "Gemini API not configured"
+                "source": "Rigveda 3.62.10 — Gāyatrī Mantra (Opening Vyāhṛtis)",
+                "standard_text": "ॐ भूर्भुवः स्वः",
+                "standard_transliteration": "oṃ bhūr bhuvaḥ svaḥ",
+                "meaning": "Meditation on the sacred realms of Earth, Atmosphere, and Heaven.",
+                "iks_analysis": {
+                    "vedanga_context": "Śikṣā & Chandas (Ṛgvedic Mantra Tradition)",
+                    "chandas": "Gāyatrī Chandas (Vyāhṛti Invocation)",
+                    "key_phonetic_features": "Requires aspirated labial 'भ' (Mahāprāṇa), dental 'स', and pure labiodental 'व'.",
+                    "spiritual_significance": "Invokes illumination of intellect across the three planes of consciousness."
+                },
+                "demo_mode": True
             }
 
         from google.genai import types
@@ -686,9 +734,9 @@ Output ONLY valid JSON:
         contents = [identify_prompt]
         if audio_path and Path(audio_path).exists():
             try:
-                with open(audio_path, "rb") as f:
+                processed_path, mime_type = self._convert_audio_if_needed(audio_path)
+                with open(processed_path, "rb") as f:
                     audio_bytes = f.read()
-                _, mime_type = self._convert_audio_if_needed(audio_path)
                 audio_part = types.Part.from_bytes(data=audio_bytes, mime_type=mime_type)
                 contents = [audio_part, identify_prompt]
             except Exception:
@@ -716,7 +764,7 @@ Output ONLY valid JSON:
                         "standard_transliteration": "",
                         "meaning": "",
                         "iks_analysis": {},
-                        "error": str(e)
+                        "error": "Shloka identification failed"
                     }
 
         return {"source": "Unknown", "standard_text": heard_text, "standard_transliteration": "", "meaning": "", "iks_analysis": {}}

@@ -5,7 +5,6 @@
  */
 
 document.addEventListener("DOMContentLoaded", async () => {
-  const userId = "student_demo";
   const statAttempts = document.getElementById("stat-attempts");
   const statAvgScore = document.getElementById("stat-avg-score");
   const statWeakVarga = document.getElementById("stat-weak-varga");
@@ -45,12 +44,15 @@ document.addEventListener("DOMContentLoaded", async () => {
   let pendingConfirmAction = null;
   let activeModalAttempt = null;
 
-  // Initial load
+  // Initial load (wait for Firebase Auth before calling protected API)
+  if (window.VaaniAuth && typeof window.VaaniAuth.waitForAuthReady === "function") {
+    await window.VaaniAuth.waitForAuthReady();
+  }
   await loadDashboardData();
 
   async function loadDashboardData() {
     try {
-      const data = await API.getProgress(userId);
+      const data = await API.getProgress();
       const progress = data.progress || { attempts: [], weak_sounds: {} };
       currentAttempts = progress.attempts || [];
       renderStats(progress);
@@ -93,13 +95,18 @@ document.addEventListener("DOMContentLoaded", async () => {
   function renderChart(attempts) {
     if (!chartCanvas) return;
 
-    const labels = attempts.length > 0 
-      ? attempts.map((_, i) => `Attempt ${i + 1}`) 
-      : ["Attempt 1", "Attempt 2", "Attempt 3", "Attempt 4", "Attempt 5"];
-    
+    const emptyOverlay = document.getElementById("chart-empty-state");
+    if (emptyOverlay) {
+      emptyOverlay.style.display = attempts.length === 0 ? "flex" : "none";
+    }
+
+    const labels = attempts.length > 0
+      ? attempts.map((_, i) => `Attempt ${i + 1}`)
+      : [];
+
     const scores = attempts.length > 0
       ? attempts.map(a => a.score)
-      : [72, 78, 85, 88, 94];
+      : [];
 
     if (progressChart) {
       progressChart.destroy();
@@ -209,18 +216,20 @@ document.addEventListener("DOMContentLoaded", async () => {
       let soundChipsHtml = "";
       for (const [sym, soundObj] of Object.entries(vargaInfo.sounds || {})) {
         soundChipsHtml += `
-          <div class="sound-chip" title="${soundObj.tip || ''}">
-            <span class="sound-chip-sym deva-text">${sym}</span>
-            <span style="font-size: 0.85rem; color: var(--brown-muted);">${soundObj.roman || ''}</span>
-            <span class="sound-chip-count">${soundObj.count} err</span>
+          <div class="sound-chip" title="${escapeHtml(soundObj.tip || '')}">
+            <span class="sound-chip-sym deva-text">${escapeHtml(sym)}</span>
+            <span style="font-size: 0.85rem; color: var(--brown-muted);">${escapeHtml(soundObj.roman || '')}</span>
+            <span class="sound-chip-count">${escapeHtml(String(soundObj.count || 0))} err</span>
           </div>
         `;
       }
 
+      const vargaTitle = escapeHtml(vargaLabels[vargaKey] || vargaKey);
+      const totalErrors = escapeHtml(String(vargaInfo.error_count || 0));
       card.innerHTML = `
         <div class="varga-title">
-          <span>${vargaLabels[vargaKey] || vargaKey}</span>
-          <span style="font-size: 0.85rem; color: var(--iks-error); font-weight: 700;">${vargaInfo.error_count} total</span>
+          <span>${vargaTitle}</span>
+          <span style="font-size: 0.85rem; color: var(--iks-error); font-weight: 700;">${totalErrors} total</span>
         </div>
         <div style="display: flex; flex-wrap: wrap; gap: 0.35rem;">
           ${soundChipsHtml}
@@ -255,14 +264,14 @@ document.addEventListener("DOMContentLoaded", async () => {
       const tr = document.createElement("tr");
       tr.className = "attempt-row";
       tr.style.cursor = "pointer";
-      
+
       const attemptNum = reversed.length - idx;
       let dateStr = "Recent";
       if (att.created_at) {
         try {
           const d = new Date(att.created_at);
-          dateStr = d.toLocaleDateString([], { month: "short", day: "numeric" }) + ", " + 
-                    d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+          dateStr = d.toLocaleDateString([], { month: "short", day: "numeric" }) + ", " +
+            d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
         } catch (e) {
           dateStr = "Recent";
         }
@@ -271,11 +280,11 @@ document.addEventListener("DOMContentLoaded", async () => {
       const score = att.score || 0;
       const scoreColor = score >= 85 ? "var(--status-clean)" : score >= 60 ? "var(--brand-primary)" : "var(--status-error)";
       const errorCount = (att.errors || []).length;
-      
+
       // Target display
       const targetDisplay = att.target_text || att.item_id || "Practice Item";
       const subDisplay = att.target_transliteration ? `(${att.target_transliteration})` : (att.item_id !== "free_mode" ? att.item_id : "");
-      
+
       // Heard display
       const heardDisplay = att.recognized_text || "—";
 
@@ -291,10 +300,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         </td>
         <td data-label="Score" style="font-weight: 800; font-size: 1.15rem; color: ${scoreColor};">${score}%</td>
         <td data-label="Status">
-          ${errorCount === 0 
-            ? `<span class="badge-demo" style="background: var(--status-clean-bg); color: var(--status-clean); border-color: var(--status-clean-border);">शुद्ध (Clean)</span>`
-            : `<span class="badge-demo" style="background: var(--status-error-bg); color: var(--status-error); border-color: var(--status-error-border);">${errorCount} दोष (${errorCount} Err)</span>`
-          }
+          ${errorCount === 0
+          ? `<span class="badge-demo" style="background: var(--status-clean-bg); color: var(--status-clean); border-color: var(--status-clean-border);">शुद्ध (Clean)</span>`
+          : `<span class="badge-demo" style="background: var(--status-error-bg); color: var(--status-error); border-color: var(--status-error-border);">${errorCount} दोष (${errorCount} Err)</span>`
+        }
         </td>
         <td data-label="Actions" style="text-align: right; white-space: nowrap;">
           <button class="btn-action-view" data-index="${idx}" title="View detailed Shiksha error report">
@@ -341,7 +350,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     // 2. Score & Status
     modalScoreNum.textContent = score;
-    modalScoreCircle.className = "score-badge-circle " + 
+    modalScoreCircle.className = "score-badge-circle " +
       (score >= 85 ? "score-perfect" : score >= 60 ? "score-mid" : "score-low");
 
     if (score >= 85) {
@@ -468,8 +477,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     // 6. Pedagogical guidance tip
-    modalTipContent.textContent = att.tip || (errorCount === 0 
-      ? "उत्कृष्टम्! Your vocal articulation conforms to classical Sanskrit phonetic rules." 
+    modalTipContent.textContent = att.tip || (errorCount === 0
+      ? "उत्कृष्टम्! Your vocal articulation conforms to classical Sanskrit phonetic rules."
       : "Focus on the highlighted Sthāna place of contact. Practice minimal pairs slowly.");
 
     // Display modal
@@ -513,10 +522,11 @@ document.addEventListener("DOMContentLoaded", async () => {
       `Are you sure you want to delete ${numLabel} from your session history? This will remove its score and phonetic diagnostic data.`,
       async () => {
         try {
-          await API.deleteAttempt(attemptId, userId);
+          await API.deleteAttempt(attemptId);
+          if (window.showToast) showToast("Attempt deleted.", "success");
           await loadDashboardData();
         } catch (err) {
-          alert(`Failed to delete attempt: ${err.message}`);
+          if (window.showToast) showToast(`Failed to delete attempt: ${err.message}`, "error");
         }
       }
     );
@@ -525,19 +535,20 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (btnClearHistory) {
     btnClearHistory.addEventListener("click", () => {
       if (currentAttempts.length === 0) {
-        alert("Your session history is already empty.");
+        if (window.showToast) showToast("Your session history is already empty.", "info");
         return;
       }
 
       openConfirmModal(
-        "Clear All Session History (समग्र-इतिहास-निष्कासनम्)",
+        "Clear All Session History",
         `Are you sure you want to permanently delete ALL ${currentAttempts.length} pronunciation attempt records? This action cannot be reversed and will reset your analytics.`,
         async () => {
           try {
-            await API.clearProgress(userId);
+            await API.clearProgress();
+            if (window.showToast) showToast("Session history cleared.", "success");
             await loadDashboardData();
           } catch (err) {
-            alert(`Failed to clear history: ${err.message}`);
+            if (window.showToast) showToast(`Failed to clear history: ${err.message}`, "error");
           }
         }
       );
@@ -576,6 +587,17 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (e.target === confirmModal) closeConfirmModal();
     });
   }
+
+  // Close open Dashboard modals with Escape key
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (confirmModal && confirmModal.style.display === "flex") {
+        closeConfirmModal();
+      } else if (reportModal && reportModal.style.display === "flex") {
+        closeReportModal();
+      }
+    }
+  });
 
   // Helper escape function
   function escapeHtml(text) {

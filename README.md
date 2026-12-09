@@ -82,7 +82,8 @@ The file `.env` is pre-configured with `DEMO_MODE=true` so you can test immediat
 To use live Google Gemini AI speech transcription, open `.env` and set your key:
 ```ini
 PORT=5000
-FLASK_DEBUG=True
+FLASK_DEBUG=False
+SECRET_KEY=replace_with_random_64_char_hex_secret
 MONGO_URI=mongodb://localhost:27017
 DB_NAME=vaaniai
 GEMINI_API_KEY=your_gemini_api_key_here
