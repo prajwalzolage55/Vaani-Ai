@@ -9,7 +9,6 @@ import logging
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from config import Config
-from services.plan_service import get_plan_info
 
 logger = logging.getLogger("vaaniai.db")
 
@@ -406,9 +405,6 @@ class DatabaseService:
             "display_name": clean_name,
             "photo_url": photo_url or "",
             "auth_provider": auth_provider or "password",
-            "plan": "free",
-            "usage_date": datetime.now(timezone.utc).date().isoformat(),
-            "daily_ai_used": 0,
             "preferred_language": "sanskrit",
             "level": "beginner",
             "daily_goal": 5,
@@ -558,57 +554,6 @@ class DatabaseService:
             "today_attempts": today_attempts,
             "weakest_varga": weakest_varga
         }
-
-    def get_user_quota(self, uid):
-        """Return current plan and daily AI usage quota for an authenticated user."""
-        profile = self.get_user_profile(uid) or self.upsert_user_profile(uid)
-        plan_info = get_plan_info(profile.get("plan", "free"))
-        today_str = datetime.now(timezone.utc).date().isoformat()
-        used = int(profile.get("daily_ai_used", 0)) if profile.get("usage_date") == today_str else 0
-        limit = int(plan_info["daily_ai_limit"])
-        return {
-            "plan": plan_info["id"],
-            "plan_name": plan_info["name"],
-            "daily_limit": limit,
-            "used_today": used,
-            "remaining_today": max(0, limit - used),
-            "usage_date": today_str,
-        }
-
-    def consume_ai_quota(self, uid, is_demo=False):
-        """
-        Check and consume 1 AI analysis credit for the user's daily quota.
-        Sample/demo evaluations (`is_demo=True`) do not consume live AI quota.
-        Returns (allowed: bool, quota: dict).
-        """
-        quota = self.get_user_quota(uid)
-        if is_demo:
-            return True, quota
-
-        if quota["used_today"] >= quota["daily_limit"]:
-            return False, quota
-
-        today_str = quota["usage_date"]
-        new_used = quota["used_today"] + 1
-
-        if self.use_mongo:
-            try:
-                self.db["users"].update_one(
-                    {"_id": uid},
-                    {"$set": {"usage_date": today_str, "daily_ai_used": new_used}},
-                    upsert=True,
-                )
-            except Exception as e:
-                logger.error(f"Mongo error updating AI quota: {e}")
-
-        profile = self._users.get(uid) or {}
-        profile["usage_date"] = today_str
-        profile["daily_ai_used"] = new_used
-        self._users[uid] = profile
-
-        quota["used_today"] = new_used
-        quota["remaining_today"] = max(0, quota["daily_limit"] - new_used)
-        return True, quota
 
 # Singleton instance
 db_service = DatabaseService()

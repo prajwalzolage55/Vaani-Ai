@@ -10,8 +10,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   const memberSinceEl = document.getElementById("profile-member-since");
   const goalProgressTextEl = document.getElementById("profile-goal-progress-text");
   const goalBarEl = document.getElementById("profile-goal-bar");
-  const planNameEl = document.getElementById("profile-plan-name");
-  const quotaTextEl = document.getElementById("profile-quota-text");
 
   const growthAttemptsEl = document.getElementById("growth-attempts");
   const growthAvgEl = document.getElementById("growth-avg");
@@ -37,7 +35,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     alertBox.style.display = "block";
   }
 
-  function renderProfile(profile, growth, quota) {
+  function renderProfile(profile, growth) {
     const name = profile.display_name || "Sanskrit Learner";
     if (displayNameEl) displayNameEl.textContent = name;
     if (emailEl) emailEl.textContent = profile.email || "No email";
@@ -109,17 +107,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (growthWeakVargaEl) {
       growthWeakVargaEl.textContent = g.weakest_varga || "None yet";
     }
-
-    if (quota) {
-      if (planNameEl) planNameEl.textContent = quota.plan_name || "Free Starter";
-      if (quotaTextEl) quotaTextEl.textContent = `${quota.used_today || 0} / ${quota.daily_limit || 10} AI today`;
-    }
   }
 
   try {
     await window.VaaniAuth.waitForAuthReady();
     const data = await API.getProfile();
-    renderProfile(data.profile || {}, data.growth || {}, data.quota || null);
+    renderProfile(data.profile || {}, data.growth || {});
   } catch (err) {
     console.error("Failed to load profile:", err);
     showAlert(`Could not load profile: ${err.message}`, false);
@@ -141,7 +134,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           bio: inpBio.value.trim()
         };
         const res = await API.updateProfile(payload);
-        renderProfile(res.profile || {}, res.growth || {}, res.quota || null);
+        renderProfile(res.profile || {}, res.growth || {});
 
         localStorage.setItem("vaani_lang", payload.preferred_language);
         localStorage.setItem("vaani_level", payload.level);

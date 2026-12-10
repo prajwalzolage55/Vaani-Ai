@@ -386,7 +386,7 @@ def test_requirements_dead_seed_and_mongo_rate_limiter(monkeypatch):
     assert any(idx[0] == "expires_at" for idx in fake_col.indexes)
 
 
-def test_study_hub_split_pricing_and_weak_sounds_xss_fix(client):
+def test_study_hub_split_and_weak_sounds_xss_fix(client):
     # Home page stays focused & lightweight (split from 1,136 lines); Study Hub lives on /learn
     index_text = Path("templates/index.html").read_text(encoding="utf-8")
     assert len(index_text.splitlines()) < 650
@@ -399,16 +399,9 @@ def test_study_hub_split_pricing_and_weak_sounds_xss_fix(client):
     assert 'id="vedic-gallery"' in learn_html
     assert 'id="sanskrit-notes"' in learn_html
 
-    # SaaS plans page & API work cleanly
-    pricing_resp = client.get("/pricing")
-    assert pricing_resp.status_code == 200
-    pricing_html = pricing_resp.get_data(as_text=True)
-    assert "Pro Scholar" in pricing_html
-
-    plans_api = client.get("/api/plans")
-    assert plans_api.status_code == 200
-    plan_ids = [p["id"] for p in plans_api.get_json()["plans"]]
-    assert plan_ids == ["free", "pro", "institution"]
+    # Pricing pages & quota APIs are removed while app is free for all users
+    assert client.get("/pricing").status_code == 404
+    assert client.get("/api/plans").status_code == 404
 
     # renderWeakSounds must escape symbol & varga strings
     dash_js = Path("static/js/dashboard.js").read_text(encoding="utf-8")
@@ -416,74 +409,11 @@ def test_study_hub_split_pricing_and_weak_sounds_xss_fix(client):
     assert "escapeHtml(vargaLabels[vargaKey] || vargaKey)" in dash_js
 
 
-def test_saas_daily_ai_quota_enforcement(client, monkeypatch):
-    uid = FAKE_USER["uid"]
-    vaani_app.db_service.upsert_user_profile(
-        uid=uid, email=FAKE_USER["email"], display_name=FAKE_USER["name"]
-    )
-    monkeypatch.setattr(Config, "DEMO_MODE", False)
-    monkeypatch.setattr(vaani_app.gemini_service, "client", object())
-    monkeypatch.setattr(vaani_app.gemini_service, "api_key", "test-key")
-    monkeypatch.setattr(
-        vaani_app.gemini_service,
-        "analyze_audio",
-        lambda audio_path, target_item, is_demo_requested=False: {
-            "score": 91,
-            "overall_clarity": 93,
-            "recognized_text": "त",
-            "recognized_transliteration": "ta",
-            "tip": "Good",
-            "errors": [],
-            "char_results": [],
-            "demo_mode": bool(is_demo_requested),
-        },
-    )
-
-    # First 10 live requests succeed on the Free plan (10/day)
-    for i in range(10):
-        resp = client.post(
-            "/api/analyze",
-            headers=auth_headers(),
-            data={"item_id": "pair_ta_ta", "force_demo": "false"},
-        )
-        assert resp.status_code == 200
-        body = resp.get_json()
-        assert body["quota"]["used_today"] == i + 1
-        assert body["quota"]["remaining_today"] == 10 - (i + 1)
-
-    # 11th live request is blocked by daily SaaS quota
-    blocked = client.post(
-        "/api/analyze",
-        headers=auth_headers(),
-        data={"item_id": "pair_ta_ta", "force_demo": "false"},
-    )
-    assert blocked.status_code == 429
-    assert blocked.get_json()["code"] == "QUOTA_EXCEEDED"
-
-    # Sample Demo Mode remains available without consuming quota
-    demo_ok = client.post(
-        "/api/analyze",
-        headers=auth_headers(),
-        data={"item_id": "pair_ta_ta", "force_demo": "true"},
-    )
-    assert demo_ok.status_code == 200
-
-    # Upgrading to Pro unlocks 500/day quota
-    vaani_app.db_service._users[uid]["plan"] = "pro"
-    pro_ok = client.post(
-        "/api/analyze",
-        headers=auth_headers(),
-        data={"item_id": "pair_ta_ta", "force_demo": "false"},
-    )
-    assert pro_ok.status_code == 200
-    assert pro_ok.get_json()["quota"]["daily_limit"] == 500
-
-
 def test_navbar_hides_workspace_links_and_logged_in_shows_sidebar(client):
-    # Logged-out users on public pages do not see Practice, Free Mode, or Dashboard in navbar, and no sidebar
-    for public_path in ["/", "/learn", "/pricing", "/login"]:
+    # Logged-out users on public pages do not see Practice, Free Mode, Dashboard, or Plans in navbar, and no sidebar
+    for public_path in ["/", "/learn", "/login"]:
         html = client.get(public_path).get_data(as_text=True)
-        for removed_id in ('id="nav-practice"', 'id="nav-free"', 'id="nav-dashboard"', 'id="workspace-sidebar"'):
+        for removed_id in ('id="nav-practice"', 'id="nav-free"', 'id="nav-dashboard"', 'id="nav-pricing"', 'id="workspace-sidebar"'):
             assert removed_id not in html
 
     # Sign in and verify workspace pages show the sidebar with Dashboard, Practice, Free Mode, Profile

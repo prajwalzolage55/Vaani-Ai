@@ -19,7 +19,6 @@ from config import Config
 from services.db_service import db_service
 from services.free_mode_service import analyze_free_mode
 from services.gemini_service import gemini_service
-from services.plan_service import list_plans
 from services.rate_limiter import rate_limit
 from services.auth_service import (
     require_auth,
@@ -171,20 +170,6 @@ def learn():
     )
 
 
-@app.route("/pricing")
-def pricing():
-    """SaaS Plans & Daily AI Quota overview."""
-    uid = session.get("uid")
-    current_quota = db_service.get_user_quota(uid) if uid else None
-    return render_template(
-        "pricing.html",
-        demo_mode=Config.DEMO_MODE,
-        gemini_model=Config.GEMINI_MODEL,
-        plans=list_plans(),
-        current_quota=current_quota,
-    )
-
-
 @app.route("/login")
 def login():
     """Authentication page: Email/Password and Google OAuth sign-in."""
@@ -251,17 +236,6 @@ def health():
         "gemini_configured": gemini_configured,
         "demo_mode": Config.DEMO_MODE
     }), 200
-
-@app.route("/api/plans", methods=["GET"])
-def get_plans():
-    """Returns available SaaS subscription tiers and optionally the caller's quota."""
-    uid = session.get("uid")
-    return jsonify({
-        "success": True,
-        "plans": list_plans(),
-        "current_quota": db_service.get_user_quota(uid) if uid else None,
-    }), 200
-
 
 @app.route("/api/items", methods=["GET"])
 def get_items():
@@ -353,7 +327,6 @@ def create_auth_session():
         auth_provider=claims.get("provider", "password"),
     )
     growth = db_service.get_user_growth_summary(claims["uid"])
-    quota = db_service.get_user_quota(claims["uid"])
 
     session["uid"] = claims["uid"]
     session["email"] = profile.get("email", "")
@@ -364,7 +337,6 @@ def create_auth_session():
         "success": True,
         "profile": profile,
         "growth": growth,
-        "quota": quota,
     }), 200
 
 
@@ -391,12 +363,10 @@ def get_profile():
             auth_provider=claims.get("provider", "password"),
         )
     growth = db_service.get_user_growth_summary(uid)
-    quota = db_service.get_user_quota(uid)
     return jsonify({
         "success": True,
         "profile": profile,
         "growth": growth,
-        "quota": quota,
     }), 200
 
 
@@ -410,12 +380,10 @@ def update_profile():
     if session.get("uid") == uid:
         session["name"] = profile.get("display_name", session.get("name", ""))
     growth = db_service.get_user_growth_summary(uid)
-    quota = db_service.get_user_quota(uid)
     return jsonify({
         "success": True,
         "profile": profile,
         "growth": growth,
-        "quota": quota,
     }), 200
 
 
@@ -441,10 +409,9 @@ def analyze_pronunciation():
     if not target_item:
         return jsonify({"success": False, "error": f"Target item '{item_id}' not found"}), 404
 
-    # Validate audio upload extension before consuming quota
+    # Validate audio upload extension before saving
     audio_file = request.files.get("audio")
     temp_path = None
-    filename = ""
 
     if audio_file and audio_file.filename != "":
         filename = secure_filename(audio_file.filename)
@@ -453,27 +420,6 @@ def analyze_pronunciation():
                 "success": False,
                 "error": f"Unsupported audio format. Allowed formats: {', '.join(sorted(Config.ALLOWED_AUDIO_EXTENSIONS))}"
             }), 400
-
-    # Check daily AI quota (Sample Demo Mode is free and does not consume quota)
-    is_demo_req = (
-        force_demo
-        or Config.DEMO_MODE
-        or not gemini_service.client
-        or not gemini_service.api_key
-    )
-    allowed, quota = db_service.consume_ai_quota(user_id, is_demo=is_demo_req)
-    if not allowed:
-        return jsonify({
-            "success": False,
-            "code": "QUOTA_EXCEEDED",
-            "error": (
-                f"Daily AI analysis limit reached ({quota['used_today']}/{quota['daily_limit']} "
-                f"on {quota['plan_name']} plan). Upgrade your plan or use Sample Demo Mode."
-            ),
-            "quota": quota,
-        }), 429
-
-    if audio_file and filename:
         unique_name = f"{uuid.uuid4().hex}_{filename}"
         temp_path = Path(Config.UPLOAD_FOLDER) / unique_name
         audio_file.save(str(temp_path))
@@ -511,7 +457,6 @@ def analyze_pronunciation():
             "errors": analysis_result["errors"],
             "char_results": analysis_result["char_results"],
             "demo_mode": analysis_result.get("demo_mode", Config.DEMO_MODE),
-            "quota": quota,
         }
 
         return jsonify(response_payload), 200
@@ -656,7 +601,6 @@ def free_transcribe():
             "clarity": result.get("clarity", 93),
             "audio_token": "",
             "demo_mode": True,
-            "quota": db_service.get_user_quota(g.current_uid),
         }), 200
 
     audio_file = request.files.get("audio")
@@ -669,19 +613,6 @@ def free_transcribe():
             "success": False,
             "error": f"Unsupported audio format. Allowed formats: {', '.join(sorted(Config.ALLOWED_AUDIO_EXTENSIONS))}"
         }), 400
-
-    is_demo_req = Config.DEMO_MODE or not gemini_service.client or not gemini_service.api_key
-    allowed, quota = db_service.consume_ai_quota(g.current_uid, is_demo=is_demo_req)
-    if not allowed:
-        return jsonify({
-            "success": False,
-            "code": "QUOTA_EXCEEDED",
-            "error": (
-                f"Daily AI analysis limit reached ({quota['used_today']}/{quota['daily_limit']} "
-                f"on {quota['plan_name']} plan). Upgrade your plan or use Sample Demo Mode."
-            ),
-            "quota": quota,
-        }), 429
 
     unique_name = f"free_{_uid_tag(g.current_uid)}_{uuid.uuid4().hex}_{filename}"
     temp_path = Path(Config.UPLOAD_FOLDER) / unique_name
@@ -704,7 +635,6 @@ def free_transcribe():
             "heard_transliteration": result.get("heard_transliteration", ""),
             "clarity": result.get("clarity", 0),
             "audio_token": unique_name,  # client sends this back for pass 2 & 3
-            "quota": quota,
         }), 200
 
     except Exception as e:

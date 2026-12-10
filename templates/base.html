@@ -81,16 +81,6 @@
               <span>Study Hub</span>
             </a>
           </li>
-          <li class="nav-capsule-item">
-            <a href="{{ url_for('pricing') }}" class="nav-link {% if request.path == '/pricing' %}active{% endif %}"
-              id="nav-pricing" title="Plans & Pricing">
-              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                <polygon
-                  points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-              </svg>
-              <span>Plans</span>
-            </a>
-          </li>
         </ul>
       </nav>
 
@@ -130,7 +120,6 @@
           <div class="nav-user-dropdown" id="nav-user-dropdown">
             <a href="{{ url_for('dashboard') }}" class="nav-dropdown-item">Dashboard Workspace</a>
             <a href="{{ url_for('profile_page') }}" class="nav-dropdown-item">My Profile &amp; Growth</a>
-            <a href="{{ url_for('pricing') }}" class="nav-dropdown-item">Plans &amp; Daily Quota</a>
             <hr class="nav-dropdown-sep">
             <button type="button" id="nav-logout-btn" class="nav-dropdown-item nav-dropdown-danger">Sign Out</button>
           </div>
@@ -210,14 +199,6 @@
         </nav>
 
         <div class="workspace-sidebar-footer">
-          <div class="workspace-section-label">Account</div>
-          <a href="{{ url_for('pricing') }}" id="sidebar-pricing" class="workspace-nav-link">
-            <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
-              <polygon
-                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-            </svg>
-            <span>Plans &amp; Quota</span>
-          </a>
           <button type="button" id="sidebar-logout-btn" class="workspace-nav-link workspace-nav-logout">
             <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
               <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />

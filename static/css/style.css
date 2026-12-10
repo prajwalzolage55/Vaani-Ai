@@ -2642,26 +2642,6 @@ tr.attempt-row:hover {
   }
 }
 
-/* Pricing / SaaS Plan Cards */
-.pricing-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-  gap: 1.5rem;
-  max-width: 1040px;
-  margin: 0 auto 3rem;
-}
-
-.pricing-card {
-  display: flex;
-  flex-direction: column;
-  padding: 2rem 1.75rem;
-}
-
-.pricing-card-featured {
-  border: 2px solid var(--brand-primary);
-  box-shadow: 0 14px 35px -8px rgba(230, 81, 0, 0.16);
-}
-
 /* ==========================================================================
    Authenticated Learner Workspace Sidebar (Dashboard, Practice, Free, Profile)
    ========================================================================== */
