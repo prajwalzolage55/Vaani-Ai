@@ -15,49 +15,43 @@ const AUDIENCES = [
   {
     num: "03",
     title: "Language Enthusiasts",
-    desc: "Understand the structure and sounds of Sanskrit with clear visual guides.",
+    desc: "Understand the structure and sounds of Sanskrit through clear visual guides.",
   },
   {
     num: "04",
     title: "Researchers and Knowledge Seekers",
-    desc: "Explore Sanskrit resources, calendar traditions, and scriptures in one organized space.",
+    desc: "Explore Sanskrit resources, daily Panchang, and scriptures in one organized studio.",
   },
 ];
 
 export default function AudienceSection() {
   return (
-    <section className="lp-section" aria-labelledby="audience-heading">
-      <div className="lp-container">
+    <section className="v-chapter" aria-labelledby="audience-heading">
+      <div className="v-wrap">
         <ScrollReveal>
-          <div className="lp-section-head">
-            <div className="lp-eyebrow">
-              <span className="lp-eyebrow-dot" />
-              Who It&apos;s For
-            </div>
-            <h2 id="audience-heading" className="lp-h2">
+          <div style={{ maxWidth: "680px", marginBottom: "3.25rem" }}>
+            <div className="v-kicker">Who Is It For</div>
+            <h2 id="audience-heading" className="v-h2">
               Designed for Every Sanskrit Explorer.
             </h2>
           </div>
         </ScrollReveal>
 
-        <div className="lp-audience-grid">
-          {AUDIENCES.map((item, i) => (
-            <ScrollReveal key={item.title} delayMs={i * 60}>
-              <div className="lp-audience-col">
-                <span style={{ fontFamily: "var(--font-display)", fontSize: "0.8rem", fontWeight: 600, color: "var(--lp-terracotta)" }}>
-                  {item.num}
-                </span>
-                <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.22rem", fontWeight: 600, color: "var(--lp-charcoal)" }}>
-                  {item.title}
-                </h3>
-                <p style={{ fontSize: "0.94rem", lineHeight: 1.6, color: "var(--lp-muted)" }}>
-                  {item.desc}
-                </p>
-              </div>
-            </ScrollReveal>
+        <div style={{ borderTop: "1px solid var(--v-line)" }}>
+          {AUDIENCES.map((item) => (
+            <div key={item.title} className="v-audience-row">
+              <span style={{ fontSize: "0.82rem", fontWeight: 500, color: "var(--v-terracotta)" }}>
+                {item.num}
+              </span>
+              <h3 className="v-h3" style={{ fontSize: "clamp(1.25rem, 2vw, 1.55rem)" }}>
+                {item.title}
+              </h3>
+              <p className="v-body">{item.desc}</p>
+            </div>
           ))}
         </div>
       </div>
     </section>
   );
 }
+

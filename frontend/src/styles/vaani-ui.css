@@ -96,9 +96,10 @@ body {
 }
 
 .deva-text {
-  font-family: var(--font-deva);
+  font-family: var(--font-deva-display);
   font-weight: 400;
-  line-height: 1.45;
+  line-height: 1.48;
+  letter-spacing: 0.005em;
 }
 
 .ui-icon {
@@ -364,9 +365,9 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-deva);
-  font-weight: 600;
-  font-size: 1.02rem;
+  font-family: var(--font-deva-art);
+  font-weight: 400;
+  font-size: 1.15rem;
   box-shadow: 0 3px 10px rgba(234, 88, 12, 0.28);
   flex-shrink: 0;
 }
@@ -968,10 +969,11 @@ body {
 }
 
 .varna-char {
-  font-size: 1.85rem;
-  font-weight: 500;
+  font-family: var(--font-deva-art);
+  font-size: 2rem;
+  font-weight: 400;
   color: var(--text-primary);
-  line-height: 1.2;
+  line-height: 1.22;
 }
 
 .varna-roman {
@@ -1054,11 +1056,12 @@ body {
 }
 
 .target-deva {
-  font-size: clamp(2rem, 4vw, 2.9rem);
-  font-weight: 600;
+  font-family: var(--font-deva-art);
+  font-size: clamp(2.3rem, 4.5vw, 3.35rem);
+  font-weight: 400;
   color: var(--text-primary);
-  line-height: 1.3;
-  margin-bottom: 0.4rem;
+  line-height: 1.28;
+  margin-bottom: 0.45rem;
 }
 
 .target-roman {

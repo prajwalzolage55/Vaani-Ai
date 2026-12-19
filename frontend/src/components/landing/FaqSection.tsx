@@ -50,49 +50,51 @@ export default function FaqSection() {
   const [openIdx, setOpenIdx] = useState<number | null>(0);
 
   return (
-    <section id="faq" className="lp-section lp-section-white" aria-labelledby="faq-heading">
-      <div className="lp-container">
-        <ScrollReveal>
-          <div className="lp-section-head centered">
-            <div className="lp-eyebrow">
-              <span className="lp-eyebrow-dot" />
-              Common Questions
+    <section id="faq" className="v-chapter v-chapter-rule" aria-labelledby="faq-heading">
+      <div className="v-wrap">
+        <div className="v-faq-layout">
+          <ScrollReveal>
+            <div className="v-faq-sticky">
+              <div className="v-kicker">FAQ</div>
+              <h2 id="faq-heading" className="v-h2" style={{ marginBottom: "1rem" }}>
+                Frequently Asked Questions.
+              </h2>
+              <p className="v-body" style={{ maxWidth: "340px" }}>
+                VaaniAI is completely free to use today — no subscription or payment required.
+              </p>
             </div>
-            <h2 id="faq-heading" className="lp-h2">
-              Frequently Asked Questions.
-            </h2>
-          </div>
-        </ScrollReveal>
+          </ScrollReveal>
 
-        <div className="lp-faq-wrap">
-          {FAQS.map((item, idx) => {
-            const isOpen = openIdx === idx;
-            return (
-              <div key={item.q} className={`lp-faq-item ${isOpen ? "open" : ""}`}>
-                <button
-                  type="button"
-                  className="lp-faq-q"
-                  aria-expanded={isOpen}
-                  aria-controls={`faq-panel-${idx}`}
-                  id={`faq-trigger-${idx}`}
-                  onClick={() => setOpenIdx(isOpen ? null : idx)}
-                >
-                  <span>{item.q}</span>
-                  <span className="lp-faq-icon" aria-hidden="true">+</span>
-                </button>
-                {isOpen && (
-                  <div
-                    id={`faq-panel-${idx}`}
-                    role="region"
-                    aria-labelledby={`faq-trigger-${idx}`}
-                    className="lp-faq-a"
+          <div className="v-faq-list">
+            {FAQS.map((item, idx) => {
+              const isOpen = openIdx === idx;
+              return (
+                <div key={item.q} className={`v-faq-item ${isOpen ? "open" : ""}`}>
+                  <button
+                    type="button"
+                    className="v-faq-trigger"
+                    aria-expanded={isOpen}
+                    aria-controls={`faq-panel-${idx}`}
+                    id={`faq-trigger-${idx}`}
+                    onClick={() => setOpenIdx(isOpen ? null : idx)}
                   >
-                    {item.a}
-                  </div>
-                )}
-              </div>
-            );
-          })}
+                    <span>{item.q}</span>
+                    <span className="v-faq-plus" aria-hidden="true">+</span>
+                  </button>
+                  {isOpen && (
+                    <div
+                      id={`faq-panel-${idx}`}
+                      role="region"
+                      aria-labelledby={`faq-trigger-${idx}`}
+                      className="v-faq-body"
+                    >
+                      {item.a}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

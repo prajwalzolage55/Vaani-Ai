@@ -1,173 +1,171 @@
-import React from "react";
+"use client";
+
+import React, { useState } from "react";
 import Link from "next/link";
+import { useAuth } from "@/context/AuthContext";
 import ScrollReveal from "./ScrollReveal";
 
+interface EcosystemTool {
+  id: string;
+  num: string;
+  title: string;
+  summary: string;
+  href: string;
+  authRedirect?: boolean;
+  ctaLabel: string;
+  details: string[];
+  specimen: { glyph: string; label: string; sub: string };
+}
+
+const TOOLS: EcosystemTool[] = [
+  {
+    id: "speech-studio",
+    num: "01",
+    title: "Sanskrit Speech Studio",
+    summary: "Compare similar phonemes, inspect vocal placement, and run guided pronunciation drills or free verse recitation.",
+    href: "/practice",
+    authRedirect: true,
+    ctaLabel: "Open Speech Studio",
+    details: ["Minimal pairs, words, and shlokas", "Character-by-character feedback", "Sample audio option when no mic is available"],
+    specimen: { glyph: "उच्चारणम्", label: "Speech Studio", sub: "Guided & Free Mode" },
+  },
+  {
+    id: "alphabet",
+    num: "02",
+    title: "Sanskrit Alphabet",
+    summary: "Explore vowels, the 5×5 consonant matrix, sibilants, conjuncts, and the 14 Shiva Sutras with instant audio previews.",
+    href: "/alphabet",
+    ctaLabel: "Explore All Letters",
+    details: ["Search by Roman sound, glyph, or site", "Filter by Throat, Palate, Roof, Teeth, Lips", "Phonetic modal with classical sutra"],
+    specimen: { glyph: "वर्णमाला", label: "46+ Sounds", sub: "Interactive Explorer" },
+  },
+  {
+    id: "study-hub",
+    num: "03",
+    title: "Study Hub",
+    summary: "Read structured grammar lessons across Sandhi, noun cases, verb tenses, pronunciation pitfalls, and heritage manuscripts.",
+    href: "/learn",
+    ctaLabel: "Browse Study Hub",
+    details: ["4-stage Sanskrit learning roadmap", "6 reference grammar modules", "Historical manuscript gallery"],
+    specimen: { glyph: "अध्ययनम्", label: "6 Modules", sub: "Notes & Heritage" },
+  },
+  {
+    id: "calendar",
+    num: "04",
+    title: "Hindu Calendar",
+    summary: "View daily Panchang calculations including Tithi, Nakshatra, Yoga, Karana, sunrise timings, and monthly observances.",
+    href: "/panchang",
+    ctaLabel: "Open Hindu Calendar",
+    details: ["Supports Purnimanta & Amanta systems", "City-based sunrise & Muhurta windows", "Monthly Ekadashi & festival view"],
+    specimen: { glyph: "पञ्चाङ्गम्", label: "Daily Panchang", sub: "Live Calculations" },
+  },
+  {
+    id: "scriptures",
+    num: "05",
+    title: "Scriptures Tree",
+    summary: "Understand how Hindu scriptures fit together — from the 4 Vedas and 108 Upanishads to the Epics, Puranas, and Darshanas.",
+    href: "/scriptures",
+    ctaLabel: "Explore Scriptures",
+    details: ["Clear Shruti & Smriti hierarchy", "Beginner 3-step starting path", "Overview & listening preview per node"],
+    specimen: { glyph: "शास्त्राणि", label: "Visual Tree", sub: "Shruti & Smriti" },
+  },
+  {
+    id: "translator",
+    num: "06",
+    title: "Multilingual Translator",
+    summary: "Translate Sanskrit words or shlokas to and from English, Hindi, and Marathi with optional meanings and grammar notes.",
+    href: "/translator",
+    authRedirect: true,
+    ctaLabel: "Open Translator",
+    details: ["4 supported languages (bidirectional)", "Text typing & voice input support", "Copy, replay, share, and history"],
+    specimen: { glyph: "अनुवादः", label: "4 Languages", sub: "EN · HI · MR · SA" },
+  },
+];
+
 export default function EcosystemSection() {
+  const { user } = useAuth();
+  const [activeId, setActiveId] = useState("speech-studio");
+  const active = TOOLS.find((t) => t.id === activeId) || TOOLS[0];
+  const dest = active.authRedirect && !user ? `/login?next=${encodeURIComponent(active.href)}` : active.href;
+
   return (
-    <section id="ecosystem" className="lp-section lp-section-alt" aria-labelledby="ecosystem-heading">
-      <div className="lp-container">
+    <section id="ecosystem" className="v-chapter v-chapter-beige" aria-labelledby="ecosystem-heading">
+      <div className="v-wrap">
         <ScrollReveal>
-          <div className="lp-section-head">
-            <div className="lp-eyebrow">
-              <span className="lp-eyebrow-dot" />
-              Connected Platform
-            </div>
-            <h2 id="ecosystem-heading" className="lp-h2" style={{ marginBottom: "1rem" }}>
-              Everything You Need to Explore Sanskrit.
+          <div style={{ maxWidth: "700px", marginBottom: "3.5rem" }}>
+            <div className="v-kicker">Complete Ecosystem</div>
+            <h2 id="ecosystem-heading" className="v-h2">
+              Six connected tools. One calm workspace.
             </h2>
-            <p className="lp-lead">
-              From learning your first Sanskrit letter to exploring ancient scriptures, experience a connected Sanskrit learning ecosystem.
-            </p>
           </div>
         </ScrollReveal>
 
-        {/* Top Asymmetrical Row: 1 Large Featured + 2 Medium Stacked */}
-        <div className="lp-eco-top">
-          <ScrollReveal>
-            <Link href="/#speech-studio" className="lp-eco-panel featured" style={{ height: "100%" }}>
-              <div>
-                <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--lp-terracotta)", letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: "0.65rem" }}>
-                  Featured Experience
-                </div>
-                <h3 className="lp-h3" style={{ fontSize: "1.75rem", marginBottom: "0.6rem" }}>
-                  Sanskrit Speech Studio
-                </h3>
-                <p className="lp-body" style={{ maxWidth: "480px" }}>
-                  Learn pronunciation through phonetic comparisons, vocal tract guidance and structured practice.
-                </p>
-              </div>
-
-              <div className="lp-eco-preview" style={{ padding: "1.35rem" }}>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "0.75rem", marginBottom: "1rem" }}>
-                  {[
-                    { sym: "त", label: "Dental" },
-                    { sym: "ट", label: "Retroflex" },
-                    { sym: "ण", label: "Nasal Roof" },
-                  ].map((item, idx) => (
-                    <div
-                      key={item.sym}
-                      style={{
-                        background: idx === 1 ? "var(--lp-terracotta-tint)" : "var(--lp-white)",
-                        border: `1px solid ${idx === 1 ? "var(--lp-terracotta-border)" : "var(--lp-border)"}`,
-                        borderRadius: "12px",
-                        padding: "1.1rem 0.65rem",
-                        textAlign: "center",
-                      }}
-                    >
-                      <div className="lp-deva" style={{ fontSize: "2.25rem", color: idx === 1 ? "var(--lp-terracotta-dark)" : "var(--lp-charcoal)" }}>
-                        {item.sym}
-                      </div>
-                      <div style={{ fontSize: "0.76rem", color: "var(--lp-muted)", marginTop: "0.2rem" }}>
-                        {item.label}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.8rem", color: "var(--lp-muted)", borderTop: "1px solid var(--lp-border)", paddingTop: "0.75rem" }}>
-                  <span>Guided drills &amp; free verse recitation</span>
-                  <span style={{ color: "var(--lp-terracotta)", fontWeight: 500 }}>Open preview →</span>
-                </div>
-              </div>
-            </Link>
-          </ScrollReveal>
-
-          <div className="lp-eco-med-stack">
-            <ScrollReveal delayMs={60}>
-              <Link href="/alphabet" className="lp-eco-panel" style={{ height: "100%" }}>
-                <div>
-                  <h3 className="lp-h3" style={{ fontSize: "1.35rem", marginBottom: "0.45rem" }}>
-                    Sanskrit Alphabet
-                  </h3>
-                  <p className="lp-body" style={{ fontSize: "0.92rem" }}>
-                    Explore Sanskrit vowels, consonants, articulation points and pronunciation.
-                  </p>
-                </div>
-                <div style={{ display: "flex", gap: "0.55rem", flexWrap: "wrap" }}>
-                  {["अ", "आ", "क", "च", "ट", "त", "श", "ष"].map((ch) => (
-                    <span
-                      key={ch}
-                      className="lp-deva"
-                      style={{
-                        width: "40px",
-                        height: "40px",
-                        borderRadius: "10px",
-                        background: "var(--lp-beige)",
-                        display: "inline-flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        fontSize: "1.2rem",
-                        color: "var(--lp-charcoal)",
-                      }}
-                    >
-                      {ch}
+        <div className="v-eco-layout">
+          <div className="v-eco-list" role="tablist" aria-label="VaaniAI products">
+            {TOOLS.map((tool) => {
+              const isSelected = tool.id === activeId;
+              return (
+                <button
+                  key={tool.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  className={`v-eco-btn ${isSelected ? "active" : ""}`}
+                  onClick={() => setActiveId(tool.id)}
+                >
+                  <span style={{ display: "inline-flex", alignItems: "baseline", gap: "1rem" }}>
+                    <span style={{ fontSize: "0.78rem", color: isSelected ? "var(--v-terracotta)" : "var(--v-quiet)", fontWeight: 500 }}>
+                      {tool.num}
                     </span>
-                  ))}
-                </div>
-              </Link>
-            </ScrollReveal>
-
-            <ScrollReveal delayMs={120}>
-              <Link href="/panchang" className="lp-eco-panel tinted" style={{ height: "100%" }}>
-                <div>
-                  <h3 className="lp-h3" style={{ fontSize: "1.35rem", marginBottom: "0.45rem" }}>
-                    Hindu Calendar
-                  </h3>
-                  <p className="lp-body" style={{ fontSize: "0.92rem" }}>
-                    Explore Hindu calendar information and daily Panchang.
-                  </p>
-                </div>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid var(--lp-border-strong)", paddingTop: "0.85rem", fontSize: "0.84rem" }}>
-                  <span style={{ color: "var(--lp-ink-soft)" }}>Tithi · Nakshatra · Muhurta</span>
-                  <span style={{ color: "var(--lp-terracotta)", fontWeight: 500 }}>Open →</span>
-                </div>
-              </Link>
-            </ScrollReveal>
+                    <span className="v-eco-btn-title">{tool.title}</span>
+                  </span>
+                  <span style={{ fontSize: "1.1rem", color: isSelected ? "var(--v-terracotta)" : "var(--v-quiet)" }}>
+                    →
+                  </span>
+                </button>
+              );
+            })}
           </div>
-        </div>
 
-        {/* Bottom Supporting Trio */}
-        <div className="lp-eco-bottom">
-          <ScrollReveal delayMs={40}>
-            <Link href="/learn" className="lp-eco-panel" style={{ height: "100%" }}>
+          <div className="v-eco-stage" role="tabpanel" aria-label={active.title}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "1.5rem", flexWrap: "wrap" }}>
               <div>
-                <h3 className="lp-h3" style={{ fontSize: "1.22rem", marginBottom: "0.4rem" }}>
-                  Study Hub
+                <div style={{ fontSize: "0.78rem", fontWeight: 500, color: "var(--v-terracotta)", letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: "0.6rem" }}>
+                  {active.num} · {active.specimen.label}
+                </div>
+                <h3 className="v-h3" style={{ fontSize: "clamp(1.6rem, 2.5vw, 2.15rem)", marginBottom: "0.85rem" }}>
+                  {active.title}
                 </h3>
-                <p className="lp-body" style={{ fontSize: "0.9rem" }}>
-                  Access educational resources and structured study experiences.
+                <p className="v-lead" style={{ maxWidth: "520px", fontSize: "1.05rem" }}>
+                  {active.summary}
                 </p>
               </div>
-              <span className="lp-inline-link">Browse notes →</span>
-            </Link>
-          </ScrollReveal>
 
-          <ScrollReveal delayMs={90}>
-            <Link href="/scriptures" className="lp-eco-panel" style={{ height: "100%" }}>
-              <div>
-                <h3 className="lp-h3" style={{ fontSize: "1.22rem", marginBottom: "0.4rem" }}>
-                  Scriptures
-                </h3>
-                <p className="lp-body" style={{ fontSize: "0.9rem" }}>
-                  Discover Sanskrit scriptures and explore their content.
-                </p>
+              <div style={{ textAlign: "right" }}>
+                <div className="v-deva-art" style={{ fontSize: "clamp(2.25rem, 3.6vw, 3.2rem)", color: "var(--v-terracotta)" }}>
+                  {active.specimen.glyph}
+                </div>
+                <div style={{ fontSize: "0.8rem", color: "var(--v-quiet)", marginTop: "0.2rem" }}>
+                  {active.specimen.sub}
+                </div>
               </div>
-              <span className="lp-inline-link">Explore tree →</span>
-            </Link>
-          </ScrollReveal>
+            </div>
 
-          <ScrollReveal delayMs={140}>
-            <Link href="/#translator" className="lp-eco-panel" style={{ height: "100%" }}>
-              <div>
-                <h3 className="lp-h3" style={{ fontSize: "1.22rem", marginBottom: "0.4rem" }}>
-                  Translator
-                </h3>
-                <p className="lp-body" style={{ fontSize: "0.9rem" }}>
-                  Explore multilingual translation capabilities.
-                </p>
-              </div>
-              <span className="lp-inline-link">See languages →</span>
-            </Link>
-          </ScrollReveal>
+            <div style={{ borderTop: "1px solid var(--v-line)", paddingTop: "1.5rem", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-end", gap: "1.5rem" }}>
+              <ul style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: "0.55rem" }}>
+                {active.details.map((line) => (
+                  <li key={line} style={{ fontSize: "0.94rem", color: "var(--v-ink)", display: "flex", alignItems: "center", gap: "0.65rem" }}>
+                    <span style={{ width: "5px", height: "5px", borderRadius: "50%", background: "var(--v-terracotta)", flexShrink: 0 }} />
+                    <span>{line}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <Link href={dest} className="v-btn v-btn-dark">
+                {active.ctaLabel} →
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
     </section>

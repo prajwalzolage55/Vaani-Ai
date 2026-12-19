@@ -1,5 +1,11 @@
 import type { Metadata } from "next";
-import { Inter, Manrope, Noto_Sans_Devanagari } from "next/font/google";
+import {
+  Inter,
+  Manrope,
+  Noto_Sans_Devanagari,
+  Rozha_One,
+  Tiro_Devanagari_Sanskrit,
+} from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { ToastProvider } from "@/context/ToastContext";
@@ -18,6 +24,19 @@ const inter = Inter({
   variable: "--font-inter",
 });
 
+const rozhaOne = Rozha_One({
+  subsets: ["devanagari", "latin"],
+  weight: ["400"],
+  variable: "--font-rozha",
+});
+
+const tiroDeva = Tiro_Devanagari_Sanskrit({
+  subsets: ["devanagari", "latin"],
+  weight: ["400"],
+  style: ["normal", "italic"],
+  variable: "--font-tiro-deva",
+});
+
 const notoDevaSans = Noto_Sans_Devanagari({
   subsets: ["devanagari", "latin"],
   weight: ["400", "500", "600", "700"],
@@ -32,7 +51,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${manrope.variable} ${inter.variable} ${notoDevaSans.variable}`}>
+    <html
+      lang="en"
+      className={`${manrope.variable} ${inter.variable} ${rozhaOne.variable} ${tiroDeva.variable} ${notoDevaSans.variable}`}
+    >
       <body>
         <ToastProvider>
           <AuthProvider>

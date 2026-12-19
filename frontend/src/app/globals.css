@@ -1,12 +1,18 @@
 @import "../styles/vaani-ui.css";
 @import "../styles/landing.css";
 
-/* Clean paired modern fonts across headings, body, diacritics, and Devanagari */
+/* Expressive 3-tier Devanagari + Modern Editorial Latin pairing */
 :root {
-  --font-display: var(--font-manrope), var(--font-inter), var(--font-noto-deva), sans-serif;
+  --font-display: var(--font-manrope), var(--font-inter), var(--font-tiro-deva), sans-serif;
   --font-ui: var(--font-inter), var(--font-noto-deva), -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-classical: var(--font-manrope), var(--font-inter), var(--font-noto-deva), sans-serif;
-  --font-deva-display: var(--font-noto-deva), var(--font-manrope), sans-serif;
-  --font-deva: var(--font-noto-deva), var(--font-inter), sans-serif;
-  --font-deva-serif: var(--font-noto-deva), var(--font-inter), sans-serif;
+  --font-classical: var(--font-manrope), var(--font-inter), var(--font-tiro-deva), sans-serif;
+
+  /* Sculptural high-contrast display Devanagari (Rozha One) */
+  --font-deva-art: var(--font-rozha), var(--font-tiro-deva), var(--font-noto-deva), serif;
+  /* Calligraphic classical Sanskrit serif (Tiro Devanagari Sanskrit) */
+  --font-deva-display: var(--font-tiro-deva), var(--font-noto-deva), serif;
+  --font-deva: var(--font-tiro-deva), var(--font-noto-deva), serif;
+  --font-deva-serif: var(--font-tiro-deva), var(--font-noto-deva), serif;
+  /* Crisp utility Devanagari for tiny badges and dense cells */
+  --font-deva-ui: var(--font-noto-deva), var(--font-inter), sans-serif;
 }

@@ -9,33 +9,33 @@ export default function FinalCtaSection() {
   const { user } = useAuth();
 
   return (
-    <section className="lp-section" aria-labelledby="final-cta-heading">
-      <div className="lp-container">
+    <section className="v-final-cta" aria-labelledby="final-cta-heading">
+      <div className="v-wrap">
         <ScrollReveal>
-          <div className="lp-final-cta">
-            <span className="lp-cta-watermark" aria-hidden="true">वाणी</span>
-            <div style={{ position: "relative", zIndex: 1, maxWidth: "680px", margin: "0 auto" }}>
-              <div className="lp-eyebrow">
-                <span className="lp-eyebrow-dot" />
-                Explore Sanskrit. Learn Without Limits.
-              </div>
-
-              <h2 id="final-cta-heading" className="lp-h2" style={{ fontSize: "clamp(2.2rem, 4.4vw, 3.6rem)", marginBottom: "1.1rem" }}>
-                Begin Your Journey Into Sanskrit.
+          <div className="v-final-grid">
+            <div>
+              <div className="v-kicker">Explore Sanskrit. Learn Without Limits.</div>
+              <h2 id="final-cta-heading" className="v-display" style={{ fontSize: "clamp(2.4rem, 5vw, 4.2rem)", marginBottom: "1.25rem" }}>
+                Begin Your Journey
+                <br />
+                Into Sanskrit.
               </h2>
-
-              <p className="lp-lead" style={{ marginBottom: "2.2rem" }}>
-                Explore the sounds, structure and timeless knowledge of Sanskrit with VaaniAI.
+              <p className="v-lead" style={{ maxWidth: "540px", marginBottom: "2.25rem" }}>
+                Explore the sounds, structure and timeless knowledge of Sanskrit with VaaniAI — completely free.
               </p>
 
-              <div style={{ display: "flex", justifyContent: "center", gap: "0.9rem", flexWrap: "wrap" }}>
-                <Link href={user ? "/dashboard" : "/login"} className="lp-btn lp-btn-primary">
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "0.9rem" }}>
+                <Link href={user ? "/dashboard" : "/login"} className="v-btn v-btn-dark">
                   {user ? "Open Studio" : "Start Learning Free"}
                 </Link>
-                <a href="#ecosystem" className="lp-btn lp-btn-outline" style={{ background: "var(--lp-white)" }}>
+                <a href="#ecosystem" className="v-btn v-btn-line">
                   Explore VaaniAI
                 </a>
               </div>
+            </div>
+
+            <div className="v-final-glyph" aria-hidden="true">
+              वाणी
             </div>
           </div>
         </ScrollReveal>
