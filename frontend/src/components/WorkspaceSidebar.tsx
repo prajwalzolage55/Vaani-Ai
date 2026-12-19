@@ -100,6 +100,12 @@ export default function WorkspaceSidebar() {
 
       {/* Bottom Floating White Utility Pill */}
       <div className="mn-rail-pill">
+        <Link href="/scriptures" title="Tree of Scriptures" aria-label="Scriptures" className="mn-rail-icon">
+          <svg className="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+          </svg>
+        </Link>
         <Link href="/panchang" title="Hindu Calendar (Panchang)" aria-label="Hindu Calendar" className="mn-rail-icon">
           <svg className="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
             <rect x="3" y="4" width="18" height="18" rx="2" />

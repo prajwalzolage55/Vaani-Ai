@@ -27,6 +27,9 @@ export default function Footer() {
           <Link href="/panchang" style={{ color: "var(--text-secondary)", textDecoration: "none" }}>
             Hindu Calendar
           </Link>
+          <Link href="/scriptures" style={{ color: "var(--text-secondary)", textDecoration: "none" }}>
+            Scriptures
+          </Link>
           <Link href="/login" style={{ color: "var(--text-primary)", textDecoration: "none", fontWeight: 700 }}>
             Sign In
           </Link>

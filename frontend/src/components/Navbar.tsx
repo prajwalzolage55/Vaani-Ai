@@ -92,6 +92,16 @@ export default function Navbar() {
                 Hindu Calendar
               </Link>
             </li>
+            <li>
+              <Link
+                href="/scriptures"
+                id="nav-scriptures"
+                className={`mn-top-pill ${pathname.startsWith("/scriptures") ? "active" : ""}`}
+                onClick={() => setMobileOpen(false)}
+              >
+                Scriptures
+              </Link>
+            </li>
           </ul>
         </nav>
 
