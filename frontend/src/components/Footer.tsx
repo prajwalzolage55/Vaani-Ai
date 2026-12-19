@@ -3,37 +3,71 @@ import Link from "next/link";
 
 export default function Footer() {
   return (
-    <footer className="pub-footer">
-      <div className="pub-footer-inner">
-        <div style={{ display: "flex", alignItems: "center", gap: "0.55rem" }}>
-          <span className="mn-brand-badge" style={{ width: "26px", height: "26px", fontSize: "0.82rem", borderRadius: "7px" }}>
-            वा
-          </span>
-          <span>
-            <strong style={{ color: "var(--text-primary)", fontWeight: 600 }}>VaaniAI</strong> — Sanskrit Learning Studio
-          </span>
+    <footer className="lp-footer">
+      <div className="lp-container">
+        <div className="lp-footer-grid">
+          {/* Column 1 — Brand */}
+          <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+            <Link href="/" className="lp-brand">
+              <span className="lp-brand-mark" aria-hidden="true">वा</span>
+              <span>VaaniAI</span>
+            </Link>
+            <p style={{ fontSize: "0.9rem", lineHeight: 1.65, color: "var(--lp-muted)", maxWidth: "280px" }}>
+              A modern digital space to learn Sanskrit, understand its sounds and explore its knowledge.
+            </p>
+          </div>
+
+          {/* Column 2 — Learn */}
+          <div>
+            <div className="lp-footer-col-title">Learn</div>
+            <ul className="lp-footer-links">
+              <li><Link href="/alphabet">Sanskrit Alphabet</Link></li>
+              <li><Link href="/#speech-studio">Speech Studio</Link></li>
+              <li><Link href="/learn">Study Hub</Link></li>
+            </ul>
+          </div>
+
+          {/* Column 3 — Explore */}
+          <div>
+            <div className="lp-footer-col-title">Explore</div>
+            <ul className="lp-footer-links">
+              <li><Link href="/panchang">Hindu Calendar</Link></li>
+              <li><Link href="/scriptures">Scriptures</Link></li>
+              <li><Link href="/#translator">Translator</Link></li>
+            </ul>
+          </div>
+
+          {/* Column 4 — Platform */}
+          <div>
+            <div className="lp-footer-col-title">Company</div>
+            <ul className="lp-footer-links">
+              <li><Link href="/#platform-intro">About</Link></li>
+              <li><Link href="/#faq">Support</Link></li>
+              <li><Link href="/#faq">Contact</Link></li>
+            </ul>
+          </div>
+
+          {/* Column 5 — Legal */}
+          <div>
+            <div className="lp-footer-col-title">Legal</div>
+            <ul className="lp-footer-links">
+              <li><Link href="/privacy">Privacy Policy</Link></li>
+              <li><Link href="/terms">Terms of Service</Link></li>
+            </ul>
+          </div>
         </div>
 
-        <nav aria-label="Footer Navigation" style={{ display: "flex", gap: "1.25rem", flexWrap: "wrap" }}>
-          <Link href="/" style={{ color: "var(--text-secondary)", textDecoration: "none" }}>
-            Home
-          </Link>
-          <Link href="/#varnamala" style={{ color: "var(--text-secondary)", textDecoration: "none" }}>
-            Alphabet
-          </Link>
-          <Link href="/learn" style={{ color: "var(--text-secondary)", textDecoration: "none" }}>
-            Study Hub
-          </Link>
-          <Link href="/panchang" style={{ color: "var(--text-secondary)", textDecoration: "none" }}>
-            Hindu Calendar
-          </Link>
-          <Link href="/scriptures" style={{ color: "var(--text-secondary)", textDecoration: "none" }}>
-            Scriptures
-          </Link>
-          <Link href="/login" style={{ color: "var(--text-primary)", textDecoration: "none", fontWeight: 600 }}>
-            Sign In
-          </Link>
-        </nav>
+        <div className="lp-footer-bottom">
+          <span>© 2026 VaaniAI. Free Sanskrit Learning Studio.</span>
+          <div style={{ display: "flex", gap: "1.25rem", flexWrap: "wrap" }}>
+            <Link href="/privacy" style={{ color: "var(--lp-muted)", textDecoration: "none" }}>
+              Privacy Policy
+            </Link>
+            <Link href="/terms" style={{ color: "var(--lp-muted)", textDecoration: "none" }}>
+              Terms of Service
+            </Link>
+          </div>
+        </div>
       </div>
     </footer>
   );

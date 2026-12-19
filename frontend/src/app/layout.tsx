@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
-import { Inter, Noto_Sans_Devanagari } from "next/font/google";
+import { Inter, Manrope, Noto_Sans_Devanagari } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { ToastProvider } from "@/context/ToastContext";
 import BackendWarmup from "@/components/BackendWarmup";
 import AppChrome from "@/components/AppChrome";
+
+const manrope = Manrope({
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-manrope",
+});
 
 const inter = Inter({
   subsets: ["latin", "latin-ext"],
@@ -19,14 +25,14 @@ const notoDevaSans = Noto_Sans_Devanagari({
 });
 
 export const metadata: Metadata = {
-  title: "VaaniAI — Sanskrit Pronunciation & Scriptures Studio",
+  title: "VaaniAI — A Complete Digital Ecosystem for Learning Sanskrit",
   description:
-    "Clean Sanskrit pronunciation trainer, translator, Hindu calendar, and visual map of Sanātana Dharma scriptures.",
+    "Discover Sanskrit pronunciation, explore its alphabet, understand phonetics with visual vocal tract guidance, translate across four languages, view the daily Hindu calendar, and explore ancient scriptures — completely free.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${notoDevaSans.variable}`}>
+    <html lang="en" className={`${manrope.variable} ${inter.variable} ${notoDevaSans.variable}`}>
       <body>
         <ToastProvider>
           <AuthProvider>

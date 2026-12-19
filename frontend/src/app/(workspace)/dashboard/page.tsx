@@ -498,7 +498,7 @@ export default function DashboardPage() {
                   {sym}
                 </Link>
               ))}
-              <Link href="/#varnamala" style={{ color: "var(--text-muted)", fontSize: "0.95rem", textDecoration: "none", padding: "0.25rem" }} title="Explore all letters">
+              <Link href="/alphabet" style={{ color: "var(--text-muted)", fontSize: "0.95rem", textDecoration: "none", padding: "0.25rem" }} title="Explore all letters">
                 ›
               </Link>
             </div>
