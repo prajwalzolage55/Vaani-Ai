@@ -89,6 +89,12 @@ export interface ProgressData {
   total_attempts?: number;
 }
 
+export interface ProgressResponse extends Partial<ProgressData> {
+  success?: boolean;
+  progress?: ProgressData;
+  growth?: GrowthSummary;
+}
+
 export interface GrowthSummary {
   total_attempts: number;
   average_score: number;

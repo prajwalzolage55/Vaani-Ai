@@ -186,7 +186,7 @@ export default function PanchangPage() {
     setPlayingTag(tag);
     speakSanskritText(text, {
       onNoVoice: () =>
-        showToast("Using browser voice for Sanskrit Pañcāṅga pronunciation.", "info"),
+        showToast("Using browser voice for Sanskrit Panchang preview.", "info"),
       onEnd: () => setPlayingTag(null),
     });
     setTimeout(() => setPlayingTag((cur) => (cur === tag ? null : cur)), 1800);
@@ -314,7 +314,7 @@ export default function PanchangPage() {
             {loadingMonth && monthDays.length === 0 ? (
               <div style={{ padding: "3.5rem 1rem", textAlign: "center", color: "var(--text-muted)" }}>
                 <div className="spinner" />
-                <div>Computing astronomical Tithi &amp; Nakṣatra grid...</div>
+                <div>Loading calendar details...</div>
               </div>
             ) : (
               <div className="pc-days-grid" style={{ opacity: loadingMonth ? 0.6 : 1, transition: "opacity 150ms ease" }}>
@@ -348,7 +348,7 @@ export default function PanchangPage() {
                     >
                       <div className="pc-day-top">
                         <span className="pc-day-num">{d.day}</span>
-                        <span className={`pc-moon-dot ${moonClass}`} title={`${d.paksha} Pakṣa • ${d.tithiName}`} />
+                        <span className={`pc-moon-dot ${moonClass}`} title={`${d.paksha} Paksha • ${d.tithiName}`} />
                       </div>
 
                       <div>
@@ -449,7 +449,7 @@ export default function PanchangPage() {
                         display: "inline-flex",
                         alignItems: "center",
                         justifyContent: "center",
-                        fontWeight: 700,
+                        fontWeight: 600,
                         fontSize: "0.9rem",
                         flexShrink: 0,
                       }}
@@ -457,7 +457,7 @@ export default function PanchangPage() {
                       {obs.day}
                     </span>
                     <div style={{ minWidth: 0 }}>
-                      <div style={{ fontSize: "0.84rem", fontWeight: 700, color: "var(--text-primary)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                      <div style={{ fontSize: "0.84rem", fontWeight: 600, color: "var(--text-primary)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                         {obs.title}
                       </div>
                       <div className="deva-text" style={{ fontSize: "0.74rem", color: "var(--text-muted)" }}>
@@ -479,7 +479,7 @@ export default function PanchangPage() {
                 <div style={{ fontSize: "0.72rem", color: "rgba(255,255,255,0.68)", fontWeight: 600 }}>
                   {formattedGregorian}
                 </div>
-                <div className="deva-text" style={{ fontSize: "1.05rem", fontWeight: 700, color: "#fb923c", marginTop: "0.15rem" }}>
+                <div className="deva-text" style={{ fontSize: "1.02rem", fontWeight: 500, color: "#fb923c", marginTop: "0.15rem" }}>
                   {dayDetail ? `${dayDetail.varaDeva} • ${dayDetail.masaDeva}` : "Loading..."}
                 </div>
               </div>
@@ -489,7 +489,7 @@ export default function PanchangPage() {
                   type="button"
                   className="ui-btn ui-btn-primary ui-btn-sm"
                   onClick={() => handleSpeak(dayDetail.speakSummaryDeva, "day-summary")}
-                  title="Listen to today's Sanskrit Pañcāṅga recitation"
+                  title="Listen to today's Sanskrit Panchang summary"
                 >
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
                     <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
@@ -501,7 +501,7 @@ export default function PanchangPage() {
             </div>
 
             <div style={{ margin: "1.1rem 0" }}>
-              <div className="deva-text" style={{ fontSize: "1.85rem", fontWeight: 700, color: "#ffffff", lineHeight: 1.2 }}>
+              <div className="deva-text" style={{ fontSize: "1.75rem", fontWeight: 500, color: "#ffffff", lineHeight: 1.25 }}>
                 {dayDetail ? `${dayDetail.pakshaDeva} ${dayDetail.tithiDeva}` : "पञ्चाङ्गम्"}
               </div>
               <div style={{ fontSize: "0.86rem", color: "rgba(255,255,255,0.74)", marginTop: "0.2rem" }}>
@@ -511,7 +511,7 @@ export default function PanchangPage() {
 
             <div style={{ display: "flex", justifyContent: "space-between", gap: "0.5rem", fontSize: "0.74rem", color: "rgba(255,255,255,0.72)", borderTop: "1px solid rgba(255,255,255,0.12)", paddingTop: "0.7rem" }}>
               <span>Vikram {dayDetail?.samvatVikram ?? "--"}</span>
-              <span>Śaka {dayDetail?.samvatShaka ?? "--"}</span>
+              <span>Saka {dayDetail?.samvatShaka ?? "--"}</span>
               <span>{selectedCity.name.split(" ")[0]}</span>
             </div>
           </div>
@@ -596,9 +596,9 @@ export default function PanchangPage() {
                 </div>
 
                 <div style={{ marginTop: "0.85rem", paddingTop: "0.75rem", borderTop: "1px solid var(--border-hairline)", fontSize: "0.78rem", color: "var(--text-secondary)", display: "flex", flexDirection: "column", gap: "0.25rem" }}>
-                  <div><strong>Moon Sign (चन्द्रराशिः):</strong> {dayDetail.moonRashiLabel}</div>
-                  <div><strong>Sun Sign (सूर्यराशिः):</strong> {dayDetail.sunRashiLabel}</div>
-                  <div><strong>Ayana:</strong> {dayDetail.ayanaDeva}</div>
+                  <div><strong style={{ fontWeight: 600 }}>Moon Sign:</strong> {dayDetail.moonRashiLabel}</div>
+                  <div><strong style={{ fontWeight: 600 }}>Sun Sign:</strong> {dayDetail.sunRashiLabel}</div>
+                  <div><strong style={{ fontWeight: 600 }}>Ayana:</strong> {dayDetail.ayanaDeva}</div>
                 </div>
               </div>
 

@@ -600,8 +600,8 @@ export default function TranslatorPage() {
                 className="tr-textarea"
                 placeholder={
                   sourceLang === "sanskrit"
-                    ? "Type or paste a Sanskrit word, sentence, or śloka..."
-                    : "Type in English, हिन्दी, मराठी, or संस्कृतम्..."
+                    ? "Type or paste a Sanskrit word, sentence, or shloka..."
+                    : "Type in English, Hindi, Marathi, or Sanskrit..."
                 }
                 maxLength={1500}
                 value={inputText}

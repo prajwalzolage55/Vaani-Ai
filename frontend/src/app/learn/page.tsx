@@ -83,57 +83,57 @@ const GALLERY_CARDS = [
 const SANDHI_RULES = [
   {
     sutra: "अकः सवर्णे दीर्घः",
-    title: "१. सवर्णदीर्घ सन्धि (Dīrgha Sandhi)",
-    desc: "When two similar vowels meet, they merge into their corresponding long vowel.",
-    formula: "अ / आ + अ / आ = आ • इ + इ = ई",
-    examples: "विद्या + आलयः = विद्यालयः • हिम + आलयः = हिमालयः • गिरि + ईशः = गिरीशः",
+    title: "1. Dirgha Sandhi",
+    desc: "When two matching vowels meet, they merge into their long vowel.",
+    formula: "अ + अ = आ  •  इ + इ = ई",
+    examples: "विद्या + आलयः = विद्यालयः  •  हिम + आलयः = हिमालयः",
   },
   {
     sutra: "आद्गुणः",
-    title: "२. गुण सन्धि (Guṇa Sandhi)",
-    desc: "When 'अ' or 'आ' is followed by 'इ', 'उ', or 'ऋ', they turn into 'ए', 'ओ', and 'अर्'.",
-    formula: "अ + इ = ए • अ + उ = ओ • अ + ऋ = अर्",
-    examples: "महा + ईशः = महेशः • सूर्य + उदयः = सूर्योदयः • महा + ऋषिः = महर्षिः",
+    title: "2. Guna Sandhi",
+    desc: "When अ or आ is followed by इ, उ, or ऋ, they blend into ए, ओ, and अर्.",
+    formula: "अ + इ = ए  •  अ + उ = ओ  •  अ + ऋ = अर्",
+    examples: "महा + ईशः = महेशः  •  सूर्य + उदयः = सूर्योदयः",
   },
   {
     sutra: "वृद्धिरेचि",
-    title: "३. वृद्धि सन्धि (Vṛddhi Sandhi)",
-    desc: "When 'अ' or 'आ' is followed by 'ए' / 'ऐ' or 'ओ' / 'औ', they turn into 'ऐ' and 'औ'.",
-    formula: "अ + ए = ऐ • अ + ओ = औ",
-    examples: "सदा + एव = सदैव • महा + औषधिः = महौषधिः • एक + एकम् = एकैकम्",
+    title: "3. Vriddhi Sandhi",
+    desc: "When अ or आ is followed by ए/ऐ or ओ/औ, they broaden into ऐ and औ.",
+    formula: "अ + ए = ऐ  •  अ + ओ = औ",
+    examples: "सदा + एव = सदैव  •  महा + औषधिः = महौषधिः",
   },
   {
     sutra: "इको यणचि",
-    title: "४. यण् सन्धि (Yaṇ Sandhi)",
-    desc: "When 'इ', 'उ', or 'ऋ' are followed by a dissimilar vowel, they become 'य्', 'व्', or 'र्'.",
-    formula: "इ + स्वर = य् • उ + स्वर = व्",
-    examples: "यदि + अपि = यद्यपि • सु + आगतम् = स्वागतम् • इति + आदि = इत्यादि",
+    title: "4. Yan Sandhi",
+    desc: "When इ, उ, or ऋ are followed by a different vowel, they turn into य्, व्, or र्.",
+    formula: "इ + vowel = य्  •  उ + vowel = व्",
+    examples: "यदि + अपि = यद्यपि  •  सु + आगतम् = स्वागतम्",
   },
   {
     sutra: "एचोऽयवायावः",
-    title: "५. अयादि सन्धि (Ayādi Sandhi)",
-    desc: "When 'ए', 'ऐ', 'ओ', or 'औ' are followed by any vowel, they transform into अय्, आय्, अव्, आव्.",
-    formula: "ए = अय् • ओ = अव् • ऐ = आय् • औ = आव्",
-    examples: "ने + अनम् = नयनम् • पो + अनः = पवनः • गै + अकः = गायकः • पौ + अकः = पावकः",
+    title: "5. Ayadi Sandhi",
+    desc: "When ए, ऐ, ओ, or औ meet any vowel, they glide into अय्, आय्, अव्, आव्.",
+    formula: "ए = अय्  •  ओ = अव्  •  ऐ = आय्  •  औ = आव्",
+    examples: "ने + अनम् = नयनम्  •  पो + अनः = पवनः",
   },
   {
     sutra: "विसर्जनीयस्य सः",
-    title: "६. विसर्ग सन्धि (Visarga Sandhi)",
-    desc: "Visarga transforms into 'स्', 'श्', 'ष्' or drops depending on the following consonant.",
-    formula: "ः + त = स्त • ः + च = श्च",
-    examples: "नमः + ते = नमस्ते • कः + अपि = कोऽपि • रामः + च = रामश्च",
+    title: "6. Visarga Sandhi",
+    desc: "Visarga shifts into स्, श्, ष् or drops based on the following consonant.",
+    formula: "ः + त = स्त  •  ः + च = श्च",
+    examples: "नमः + ते = नमस्ते  •  रामः + च = रामश्च",
   },
 ];
 
 const VIBHAKTI_ROWS = [
-  { tag: "१. प्रथमा", role: "कर्ता (Subject)", analogy: "Who does it? (Rāma)", s: "रामः", d: "रामौ", p: "रामाः", ex: "रामः गच्छति (Rāma goes)" },
-  { tag: "२. द्वितीया", role: "कर्म (Direct Object)", analogy: "To whom? (to Rāma)", s: "रामम्", d: "रामौ", p: "रामान्", ex: "अहं रामं पश्यामि (I see Rāma)" },
-  { tag: "३. तृतीया", role: "करण (Instrument)", analogy: "By/With whom? (with Rāma)", s: "रामेण", d: "रामाभ्याम्", p: "रामैः", ex: "रामेण सह सीता गता (Sītā went with Rāma)" },
-  { tag: "४. चतुर्थी", role: "सम्प्रदान (Recipient)", analogy: "For whom? (for Rāma)", s: "रामाय", d: "रामाभ्याम्", p: "रामेभ्यः", ex: "रामाय नमः (Salutations to Rāma)" },
-  { tag: "५. पञ्चमी", role: "अपादान (Separation)", analogy: "From where? (from Rāma)", s: "रामात्", d: "रामाभ्याम्", p: "रामेभ्यः", ex: "रामात् ऋते न मुक्तिः (No liberation without Rāma)" },
-  { tag: "६. षष्ठी", role: "सम्बन्ध (Genitive / 's)", analogy: "Whose? (Rāma's)", s: "रामस्य", d: "रामयोः", p: "रामाणाम्", ex: "अयोध्या रामस्य नगरी (Ayodhyā is Rāma's city)" },
-  { tag: "७. सप्तमी", role: "अधिकरण (Locative)", analogy: "In/On where? (in Rāma)", s: "रामे", d: "रामयोः", p: "रामेषु", ex: "रामे मम भक्तिरस्ति (My devotion is in Rāma)" },
-  { tag: "८. सम्बोधन", role: "सम्बोधन (Vocative)", analogy: "Addressing (O Rāma!)", s: "हे राम!", d: "हे रामौ!", p: "हे रामाः!", ex: "हे राम! मां त्राहि (O Rāma! Protect me)" },
+  { tag: "1. Prathama", role: "Subject", analogy: "Who acts (Rama)", s: "रामः", d: "रामौ", p: "रामाः", ex: "रामः गच्छति" },
+  { tag: "2. Dvitiya", role: "Object", analogy: "Whom (to Rama)", s: "रामम्", d: "रामौ", p: "रामान्", ex: "अहं रामं पश्यामि" },
+  { tag: "3. Tritiya", role: "Instrument", analogy: "By / with Rama", s: "रामेण", d: "रामाभ्याम्", p: "रामैः", ex: "रामेण सह सीता गता" },
+  { tag: "4. Chaturthi", role: "Recipient", analogy: "For / to Rama", s: "रामाय", d: "रामाभ्याम्", p: "रामेभ्यः", ex: "रामाय नमः" },
+  { tag: "5. Panchami", role: "Source", analogy: "From Rama", s: "रामात्", d: "रामाभ्याम्", p: "रामेभ्यः", ex: "रामात् ज्ञानम्" },
+  { tag: "6. Shashthi", role: "Possessive", analogy: "Rama's", s: "रामस्य", d: "रामयोः", p: "रामाणाम्", ex: "अयोध्या रामस्य नगरी" },
+  { tag: "7. Saptami", role: "Location", analogy: "In / on Rama", s: "रामे", d: "रामयोः", p: "रामेषु", ex: "रामे मम भक्तिः" },
+  { tag: "8. Sambodhana", role: "Address", analogy: "O Rama!", s: "हे राम!", d: "हे रामौ!", p: "हे रामाः!", ex: "हे राम! मां त्राहि" },
 ];
 
 export default function LearnPage() {
@@ -210,7 +210,7 @@ export default function LearnPage() {
             <svg className="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" />
             </svg>
-            <span>4-Step Learning Roadmap</span>
+            <span>Learning Roadmap</span>
           </button>
 
           <button
@@ -224,7 +224,7 @@ export default function LearnPage() {
               <polyline points="21 16 21 21 16 21" />
               <line x1="15" y1="15" x2="21" y2="21" />
             </svg>
-            <span>सन्धि (Sandhi Rules Simplified)</span>
+            <span>Sandhi Rules</span>
           </button>
 
           <button
@@ -237,7 +237,7 @@ export default function LearnPage() {
               <line x1="3" y1="9" x2="21" y2="9" />
               <line x1="9" y1="21" x2="9" y2="9" />
             </svg>
-            <span>विभक्ति (8 Noun Cases - राम शब्द)</span>
+            <span>Noun Cases</span>
           </button>
 
           <button
@@ -248,7 +248,7 @@ export default function LearnPage() {
             <svg className="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
             </svg>
-            <span>धातुरूप (Verb Tenses - पठ् धातु)</span>
+            <span>Verb Tenses</span>
           </button>
 
           <button
@@ -261,7 +261,7 @@ export default function LearnPage() {
               <line x1="12" y1="8" x2="12" y2="12" />
               <line x1="12" y1="16" x2="12.01" y2="16" />
             </svg>
-            <span>Core Pronunciation Pitfalls</span>
+            <span>Common Pitfalls</span>
           </button>
 
           <button
@@ -273,7 +273,7 @@ export default function LearnPage() {
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
               <polyline points="14 2 14 8 20 8" />
             </svg>
-            <span>माहेश्वर सूत्रम् (Cosmic Alphabet Code)</span>
+            <span>Shiva Sutras</span>
           </button>
         </div>
 
@@ -282,56 +282,56 @@ export default function LearnPage() {
           {activeNote === "roadmap" && (
             <div className="note-pane active">
               <div style={{ marginBottom: "1.5rem" }}>
-                <h3 className="classical-heading" style={{ fontSize: "1.35rem", marginBottom: "0.4rem" }}>
-                  शुरुआत से श्लोक तक: The 4-Stage Sanskrit Mastery Path
+                <h3 className="ui-title" style={{ fontSize: "1.3rem", marginBottom: "0.35rem" }}>
+                  The 4-Stage Sanskrit Learning Path
                 </h3>
-                <p style={{ color: "var(--text-secondary)", fontSize: "0.92rem" }}>
-                  Unlike European languages, Sanskrit is <strong>100% phonetic</strong> (यथा लिखितं तथा पठितम् - What is written is what is spoken). Follow this systematic sequence used for millennia in canonical Gurukulas.
+                <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem" }}>
+                  Sanskrit is completely phonetic — every letter sounds exactly as written. Follow these four steps from sounds to verses.
                 </p>
               </div>
               <div className="roadmap-timeline">
                 <div className="roadmap-card">
-                  <span className="roadmap-step-badge">Stage 1 • चरणम् १</span>
-                  <h4>वर्णज्ञान व स्थान (Phonetics)</h4>
-                  <p>Master the exact anatomical origin (Sthāna) of each sound before learning spelling.</p>
+                  <span className="roadmap-step-badge">Stage 1</span>
+                  <h4>Sounds &amp; Placement</h4>
+                  <p>Learn where each sound starts in the mouth before reading long words.</p>
                   <ul>
-                    <li>Isolate Kaṇṭha (throat) from Oṣṭha (lips)</li>
-                    <li>Master Dental &apos;त&apos; vs Retroflex &apos;ट&apos;</li>
-                    <li>Understand 1-Mātrā vs 2-Mātrā timing</li>
-                    <li>Eliminate mother-tongue phonetic bias</li>
+                    <li>Separate Throat from Lips</li>
+                    <li>Separate Dental त from Retroflex ट</li>
+                    <li>Practice 1-beat vs 2-beat vowels</li>
+                    <li>Keep breath effort clear</li>
                   </ul>
                 </div>
                 <div className="roadmap-card">
-                  <span className="roadmap-step-badge">Stage 2 • चरणम् २</span>
-                  <h4>सन्धि विज्ञान (Sound Junctions)</h4>
-                  <p>Learn how adjacent sounds merge organically to preserve poetic metre and ease of speech.</p>
+                  <span className="roadmap-step-badge">Stage 2</span>
+                  <h4>Sandhi Combinations</h4>
+                  <p>See how neighboring sounds blend naturally when words meet.</p>
                   <ul>
-                    <li>Svara Sandhi (Dīrgha, Guṇa, Vṛddhi)</li>
-                    <li>Yaṇ Sandhi (इ + अ = य्)</li>
-                    <li>Visarga Sandhi (नमः + ते = नमस्ते)</li>
-                    <li>Avagraha ( ऽ ) elision rules</li>
+                    <li>Vowel Sandhi (Dirgha, Guna, Vriddhi)</li>
+                    <li>Glide rules (Yan Sandhi)</li>
+                    <li>Visarga shifts (नमस्ते)</li>
+                    <li>Avagraha elision marker (ऽ)</li>
                   </ul>
                 </div>
                 <div className="roadmap-card">
-                  <span className="roadmap-step-badge">Stage 3 • चरणम् ३</span>
-                  <h4>पद परिचय (Nouns &amp; Verbs)</h4>
-                  <p>Learn the 8 Vibhaktis (noun case endings) and verb roots across the primary Lakāras.</p>
+                  <span className="roadmap-step-badge">Stage 3</span>
+                  <h4>Nouns &amp; Verbs</h4>
+                  <p>Build sentences using the 8 noun cases and core verb tenses.</p>
                   <ul>
-                    <li>अकारान्त पुंल्लिङ्ग (राम शब्द)</li>
-                    <li>आकारान्त स्त्रीलिङ्ग (रमा शब्द)</li>
-                    <li>लट् लकार (Present: पठति, पठतः, पठन्ति)</li>
-                    <li>लृट् लकार (Future: पठिष्यति)</li>
+                    <li>Masculine endings (राम)</li>
+                    <li>Feminine endings (रमा)</li>
+                    <li>Present tense (पठति)</li>
+                    <li>Future tense (पठिष्यति)</li>
                   </ul>
                 </div>
                 <div className="roadmap-card">
-                  <span className="roadmap-step-badge">Stage 4 • चरणम् ४</span>
-                  <h4>अन्वय व श्लोकपाठ (Metre &amp; Chhandas)</h4>
-                  <p>Synthesize sentence order (अन्वय) and recite sacred verses in classical metres.</p>
+                  <span className="roadmap-step-badge">Stage 4</span>
+                  <h4>Verse &amp; Meter</h4>
+                  <p>Follow word order and recite classic meters smoothly.</p>
                   <ul>
-                    <li>Anuṣṭubh Metre (8+8+8+8 = 32 syllables)</li>
-                    <li>Correct pause at Yati (यति विराम)</li>
-                    <li>Gāyatrī and Triṣṭubh recitation</li>
-                    <li>Bhagavad Gītā chanting fluency</li>
+                    <li>Anushtubh meter (32 syllables)</li>
+                    <li>Natural verse pauses</li>
+                    <li>Gayatri &amp; Trishtubh cadence</li>
+                    <li>Bhagavad Gita recitation</li>
                   </ul>
                 </div>
               </div>
@@ -384,25 +384,25 @@ export default function LearnPage() {
                 <table className="vibhakti-table">
                   <thead>
                     <tr>
-                      <th>विभक्ति (Case)</th>
-                      <th>कारक (Semantic Role)</th>
-                      <th>English Analogy</th>
-                      <th>एकवचन (Singular)</th>
-                      <th>द्विवचन (Dual)</th>
-                      <th>बहुवचन (Plural)</th>
-                      <th>Sentence Example</th>
+                      <th>Case</th>
+                      <th>Role</th>
+                      <th>Meaning</th>
+                      <th>Singular</th>
+                      <th>Dual</th>
+                      <th>Plural</th>
+                      <th>Example</th>
                     </tr>
                   </thead>
                   <tbody>
                     {VIBHAKTI_ROWS.map((row) => (
                       <tr key={row.tag}>
                         <td><span className="vibhakti-case-tag">{row.tag}</span></td>
-                        <td><strong>{row.role}</strong></td>
+                        <td><strong style={{ fontWeight: 600 }}>{row.role}</strong></td>
                         <td>{row.analogy}</td>
-                        <td><strong className="deva-text" style={{ fontSize: "1.05rem" }}>{row.s}</strong></td>
-                        <td>{row.d}</td>
-                        <td>{row.p}</td>
-                        <td><em>{row.ex}</em></td>
+                        <td><span className="deva-text" style={{ fontSize: "1.02rem" }}>{row.s}</span></td>
+                        <td className="deva-text">{row.d}</td>
+                        <td className="deva-text">{row.p}</td>
+                        <td className="deva-text" style={{ fontSize: "0.9rem" }}>{row.ex}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -430,11 +430,11 @@ export default function LearnPage() {
                 <table className="vibhakti-table">
                   <thead>
                     <tr>
-                      <th>पुरुष (Person)</th>
-                      <th>एकवचन (Singular)</th>
-                      <th>द्विवचन (Dual)</th>
-                      <th>बहुवचन (Plural)</th>
-                      <th>Meaning</th>
+                      <th>Person</th>
+                      <th>Singular</th>
+                      <th>Dual</th>
+                      <th>Plural</th>
+                      <th>Notes</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -505,94 +505,94 @@ export default function LearnPage() {
               <div className="pitfall-cards-grid">
                 <div className="pitfall-card">
                   <div className="pitfall-header">
-                    <span className="pitfall-title">१. Dental vs Retroflex (त vs ट)</span>
-                    <span className="pitch-pill" style={{ fontSize: "0.7rem", color: "#DC2626", borderColor: "#FECACA", background: "#FEF2F2" }}>#1 Error</span>
+                    <span className="pitfall-title">1. Dental vs Retroflex (त vs ट)</span>
+                    <span className="ui-pill" style={{ fontSize: "0.7rem", color: "#DC2626", borderColor: "#FECACA", background: "#FEF2F2" }}>Top Mistake</span>
                   </div>
                   <div className="pitfall-compare">
                     <div className="pitfall-col">
-                      <div className="pitfall-symbol" style={{ color: "var(--status-clean)" }}>त</div>
-                      <div className="pitfall-tag" style={{ color: "var(--status-clean)" }}>दन्त्य (Dental)</div>
+                      <div className="pitfall-symbol" style={{ color: "var(--success)" }}>त</div>
+                      <div className="pitfall-tag" style={{ color: "var(--success)" }}>Dantya · Dental</div>
                       <small>Tongue tip touches upper front teeth</small>
                     </div>
                     <div className="pitfall-col">
                       <div className="pitfall-symbol" style={{ color: "#DC2626" }}>ट</div>
-                      <div className="pitfall-tag" style={{ color: "#DC2626" }}>मूर्धन्य (Retroflex)</div>
+                      <div className="pitfall-tag" style={{ color: "#DC2626" }}>Murdhanya · Roof</div>
                       <small>Tongue tip curled back to palate dome</small>
                     </div>
                   </div>
                   <p style={{ fontSize: "0.84rem", color: "var(--text-secondary)", marginTop: "0.5rem" }}>
-                    English speakers pronounce English &apos;T&apos; on the alveolar ridge (halfway), corrupting both Sanskrit &apos;त&apos; and &apos;ट&apos;!
+                    English &apos;T&apos; sits halfway on the gum ridge, blurring both Sanskrit त and ट.
                   </p>
                 </div>
 
                 <div className="pitfall-card">
                   <div className="pitfall-header">
-                    <span className="pitfall-title">२. Unaspirated vs Aspirated (ग vs घ)</span>
-                    <span className="pitch-pill" style={{ fontSize: "0.7rem", color: "var(--accent-gold-dark)", borderColor: "#FDE68A", background: "#FFFBEB" }}>Effort Delta</span>
+                    <span className="pitfall-title">2. Breath Effort (ग vs घ)</span>
+                    <span className="ui-pill" style={{ fontSize: "0.7rem" }}>Aspiration</span>
                   </div>
                   <div className="pitfall-compare">
                     <div className="pitfall-col">
-                      <div className="pitfall-symbol" style={{ color: "var(--brand-primary)" }}>ग</div>
-                      <div className="pitfall-tag" style={{ color: "var(--brand-primary)" }}>अल्पप्राण</div>
-                      <small>Minimal breath release (smooth)</small>
+                      <div className="pitfall-symbol" style={{ color: "var(--accent)" }}>ग</div>
+                      <div className="pitfall-tag" style={{ color: "var(--accent)" }}>Alpaprana</div>
+                      <small>Smooth release with minimal breath</small>
                     </div>
                     <div className="pitfall-col">
-                      <div className="pitfall-symbol" style={{ color: "var(--accent-gold-dark)" }}>घ</div>
-                      <div className="pitfall-tag" style={{ color: "var(--accent-gold-dark)" }}>महाप्राण</div>
-                      <small>Energetic warm burst from throat</small>
+                      <div className="pitfall-symbol" style={{ color: "#b45309" }}>घ</div>
+                      <div className="pitfall-tag" style={{ color: "#b45309" }}>Mahaprana</div>
+                      <small>Warm, audible breath burst from throat</small>
                     </div>
                   </div>
                   <p style={{ fontSize: "0.84rem", color: "var(--text-secondary)", marginTop: "0.5rem" }}>
-                    Failing to release the aspirated breath converts <em>घटः</em> (pot) into <em>गटः</em> (meaningless)!
+                    Dropping aspiration changes घटः (pot) into an unintended word.
                   </p>
                 </div>
 
                 <div className="pitfall-card">
                   <div className="pitfall-header">
-                    <span className="pitfall-title">३. The Three Sibilants (श, ष, स)</span>
-                    <span className="pitch-pill" style={{ fontSize: "0.7rem", color: "#4338CA", borderColor: "#C7D2FE", background: "#EEF2FF" }}>Triple Distinction</span>
+                    <span className="pitfall-title">3. Three Sibilants (श, ष, स)</span>
+                    <span className="ui-pill" style={{ fontSize: "0.7rem" }}>3 Sites</span>
                   </div>
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "0.4rem", background: "var(--surface-sub)", padding: "0.6rem", borderRadius: "var(--radius-sm)", textAlign: "center", margin: "0.5rem 0" }}>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "0.4rem", background: "var(--bg-surface)", padding: "0.6rem", borderRadius: "var(--radius-sm)", textAlign: "center", margin: "0.5rem 0" }}>
                     <div>
                       <div className="pitfall-symbol" style={{ color: "#4338CA" }}>श</div>
-                      <div className="pitfall-tag" style={{ color: "#4338CA", fontSize: "0.65rem" }}>तालव्य</div>
-                      <small style={{ fontSize: "0.68rem" }}>Palatal soft hiss (शिव)</small>
+                      <div className="pitfall-tag" style={{ color: "#4338CA", fontSize: "0.68rem" }}>Palate</div>
+                      <small style={{ fontSize: "0.7rem" }}>Soft hiss (शिव)</small>
                     </div>
                     <div>
                       <div className="pitfall-symbol" style={{ color: "#DC2626" }}>ष</div>
-                      <div className="pitfall-tag" style={{ color: "#DC2626", fontSize: "0.65rem" }}>मूर्धन्य</div>
-                      <small style={{ fontSize: "0.68rem" }}>Curled roof friction (विष्णु)</small>
+                      <div className="pitfall-tag" style={{ color: "#DC2626", fontSize: "0.68rem" }}>Roof</div>
+                      <small style={{ fontSize: "0.7rem" }}>Curled roof (विष्णु)</small>
                     </div>
                     <div>
-                      <div className="pitfall-symbol" style={{ color: "#059669" }}>स</div>
-                      <div className="pitfall-tag" style={{ color: "#059669", fontSize: "0.65rem" }}>दन्त्य</div>
-                      <small style={{ fontSize: "0.68rem" }}>Crisp dental hiss (सत्य)</small>
+                      <div className="pitfall-symbol" style={{ color: "var(--success)" }}>स</div>
+                      <div className="pitfall-tag" style={{ color: "var(--success)", fontSize: "0.68rem" }}>Teeth</div>
+                      <small style={{ fontSize: "0.7rem" }}>Dental hiss (सत्य)</small>
                     </div>
                   </div>
                   <p style={{ fontSize: "0.84rem", color: "var(--text-secondary)" }}>
-                    Confusing <em>सकल</em> (entire universe) with <em>शकल</em> (a broken fragment) completely reverses the sentence meaning!
+                    Mixing up सकल (entire) and शकल (fragment) completely changes sentence meaning.
                   </p>
                 </div>
 
                 <div className="pitfall-card">
                   <div className="pitfall-header">
-                    <span className="pitfall-title">४. Mātrā Duration (ह्रस्व vs दीर्घ)</span>
-                    <span className="pitch-pill" style={{ fontSize: "0.7rem", color: "#9333EA", borderColor: "#E9D5FF", background: "#FAF5FF" }}>Acoustic Rhythm</span>
+                    <span className="pitfall-title">4. Vowel Length (Short vs Long)</span>
+                    <span className="ui-pill" style={{ fontSize: "0.7rem" }}>Timing</span>
                   </div>
                   <div className="pitfall-compare">
                     <div className="pitfall-col">
                       <div className="pitfall-symbol" style={{ color: "#9333EA" }}>अ, इ, उ</div>
-                      <div className="pitfall-tag" style={{ color: "#9333EA" }}>ह्रस्व (१ मात्रा)</div>
-                      <small>Exact 1 unit duration (blink of an eye)</small>
+                      <div className="pitfall-tag" style={{ color: "#9333EA" }}>1 Beat</div>
+                      <small>Short, crisp 1-beat vowel</small>
                     </div>
                     <div className="pitfall-col">
                       <div className="pitfall-symbol" style={{ color: "#9333EA" }}>आ, ई, ऊ</div>
-                      <div className="pitfall-tag" style={{ color: "#9333EA" }}>दीर्घ (२ मात्रा)</div>
-                      <small>Exactly double duration (held for 2 beats)</small>
+                      <div className="pitfall-tag" style={{ color: "#9333EA" }}>2 Beats</div>
+                      <small>Held cleanly for double length</small>
                     </div>
                   </div>
                   <p style={{ fontSize: "0.84rem", color: "var(--text-secondary)", marginTop: "0.5rem" }}>
-                    Rushing long vowels ruins the poetic Chhandas meter and causes grammar errors.
+                    Rushing long vowels breaks poetic rhythm and alters word endings.
                   </p>
                 </div>
               </div>

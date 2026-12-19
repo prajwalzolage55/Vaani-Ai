@@ -136,7 +136,7 @@ export default function FreeModePage() {
     setBusy(true);
     setLoadingMsg("Running character-level diff (Pass 3)...");
     const t1 = setTimeout(() => setLoadingMsg("Gemini audio re-check for subtle errors..."), 1200);
-    const t2 = setTimeout(() => setLoadingMsg("Applying Pāṇinīya Śikṣā rules (Sthāna & Prayatna)..."), 2500);
+    const t2 = setTimeout(() => setLoadingMsg("Checking vocal placement and breath rules..."), 2500);
 
     try {
       const token = await getIdToken();
@@ -233,7 +233,7 @@ export default function FreeModePage() {
             Record Your Recitation
           </h2>
           <p className="ui-subtitle" style={{ fontSize: "0.9rem", marginBottom: "1.75rem" }}>
-            Speak any Sanskrit mantra or śloka clearly, or test with a sample recitation.
+            Speak any Sanskrit mantra or shloka clearly, or test with a sample recitation.
           </p>
 
           {activeBanner && (
@@ -368,7 +368,7 @@ export default function FreeModePage() {
 
           {iks && (iks.vedanga_context || iks.chandas || iks.key_phonetic_features || iks.spiritual_significance) && (
             <div className="sutra-banner" style={{ marginBottom: "1.35rem" }}>
-              <div className="sutra-title">Śikṣā Context</div>
+              <div className="sutra-title">Prosody &amp; Context</div>
               <div style={{ fontSize: "0.88rem", color: "var(--text-secondary)", lineHeight: 1.6 }}>
                 {iks.vedanga_context && <div><strong>Context:</strong> {iks.vedanga_context}</div>}
                 {iks.chandas && <div><strong>Meter:</strong> {iks.chandas}</div>}

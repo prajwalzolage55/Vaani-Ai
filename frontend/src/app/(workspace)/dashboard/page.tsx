@@ -6,19 +6,26 @@ import { VaaniApi } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import AccuracyChart from "@/components/AccuracyChart";
-import type { AttemptRecord, PhoneticError, ProgressData, WeakVargaInfo } from "@/types/vaani";
+import type {
+  AttemptRecord,
+  GrowthSummary,
+  PhoneticError,
+  ProgressData,
+  ProgressResponse,
+  WeakVargaInfo,
+} from "@/types/vaani";
 
 const VARGA_LABELS: Record<string, string> = {
-  svara: "Svara (Vowels)",
-  kanthya: "Kaṇṭhya (Throat)",
-  talavya: "Tālavya (Palate)",
-  murdhanya: "Mūrdhanya (Roof)",
-  dantya: "Dantya (Teeth)",
-  oshthya: "Oṣṭhya (Lips)",
-  antahastha: "Antaḥstha (Semi-vowels)",
-  ushma: "Ūṣman (Sibilants)",
-  visarga: "Visarga & Anusvāra",
-  samyukta: "Saṃyukta (Conjuncts)",
+  svara: "Svara · Vowels",
+  kanthya: "Kanthya · Throat",
+  talavya: "Talavya · Palate",
+  murdhanya: "Murdhanya · Roof",
+  dantya: "Dantya · Teeth",
+  oshthya: "Oshthya · Lips",
+  antahastha: "Antahstha · Semi-vowels",
+  ushma: "Ushman · Sibilants",
+  visarga: "Visarga & Anusvara",
+  samyukta: "Samyukta · Conjuncts",
 };
 
 const QUICK_SOUNDS = ["त", "ट", "क", "ख", "श", "ष"];
@@ -43,6 +50,7 @@ export default function DashboardPage() {
 
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<ProgressData | null>(null);
+  const [growth, setGrowth] = useState<GrowthSummary | null>(null);
   const [chartMode, setChartMode] = useState<"all" | "guided" | "free">("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedAttempt, setSelectedAttempt] = useState<AttemptRecord | null>(null);
@@ -66,8 +74,14 @@ export default function DashboardPage() {
     try {
       const token = await getIdToken();
       if (!token) return;
-      const progress = await VaaniApi.getProgress(token);
-      setData(progress);
+      const res: ProgressResponse = await VaaniApi.getProgress(token);
+      const unwrapped: ProgressData = res?.progress || {
+        attempts: res?.attempts || [],
+        weak_sounds: res?.weak_sounds || {},
+        total_attempts: res?.total_attempts,
+      };
+      setData(unwrapped);
+      setGrowth(res?.growth || null);
     } catch (err) {
       showToast(err instanceof Error ? err.message : "Failed to load analytics.", "error");
     } finally {
@@ -79,9 +93,17 @@ export default function DashboardPage() {
     if (!user) return;
     let active = true;
     getIdToken()
-      .then((token) => (token ? VaaniApi.getProgress(token) : null))
-      .then((progress) => {
-        if (active && progress) setData(progress);
+      .then((token) => (token ? (VaaniApi.getProgress(token) as Promise<ProgressResponse>) : null))
+      .then((res) => {
+        if (active && res) {
+          const unwrapped: ProgressData = res.progress || {
+            attempts: res.attempts || [],
+            weak_sounds: res.weak_sounds || {},
+            total_attempts: res.total_attempts,
+          };
+          setData(unwrapped);
+          setGrowth(res.growth || null);
+        }
       })
       .catch((err) => {
         if (active) showToast(err instanceof Error ? err.message : "Failed to load analytics.", "error");
@@ -171,18 +193,20 @@ export default function DashboardPage() {
     return list.sort((a, b) => b.count - a.count);
   }, [weakSoundsMap]);
 
-  const totalAttempts = data?.total_attempts ?? attempts.length;
+  const totalAttempts = growth?.total_attempts ?? data?.total_attempts ?? attempts.length;
 
   const avgScore = useMemo(() => {
+    if (growth && totalAttempts > 0) return growth.average_score;
     if (attempts.length === 0) return 0;
-    const sum = attempts.reduce((acc, a) => acc + (a.score || 0), 0);
+    const sum = attempts.reduce((acc, a) => acc + Math.round(a.score || 0), 0);
     return Math.round(sum / attempts.length);
-  }, [attempts]);
+  }, [attempts, growth, totalAttempts]);
 
   const bestScore = useMemo(() => {
+    if (growth && totalAttempts > 0) return growth.best_score;
     if (attempts.length === 0) return null;
     return Math.round(Math.max(...attempts.map((a) => a.score || 0)));
-  }, [attempts]);
+  }, [attempts, growth, totalAttempts]);
 
   const weakVargaDisplay = useMemo(() => {
     const entries = Object.entries(weakSoundsMap).filter(([, v]) => (v?.error_count || 0) > 0);
@@ -200,8 +224,9 @@ export default function DashboardPage() {
 
   const filteredAttempts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return attempts;
-    return attempts.filter((a) => {
+    const ordered = [...attempts].reverse();
+    if (!q) return ordered;
+    return ordered.filter((a) => {
       const lbl = (a.target_text || a.target_title || a.item_id || "").toLowerCase();
       return lbl.includes(q);
     });
@@ -283,7 +308,7 @@ export default function DashboardPage() {
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--obsidian)" strokeWidth="2">
                     <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
                   </svg>
-                  <span>Ślokas</span>
+                  <span>Shlokas</span>
                 </Link>
               </div>
             </div>

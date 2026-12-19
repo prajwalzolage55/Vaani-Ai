@@ -18,30 +18,30 @@ const QUIZ_OPTIONS: QuizOption[] = [
     labelPrefix: "A)",
     symbol: "त",
     romanHint: "(ta — Satya)",
-    placeLabel: "Teeth • Dantya",
+    placeLabel: "Teeth · Dantya",
     isCorrect: false,
     explanation:
-      "त (ta) is Dantya (दन्त्य - Dental). The tongue tip touches behind the upper front teeth per 'ऌतुलसानां दन्ताः'.",
+      "त (ta) is Dantya (Dental): the tongue tip gently touches behind the upper front teeth.",
   },
   {
     id: "b",
     labelPrefix: "B)",
     symbol: "ट",
-    romanHint: "(ṭa — Ṭankāra)",
-    placeLabel: "Roof Dome • Mūrdhanya",
+    romanHint: "(ta — Tankara)",
+    placeLabel: "Roof · Murdhanya",
     isCorrect: true,
     explanation:
-      "Correct! ट (ṭa) is Mūrdhanya (मूर्धन्य - Retroflex). Per 'ऋटुरषाणां मूर्धा', the tongue tip curls back to tap the palatal dome.",
+      "Correct! ट (ta) is Murdhanya (Retroflex): the tongue tip curls back to tap the roof of the palate.",
   },
   {
     id: "c",
     labelPrefix: "C)",
     symbol: "प",
     romanHint: "(pa — Padma)",
-    placeLabel: "Lips • Oṣṭhya",
+    placeLabel: "Lips · Oshthya",
     isCorrect: false,
     explanation:
-      "प (pa) is Oṣṭhya (ओष्ठ्य - Labial). Articulated cleanly with both lips touching per 'उपूपध्मानीयानामोष्ठौ'.",
+      "प (pa) is Oshthya (Labial): both lips close gently together and release cleanly.",
   },
 ];
 

@@ -12,7 +12,13 @@ export default function AccuracyChart({ attempts }: AccuracyChartProps) {
   const uid = useId().replace(/:/g, "");
   const limeGradId = `limeBarGrad-${uid}`;
 
-  const chronological = [...attempts].reverse().slice(-12);
+  const chronological = [...attempts]
+    .sort((a, b) => {
+      const ta = a.created_at ? Date.parse(a.created_at) : 0;
+      const tb = b.created_at ? Date.parse(b.created_at) : 0;
+      return (Number.isNaN(ta) ? 0 : ta) - (Number.isNaN(tb) ? 0 : tb);
+    })
+    .slice(-12);
   const hasData = chronological.length > 0;
 
   if (!hasData) {
@@ -32,7 +38,7 @@ export default function AccuracyChart({ attempts }: AccuracyChartProps) {
           borderRadius: "var(--radius-md)",
         }}
       >
-        <div style={{ fontWeight: 700, color: "var(--text-primary)", marginBottom: "0.25rem", fontSize: "0.94rem" }}>
+        <div style={{ fontWeight: 600, color: "var(--text-primary)", marginBottom: "0.25rem", fontSize: "0.94rem" }}>
           No pronunciation sessions yet
         </div>
         <div style={{ fontSize: "0.83rem" }}>
@@ -113,7 +119,7 @@ export default function AccuracyChart({ attempts }: AccuracyChartProps) {
                 textAnchor="middle"
                 fontSize="10"
                 fill={isActive ? "#141517" : "#8a8f96"}
-                fontWeight={isActive ? "700" : "500"}
+                fontWeight={isActive ? "600" : "500"}
               >
                 #{idx + 1}
               </text>
@@ -127,7 +133,7 @@ export default function AccuracyChart({ attempts }: AccuracyChartProps) {
                     y="-7"
                     textAnchor="middle"
                     fontSize="11"
-                    fontWeight="700"
+                    fontWeight="600"
                     fill="#ffffff"
                   >
                     {score}%

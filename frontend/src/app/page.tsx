@@ -14,22 +14,22 @@ const CONTRASTS = {
     label: "त vs ट",
     speakText: "त ट",
     hint: "Listening: Dental त vs Retroflex ट",
-    left: { sym: "त", name: "Dantya (Dental)", rule: "Tongue tip touches upper front teeth" },
-    right: { sym: "ट", name: "Mūrdhanya (Retroflex)", rule: "Tongue curls back to palate roof" },
+    left: { sym: "त", name: "Dantya · Dental", rule: "Tongue tip touches upper front teeth" },
+    right: { sym: "ट", name: "Murdhanya · Retroflex", rule: "Tongue curls back to palate roof" },
   },
   "k-vs-kh": {
     label: "क vs ख",
     speakText: "क ख",
     hint: "Listening: Unaspirated क vs Aspirated ख",
-    left: { sym: "क", name: "Alpaprāṇa", rule: "Soft stop without breath burst" },
-    right: { sym: "ख", name: "Mahāprāṇa", rule: "Clear, warm breath burst from throat" },
+    left: { sym: "क", name: "Alpaprana", rule: "Soft stop without breath burst" },
+    right: { sym: "ख", name: "Mahaprana", rule: "Clear, warm breath burst from throat" },
   },
   sibilants: {
-    label: "श • ष • स",
+    label: "श · ष · स",
     speakText: "श ष स",
     hint: "Listening: Three Sanskrit sibilants श, ष, स",
-    left: { sym: "श", name: "Tālavya (Palatal)", rule: "Soft hiss with mid-tongue raised" },
-    right: { sym: "ष", name: "Mūrdhanya (Retroflex)", rule: "Curled tongue friction near roof" },
+    left: { sym: "श", name: "Talavya · Palatal", rule: "Soft hiss with mid-tongue raised" },
+    right: { sym: "ष", name: "Murdhanya · Retroflex", rule: "Curled tongue friction near roof" },
   },
 } as const;
 
@@ -144,7 +144,7 @@ export default function HomePage() {
 
           <div className="compare-grid" style={{ margin: 0 }}>
             <div style={{ padding: "1.25rem", borderRadius: "var(--radius-md)", background: "var(--bg-subtle)", border: "1px solid var(--border-hairline)", textAlign: "center" }}>
-              <div className="deva-text" style={{ fontSize: "2.5rem", fontWeight: 700, lineHeight: 1.15 }}>
+              <div className="deva-text" style={{ fontSize: "2.4rem", fontWeight: 500, lineHeight: 1.15 }}>
                 {demo.left.sym}
               </div>
               <div style={{ fontSize: "0.86rem", fontWeight: 600, color: "var(--text-primary)", marginTop: "0.35rem" }}>
@@ -156,7 +156,7 @@ export default function HomePage() {
             </div>
 
             <div className="mn-emerald-card" style={{ minHeight: "auto", padding: "1.35rem", textAlign: "center" }}>
-              <div className="deva-text" style={{ fontSize: "2.5rem", fontWeight: 700, color: "#fb923c", lineHeight: 1.15 }}>
+              <div className="deva-text" style={{ fontSize: "2.4rem", fontWeight: 500, color: "#fb923c", lineHeight: 1.15 }}>
                 {demo.right.sym}
               </div>
               <div style={{ fontSize: "0.86rem", fontWeight: 600, color: "#ffffff", marginTop: "0.35rem" }}>
@@ -219,16 +219,16 @@ export default function HomePage() {
             <div>
               <label htmlFor="select-language" className="ui-label">Curriculum</label>
               <select id="select-language" className="ui-select" value={language} onChange={(e) => setLanguage(e.target.value)}>
-                <option value="sanskrit">Sanskrit (संस्कृतम्)</option>
+                <option value="sanskrit">Sanskrit</option>
               </select>
             </div>
 
             <div>
               <label htmlFor="select-level" className="ui-label">Difficulty</label>
               <select id="select-level" className="ui-select" value={level} onChange={(e) => setLevel(e.target.value)}>
-                <option value="beginner">Beginner (Minimal Pairs)</option>
-                <option value="intermediate">Intermediate (Words &amp; Sandhi)</option>
-                <option value="advanced">Advanced (Ślokas)</option>
+                <option value="beginner">Beginner · Minimal Pairs</option>
+                <option value="intermediate">Intermediate · Words &amp; Sandhi</option>
+                <option value="advanced">Advanced · Shlokas</option>
               </select>
             </div>
 

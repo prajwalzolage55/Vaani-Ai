@@ -10,7 +10,7 @@ export default function Footer() {
             वा
           </span>
           <span>
-            <strong style={{ color: "var(--text-primary)" }}>VaaniAI</strong> — Pāṇinīya Śikṣā Sanskrit Studio
+            <strong style={{ color: "var(--text-primary)", fontWeight: 600 }}>VaaniAI</strong> — Sanskrit Learning Studio
           </span>
         </div>
 
@@ -30,7 +30,7 @@ export default function Footer() {
           <Link href="/scriptures" style={{ color: "var(--text-secondary)", textDecoration: "none" }}>
             Scriptures
           </Link>
-          <Link href="/login" style={{ color: "var(--text-primary)", textDecoration: "none", fontWeight: 700 }}>
+          <Link href="/login" style={{ color: "var(--text-primary)", textDecoration: "none", fontWeight: 600 }}>
             Sign In
           </Link>
         </nav>

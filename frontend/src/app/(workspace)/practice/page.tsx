@@ -166,7 +166,7 @@ function PracticeInner() {
     setLoadingStep(forceDemo ? "Running sample pronunciation..." : "Capturing audio waveform...");
 
     const t1 = setTimeout(() => setLoadingStep("Transcribing phonemes with Google Gemini..."), 600);
-    const t2 = setTimeout(() => setLoadingStep("Consulting Pāṇinīya Śikṣā (Sthāna & Prayatna rules)..."), 1500);
+    const t2 = setTimeout(() => setLoadingStep("Checking classical placement and breath rules..."), 1500);
 
     try {
       const token = await getIdToken();
@@ -384,9 +384,9 @@ function PracticeInner() {
         <div className="ui-card">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.85rem" }}>
             <h3 className="ui-title" style={{ fontSize: "1.08rem" }}>
-              Vocal Tract (Sthāna)
+              Vocal Tract
             </h3>
-            <span style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--text-muted)" }}>Pāṇinīya Śikṣā</span>
+            <span style={{ fontSize: "0.75rem", fontWeight: 500, color: "var(--text-muted)" }}>Articulation Guide</span>
           </div>
 
           <SthanaDiagram

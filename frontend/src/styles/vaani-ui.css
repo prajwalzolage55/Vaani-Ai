@@ -97,7 +97,8 @@ body {
 
 .deva-text {
   font-family: var(--font-deva);
-  font-weight: 500;
+  font-weight: 400;
+  line-height: 1.45;
 }
 
 .ui-icon {
@@ -264,8 +265,8 @@ body {
   background: transparent;
   color: var(--text-muted);
   font-family: inherit;
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: 0.82rem;
+  font-weight: 500;
   padding: 0.38rem 0.88rem;
   border-radius: var(--radius-pill);
   cursor: pointer;
@@ -279,13 +280,14 @@ body {
 .ui-seg-btn.active {
   background: var(--bg-surface);
   color: var(--text-primary);
+  font-weight: 600;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
 }
 
 .ui-label {
   display: block;
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: 0.82rem;
+  font-weight: 500;
   color: var(--text-secondary);
   margin-bottom: 0.38rem;
 }
@@ -530,30 +532,202 @@ body {
 }
 
 /* ==========================================================================
-   Monettra Workspace Shell: Centered Top Bar + Floating Left Icon Rail
+   Docked Collapsible Workspace Shell (Flush-Left Sidebar + Main Content)
    ========================================================================== */
-.mn-shell {
+.mn-workspace-root {
   min-height: 100vh;
-  max-width: 1360px;
-  margin: 0 auto;
-  padding: 1rem 1.5rem 2.75rem;
+  width: 100%;
+  display: flex;
+}
+
+.mn-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 60;
+  width: 236px;
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border-subtle);
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  padding: 0.95rem 0.75rem;
+  gap: 0.9rem;
+  transition: width 200ms var(--ease-spring), transform 220ms var(--ease-spring);
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.mn-sidebar.collapsed {
+  width: 72px;
+  padding: 0.95rem 0.65rem;
+}
+
+.mn-sidebar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 40px;
+  padding: 0 0.25rem;
+}
+
+.mn-sidebar.collapsed .mn-sidebar-head {
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0;
+}
+
+.mn-sidebar-toggle {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.mn-sidebar-toggle:hover {
+  background: var(--bg-muted);
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.mn-sidebar-group-label {
+  font-size: 0.69rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.35rem 0.65rem 0.15rem;
+  white-space: nowrap;
+}
+
+.mn-sidebar.collapsed .mn-sidebar-group-label {
+  display: none;
+}
+
+.mn-sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.mn-sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: 0.72rem;
+  width: 100%;
+  min-height: 40px;
+  padding: 0.52rem 0.72rem;
+  border-radius: 12px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.mn-sidebar.collapsed .mn-sidebar-item {
+  justify-content: center;
+  padding: 0.52rem;
+}
+
+.mn-sidebar-item:hover {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+}
+
+.mn-sidebar-item.active {
+  background: var(--obsidian);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(20, 21, 23, 0.14);
+}
+
+.mn-sidebar-item.active svg {
+  color: #fb923c;
+}
+
+.mn-sidebar-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mn-sidebar.collapsed .mn-sidebar-label {
+  display: none;
+}
+
+.mn-sidebar-divider {
+  height: 1px;
+  background: var(--border-hairline);
+  margin: 0.25rem 0.35rem;
+}
+
+.mn-sidebar-footer {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.mn-sidebar-backdrop {
+  display: none;
+}
+
+.mn-main-wrap {
+  flex: 1;
+  min-width: 0;
+  margin-left: 236px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  transition: margin-left 200ms var(--ease-spring);
+}
+
+.mn-main-wrap.collapsed {
+  margin-left: 72px;
 }
 
 .mn-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.35rem 0;
+  padding: 0.75rem 1.75rem;
+  background: rgba(247, 244, 241, 0.8);
+  backdrop-filter: saturate(150%) blur(14px);
+  -webkit-backdrop-filter: saturate(150%) blur(14px);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.mn-mobile-sidebar-btn {
+  display: none;
 }
 
 .mn-topbar-actions {
   display: flex;
   align-items: center;
   gap: 0.55rem;
+  margin-left: auto;
 }
 
 .mn-circle-icon-btn {
@@ -593,62 +767,11 @@ body {
   overflow: hidden;
 }
 
-.mn-body {
-  display: flex;
-  align-items: flex-start;
-  gap: 1.4rem;
-}
-
-/* Floating White Pill Left Icon Rail (Monettra Signature!) */
-.mn-rail {
-  width: 58px;
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-  position: sticky;
-  top: 1.25rem;
-}
-
-.mn-rail-pill {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-pill);
-  padding: 0.45rem;
-  box-shadow: var(--shadow-card);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.45rem;
-}
-
-.mn-rail-icon {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-muted);
-  background: transparent;
-  border: none;
-  text-decoration: none;
-  cursor: pointer;
-  transition: all 150ms var(--ease-spring);
-}
-
-.mn-rail-icon:hover {
-  color: var(--text-primary);
-  background: var(--bg-subtle);
-}
-
-.mn-rail-icon.active {
-  background: var(--obsidian);
-  color: var(--lime);
-  box-shadow: 0 6px 14px rgba(20, 21, 23, 0.2);
-}
-
 .mn-content {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 1.4rem 1.75rem 2.75rem;
   flex: 1;
   min-width: 0;
 }
@@ -1654,20 +1777,60 @@ body {
     border-top: 1px solid var(--border-hairline);
   }
 
-  .mn-body {
-    flex-direction: column;
+  .mn-main-wrap,
+  .mn-main-wrap.collapsed {
+    margin-left: 0;
   }
 
-  .mn-rail {
-    width: 100%;
-    position: static;
-    flex-direction: row;
-    justify-content: center;
-    gap: 0.75rem;
+  .mn-sidebar {
+    width: 248px;
+    transform: translateX(-100%);
+    box-shadow: var(--shadow-lg);
   }
 
-  .mn-rail-pill {
+  .mn-sidebar.collapsed {
+    width: 248px;
+    padding: 0.95rem 0.75rem;
+  }
+
+  .mn-sidebar.collapsed .mn-sidebar-label,
+  .mn-sidebar.collapsed .mn-sidebar-group-label {
+    display: block;
+  }
+
+  .mn-sidebar.collapsed .mn-sidebar-head {
     flex-direction: row;
+    justify-content: space-between;
+  }
+
+  .mn-sidebar.collapsed .mn-sidebar-item {
+    justify-content: flex-start;
+    padding: 0.52rem 0.72rem;
+  }
+
+  .mn-sidebar.mobile-open {
+    transform: translateX(0);
+  }
+
+  .mn-sidebar-backdrop.mobile-open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    background: rgba(20, 21, 23, 0.35);
+    backdrop-filter: blur(2px);
+  }
+
+  .mn-mobile-sidebar-btn {
+    display: inline-flex;
+  }
+
+  .mn-topbar {
+    padding: 0.75rem 1rem;
+  }
+
+  .mn-content {
+    padding: 1.15rem 1rem 2.5rem;
   }
 
   .mn-topbar .mn-top-pills {

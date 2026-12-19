@@ -22,24 +22,24 @@ const KEY_ALIASES: Record<string, string> = {
 };
 
 const STHANA_COORDS: Record<string, SthanaMeta> = {
-  kanthya: { x: 195, y: 255, name: "कण्ठ्य (Kaṇṭhya - Throat/Velum)", sutra: "अकुहविसर्जनीयानां कण्ठः" },
-  talavya: { x: 260, y: 155, name: "तालव्य (Tālavya - Hard Palate)", sutra: "इचुयशानां तालु" },
-  murdhanya: { x: 320, y: 145, name: "मूर्धन्य (Mūrdhanya - Palate Dome)", sutra: "ऋटुरषाणां मूर्धा" },
-  dantya: { x: 378, y: 190, name: "दन्त्य (Dantya - Upper Teeth)", sutra: "ऌतुलसानां दन्ताः" },
-  oshthya: { x: 425, y: 215, name: "ओष्ठ्य (Oṣṭhya - Lips)", sutra: "उपूपध्मानीयानामोष्ठौ" },
-  nasikya: { x: 335, y: 112, name: "नासिक्य (Nāsikya - Nasal Cavity)", sutra: "ञमङणननां नासिका च" },
-  dantoshthya: { x: 400, y: 222, name: "दन्तोष्ठ्य (Dantoṣṭhya - Teeth & Lips)", sutra: "वकारस्य दन्तोष्ठम्" },
+  kanthya: { x: 195, y: 255, name: "Kanthya · Throat", sutra: "अकुहविसर्जनीयानां कण्ठः" },
+  talavya: { x: 260, y: 155, name: "Talavya · Hard Palate", sutra: "इचुयशानां तालु" },
+  murdhanya: { x: 320, y: 145, name: "Murdhanya · Roof of Palate", sutra: "ऋटुरषाणां मूर्धा" },
+  dantya: { x: 378, y: 190, name: "Dantya · Upper Teeth", sutra: "ऌतुलसानां दन्ताः" },
+  oshthya: { x: 425, y: 215, name: "Oshthya · Lips", sutra: "उपूपध्मानीयानामोष्ठौ" },
+  nasikya: { x: 335, y: 112, name: "Nasikya · Nasal Cavity", sutra: "ञमङणननां नासिका च" },
+  dantoshthya: { x: 400, y: 222, name: "Dantoshthya · Teeth & Lips", sutra: "वकारस्य दन्तोष्ठम्" },
   kanthatalavya: {
     x: 228,
     y: 205,
-    name: "कण्ठतालव्य (Kaṇṭhatālavya - Throat & Palate)",
+    name: "Kanthatalavya · Throat & Palate",
     sutra: "एदैतोः कण्ठतालु",
     markers: ["kanthya", "talavya"],
   },
   kanthoshthya: {
     x: 310,
     y: 235,
-    name: "कण्ठोष्ठ्य (Kaṇṭhoṣṭhya - Throat & Lips)",
+    name: "Kanthoshthya · Throat & Lips",
     sutra: "ओदौतोः कण्ठोष्ठम्",
     markers: ["kanthya", "oshthya"],
   },

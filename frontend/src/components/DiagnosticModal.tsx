@@ -63,12 +63,12 @@ export default function DiagnosticModal({
                 <line x1="16" x2="8" y1="13" y2="13" />
                 <line x1="16" x2="8" y1="17" y2="17" />
               </svg>
-              <h2 id="modal-report-title" className="classical-heading" style={{ fontSize: "1.4rem", color: "var(--text-primary)", margin: 0 }}>
-                Pronunciation Diagnostic Report (दोष विवरणम्)
+              <h2 id="modal-report-title" className="ui-title" style={{ fontSize: "1.3rem", color: "var(--text-primary)", margin: 0 }}>
+                Pronunciation Report
               </h2>
             </div>
-            <div id="modal-attempt-meta" style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>
-              Attempt #{attemptNum} • Recorded on {dateStr} • Target: {attempt.target_title || attempt.item_id || "Practice"}
+            <div id="modal-attempt-meta" style={{ fontSize: "0.84rem", color: "var(--text-muted)" }}>
+              Attempt #{attemptNum} • {dateStr} • {attempt.target_title || attempt.item_id || "Practice"}
             </div>
           </div>
           <button type="button" id="modal-btn-close" className="modal-close-icon" aria-label="Close report" onClick={onClose}>
@@ -81,27 +81,27 @@ export default function DiagnosticModal({
             <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "1.25rem" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
                 <div className={`score-badge-circle ${circleClass}`} style={{ width: "80px", height: "80px" }}>
-                  <div className="score-num" style={{ fontSize: "1.9rem" }}>{score}</div>
-                  <div className="score-label" style={{ fontSize: "0.65rem" }}>Śikṣā Score</div>
+                  <div className="score-num" style={{ fontSize: "1.8rem" }}>{score}</div>
+                  <div className="score-label" style={{ fontSize: "0.66rem" }}>Score</div>
                 </div>
                 <div>
-                  <div style={{ fontSize: "1.15rem", fontWeight: 700 }}>
+                  <div style={{ fontSize: "1.08rem", fontWeight: 600 }}>
                     {score >= 85 ? (
-                      <span style={{ color: "var(--iks-correct)" }}>उत्कृष्टम् / शुद्धम् (Accurate Pāṇinian Articulation)</span>
+                      <span style={{ color: "var(--success)" }}>Accurate Articulation</span>
                     ) : score >= 60 ? (
-                      <span style={{ color: "var(--saffron-primary)" }}>मध्यमम् (Minor Phonetic Deviations)</span>
+                      <span style={{ color: "var(--warning)" }}>Minor Phonetic Shifts</span>
                     ) : (
-                      <span style={{ color: "var(--iks-error)" }}>दोषयुक्तम् (Substantial Deviations)</span>
+                      <span style={{ color: "var(--danger)" }}>Needs Refinement</span>
                     )}
                   </div>
                   <div style={{ marginTop: "0.3rem" }}>
                     {errorCount === 0 ? (
-                      <span className="badge-demo" style={{ background: "var(--status-clean-bg)", color: "var(--status-clean)", borderColor: "var(--status-clean-border)" }}>
-                        0 Articulatory Errors Detected
+                      <span className="badge-demo" style={{ background: "var(--success-bg)", color: "var(--success)", borderColor: "var(--success-border)" }}>
+                        0 Errors Detected
                       </span>
                     ) : (
-                      <span className="badge-demo" style={{ background: "var(--status-error-bg)", color: "var(--status-error)", borderColor: "var(--status-error-border)" }}>
-                        {errorCount} Phonetic Deviation{errorCount === 1 ? "" : "s"} Identified
+                      <span className="badge-demo" style={{ background: "var(--danger-bg)", color: "var(--danger)", borderColor: "var(--danger-border)" }}>
+                        {errorCount} Phonetic Shift{errorCount === 1 ? "" : "s"} Found
                       </span>
                     )}
                   </div>
@@ -110,14 +110,14 @@ export default function DiagnosticModal({
 
               <div className="utterance-comparison-box">
                 <div className="utterance-row">
-                  <span className="utterance-tag target-tag">Target (अपेक्षितम्):</span>
-                  <span className="deva-text utterance-text" style={{ color: "var(--text-primary)", fontWeight: 700 }}>
+                  <span className="utterance-tag target-tag">Target:</span>
+                  <span className="deva-text utterance-text" style={{ color: "var(--text-primary)", fontWeight: 500 }}>
                     {targetFull}{translit}
                   </span>
                 </div>
                 <div className="utterance-row" style={{ marginTop: "0.35rem" }}>
-                  <span className="utterance-tag heard-tag">Heard (उच्चरितम्):</span>
-                  <span className="deva-text utterance-text" style={{ color: "var(--brand-primary)", fontWeight: 700 }}>
+                  <span className="utterance-tag heard-tag">Heard:</span>
+                  <span className="deva-text utterance-text" style={{ color: "var(--accent)", fontWeight: 500 }}>
                     {attempt.recognized_text || "—"}
                   </span>
                 </div>
@@ -127,8 +127,8 @@ export default function DiagnosticModal({
 
           {charResults.length > 0 && (
             <div style={{ marginBottom: "1.5rem" }}>
-              <h4 style={{ fontSize: "0.95rem", textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--text-muted)", marginBottom: "0.6rem" }}>
-                Phonemic Alignment Matrix (वर्णाक्षर विश्लेषणम्)
+              <h4 style={{ fontSize: "0.84rem", fontWeight: 600, color: "var(--text-muted)", marginBottom: "0.6rem" }}>
+                Character Breakdown
               </h4>
               <div className="char-breakdown" style={{ justifyContent: "flex-start", marginBottom: "0.5rem" }}>
                 {charResults.map((cr, idx) => (
@@ -137,8 +137,8 @@ export default function DiagnosticModal({
                     className={`char-box deva-text ${cr.status === "correct" ? "char-correct" : cr.status === "error" ? "char-error" : ""}`}
                     title={
                       cr.status === "error"
-                        ? `Deviated: Expected '${cr.char}', detected '${cr.heard || ""}'`
-                        : `Clean: Correctly articulated '${cr.char}'`
+                        ? `Expected '${cr.char}', heard '${cr.heard || ""}'`
+                        : `Correctly articulated '${cr.char}'`
                     }
                   >
                     {cr.char}
@@ -146,30 +146,29 @@ export default function DiagnosticModal({
                 ))}
               </div>
               <div style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>
-                <span style={{ color: "var(--status-clean)", fontWeight: 700 }}>● Green</span> = Pāṇinian match &nbsp;|&nbsp;{" "}
-                <span style={{ color: "var(--status-error)", fontWeight: 700 }}>● Red</span> = Phonetic shift / Sthāna deviation
+                <span style={{ color: "var(--success)", fontWeight: 600 }}>● Green</span> = Match &nbsp;|&nbsp;{" "}
+                <span style={{ color: "var(--danger)", fontWeight: 600 }}>● Red</span> = Placement shift
               </div>
             </div>
           )}
 
           <div style={{ marginBottom: "1.5rem" }}>
-            <h4 style={{ fontSize: "0.95rem", textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--text-primary)", fontWeight: 800, marginBottom: "0.75rem", display: "flex", alignItems: "center", gap: "0.5rem" }}>
-              <svg className="ui-icon" style={{ color: "var(--brand-primary)" }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <h4 style={{ fontSize: "0.95rem", color: "var(--text-primary)", fontWeight: 600, marginBottom: "0.75rem", display: "flex", alignItems: "center", gap: "0.5rem" }}>
+              <svg className="ui-icon" style={{ color: "var(--accent)" }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <circle cx="11" cy="11" r="8" />
                 <line x1="21" x2="21" y1="21" y2="16.65" />
               </svg>
-              <span>Phonetic Error Diagnostics (कुत्र स्खलनम् अभवत् - Where You Deviated)</span>
+              <span>Sound Diagnostics</span>
             </h4>
 
             <div className="error-list" style={{ margin: 0 }}>
               {errorCount === 0 ? (
-                <div className="sutra-banner" style={{ background: "var(--status-clean-bg)", borderLeftColor: "var(--status-clean)", padding: "1.25rem" }}>
-                  <div className="sutra-title" style={{ color: "var(--status-clean)", fontSize: "1.1rem" }}>
-                    शुद्धोऽयं वर्णः (Flawless Pāṇinian Articulation)
+                <div className="sutra-banner" style={{ background: "var(--success-bg)", borderLeftColor: "var(--success)", padding: "1.15rem" }}>
+                  <div className="sutra-title" style={{ color: "var(--success)", fontSize: "1rem" }}>
+                    Clean Articulation
                   </div>
-                  <div className="sutra-text" style={{ color: "#065F46", fontSize: "0.95rem", marginTop: "0.35rem", lineHeight: 1.5 }}>
-                    No articulatory deviations found! Every phoneme aligned accurately with its prescribed{" "}
-                    <em>Sthāna</em> and <em>Prayatna</em> according to Pāṇinīya Śikṣā.
+                  <div className="sutra-text" style={{ color: "#065F46", fontSize: "0.9rem", fontWeight: 400, marginTop: "0.3rem", lineHeight: 1.5 }}>
+                    No deviations found. Every phoneme matched its prescribed vocal placement and breath effort.
                   </div>
                 </div>
               ) : (
@@ -179,29 +178,29 @@ export default function DiagnosticModal({
                   return (
                     <div key={idx} className="report-error-card">
                       <div className="report-error-header">
-                        <div className="deva-text" style={{ fontSize: "1.15rem", fontWeight: 700, color: "var(--text-primary)", display: "flex", alignItems: "center", gap: "0.4rem" }}>
-                          <span>दोष {idx + 1}:</span>
-                          <span style={{ color: "var(--status-clean)" }}>{err.expected_char || "—"}</span>
+                        <div className="deva-text" style={{ fontSize: "1.1rem", fontWeight: 500, color: "var(--text-primary)", display: "flex", alignItems: "center", gap: "0.4rem" }}>
+                          <span>#{idx + 1}:</span>
+                          <span style={{ color: "var(--success)" }}>{err.expected_char || "—"}</span>
                           <span style={{ color: "var(--text-muted)" }}>→</span>
-                          <span style={{ color: "var(--status-error)" }}>{err.heard_char || "—"}</span>
+                          <span style={{ color: "var(--danger)" }}>{err.heard_char || "—"}</span>
                         </div>
-                        <span className="badge-demo" style={{ background: "var(--status-error-bg)", color: "var(--status-error)", borderColor: "var(--status-error-border)" }}>
-                          {err.difference_summary || "Phonetic Deviation"}
+                        <span className="badge-demo" style={{ background: "var(--danger-bg)", color: "var(--danger)", borderColor: "var(--danger-border)" }}>
+                          {err.difference_summary || "Phonetic Shift"}
                         </span>
                       </div>
 
                       {(expSthana || hrdSthana) && (
                         <div className="sthana-comparison-row">
                           <div>
-                            <span style={{ color: "var(--text-muted)", fontSize: "0.78rem", textTransform: "uppercase", fontWeight: 700, marginRight: "0.3rem" }}>
-                              Expected Sthāna:
+                            <span style={{ color: "var(--text-muted)", fontSize: "0.78rem", fontWeight: 600, marginRight: "0.3rem" }}>
+                              Expected Site:
                             </span>
-                            <span className="sthana-pill sthana-pill-expected">{expSthana || "Canonical"}</span>
+                            <span className="sthana-pill sthana-pill-expected">{expSthana || "Standard"}</span>
                           </div>
                           <div style={{ color: "var(--text-muted)" }}>→</div>
                           <div>
-                            <span style={{ color: "var(--text-muted)", fontSize: "0.78rem", textTransform: "uppercase", fontWeight: 700, marginRight: "0.3rem" }}>
-                              Articulated Sthāna:
+                            <span style={{ color: "var(--text-muted)", fontSize: "0.78rem", fontWeight: 600, marginRight: "0.3rem" }}>
+                              Heard Site:
                             </span>
                             <span className="sthana-pill sthana-pill-heard">{hrdSthana || "Shifted"}</span>
                           </div>
@@ -209,17 +208,17 @@ export default function DiagnosticModal({
                       )}
 
                       {err.expected_sutra && (
-                        <div style={{ fontSize: "0.88rem", color: "var(--accent-gold-dark)", fontWeight: 700, margin: "0.4rem 0" }}>
-                          <span>पाणिनिसूत्रम्: </span>
-                          <span className="deva-text" style={{ color: "var(--text-primary)", fontSize: "0.95rem" }}>
+                        <div style={{ fontSize: "0.86rem", color: "var(--accent)", fontWeight: 500, margin: "0.4rem 0" }}>
+                          <span>Panini Sutra: </span>
+                          <span className="deva-text" style={{ color: "var(--text-primary)", fontSize: "0.94rem" }}>
                             {err.expected_sutra}
                           </span>
                         </div>
                       )}
 
-                      <div style={{ fontSize: "0.92rem", color: "var(--text-secondary)", lineHeight: 1.5, marginTop: "0.45rem" }}>
-                        <strong>Pāṇinian Remedy:</strong>{" "}
-                        {err.corrective_tip || "Ensure correct anatomical placement of tongue and breath control."}
+                      <div style={{ fontSize: "0.9rem", color: "var(--text-secondary)", lineHeight: 1.5, marginTop: "0.4rem" }}>
+                        <strong style={{ fontWeight: 600 }}>Tip:</strong>{" "}
+                        {err.corrective_tip || "Focus on gentle tongue contact and steady breath control."}
                       </div>
                     </div>
                   );
@@ -230,13 +229,13 @@ export default function DiagnosticModal({
 
           <div className="tip-box" style={{ marginBottom: 0 }}>
             <div className="tip-header">
-              <span>पाणिनीय शिक्षा परामर्शः (Articulatory Remedy &amp; Guidance)</span>
+              <span>Guidance</span>
             </div>
             <div className="tip-content">
               {attempt.tip ||
                 (errorCount === 0
-                  ? "उत्कृष्टम्! Your vocal articulation conforms to classical Sanskrit phonetic rules."
-                  : "Focus on the highlighted Sthāna place of contact. Practice minimal pairs slowly.")}
+                  ? "Great clarity across all sounds."
+                  : "Focus on the highlighted vocal site and practice slowly.")}
             </div>
           </div>
         </div>
