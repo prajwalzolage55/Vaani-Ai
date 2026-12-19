@@ -1,190 +1,186 @@
-# 🕉️ VaaniAI (वाणीAI)
+# VaaniAI (वाणीAI)
+
 ### AI-Powered Sanskrit Pronunciation & Phonetic Correction System
 **Grounded in Indian Knowledge Systems (Pāṇinīya Śikṣā — Vedāṅga of Phonetics)**
 
-[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
-[![Flask 3.0](https://img.shields.io/badge/Flask-3.0%2B-green.svg)](https://flask.palletsprojects.com/)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue.svg)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688.svg)](https://fastapi.tiangolo.com/)
+[![Next.js 16](https://img.shields.io/badge/Next.js-16_App_Router-black.svg)](https://nextjs.org/)
 [![MongoDB](https://img.shields.io/badge/MongoDB-pymongo-brightgreen.svg)](https://www.mongodb.com/)
 [![Google Gemini API](https://img.shields.io/badge/Google_Gemini-google--genai-orange.svg)](https://aistudio.google.com/)
-[![IKS Vedāṅga](https://img.shields.io/badge/IKS-Pāṇinīya_Śikṣā-red.svg)](#)
 
 ---
 
 ## 📌 Problem & IKS Innovation
-Learners of Sanskrit and Indian languages frequently struggle to produce correct classical pronunciations—notably confusing:
+
+Learners of Sanskrit frequently struggle to produce accurate classical pronunciations—especially confusing:
 - **Dental (त) vs Retroflex (ट)**
 - **Dental Voiced (द) vs Retroflex Voiced (ड)**
-- **Unaspirated (ग / क / प) vs Aspirated (घ / ख / फ)**
+- **Unaspirated Alpaprāṇa (ग / क / प) vs Aspirated Mahāprāṇa (घ / ख / फ)**
 - **Palatal (श) vs Retroflex (ष) vs Dental (स)**
 
-Classical Indian phonetics (**Śikṣā**, the first of the six Vedāṅgas) systematically codifies articulation through:
-1. **Sthāna (स्थान - Place of Articulation)**: The exact anatomical point in the vocal tract where the breath is obstructed or shaped:
-   - *Kaṇṭha* (कण्ठ - Throat/Velum)
-   - *Tālu* (तालु - Hard Palate)
-   - *Mūrdhā* (मूर्धा - Palate Roof/Retroflex)
-   - *Danta* (दन्त - Upper Front Teeth)
-   - *Oṣṭha* (ओष्ठ - Lips)
-   - *Nāsikā* (नासिका - Nasal cavity)
-2. **Prayatna (प्रयत्न - Articulatory Effort / Manner)**:
-   - *Alpaprāṇa* (अल्पप्राण - gentle breath) vs *Mahāprāṇa* (महाप्राण - aspirated burst)
-   - *Aghoṣa* (अघोष - unvoiced) vs *Ghoṣa* (घोष - vocal cord vibration)
+Generic speech-to-text models auto-correct the speaker's mispronunciations instead of reporting what was articulated. **VaaniAI keeps phonetic rules deterministic:**
 
-### 💡 Core Innovation (Deterministic IKS Engine)
-Most generic speech-to-text models auto-correct the speaker's mispronunciations, assuming what the speaker intended.
-**VaaniAI does NOT let the LLM guess or hallucinate phonetic rules.**
-1. **Acoustic Transcription**: Google Gemini analyzes the raw audio and transcribes the exact sounds articulated.
-2. **Deterministic Pāṇinian Comparative Engine**: Our backend compares the target sound against the heard sound in MongoDB and computes the precise delta in Sthāna, Aspiration, and Voicing.
-3. **Anatomical Sthāna Feedback**: The user sees an interactive SVG mouth cross-section highlighting where their tongue went wrong and where it must move according to Pāṇini’s classical sutras (e.g. *ऌतुलसानां दन्ताः* vs *ऋटुरषाणां मूर्धा*).
+1. **Acoustic Transcription:** Google Gemini (`google-genai`) transcribes the raw Devanagari sounds articulated in the recording (with `DEMO_MODE` sample fallback when needed).
+2. **Deterministic Pāṇinian Comparative Engine:** FastAPI compares target vs. heard phonemes against our 56-phoneme Sanskrit catalog in `backend/seed/sounds.json` / MongoDB, computing exact differences in **Sthāna** (place of articulation), **Pratna** (aspiration), and **Ghoṣa** (voicing).
+3. **Interactive Sthāna Vocal Tract SVG:** Learners see an anatomical sagittal vocal tract diagram (`SthanaDiagram.tsx`) showing expected vs. articulated tongue placement and classical Pāṇinian sutras.
 
 ---
 
 ## 🏗️ System Architecture & Tech Stack
 
-- **Frontend**: Plain HTML5, Vanilla CSS3 (custom saffron/cream/deep-brown palette, Noto Sans Devanagari typography), Vanilla JavaScript (No frameworks, No build step).
-- **Interactive Vocal Tract**: Dynamic SVG with sagittal mouth cross-section, dynamic tongue curvature, and animated corrective arrows.
-- **Backend**: Python Flask with `flask-cors`.
-- **Database**: MongoDB via `pymongo` (with automatic, zero-crash in-memory/JSON fallback if MongoDB is not running locally).
-- **AI Engine**: Google Gemini API via the official `google-genai` Python SDK (`Config.GEMINI_MODEL`).
-- **Resilience**: Built-in `DEMO_MODE` flag that ensures zero presentation failures during live exhibition demos.
+- **Frontend (`frontend/`):** Next.js 16 (App Router, React 19, TypeScript), Firebase Authentication (Email/Password + Google OAuth), custom interactive SVG vocal tract (`SthanaDiagram`), SVG Accuracy Curve (`AccuracyChart`), and `/api/warmup` edge-cached Render pre-warmer.
+- **Backend (`backend/`):** Python FastAPI (`uvicorn`), Firebase ID token verification (`google-auth`), deterministic Pāṇinian phonetics & scoring engine, per-user rate limiter, and `Dockerfile` (with `ffmpeg` for `.webm` -> `.wav` conversion).
+- **Database:** MongoDB via `pymongo` with automatic in-memory + JSON seed fallback when MongoDB is unreachable locally.
 
 ---
 
-## 🚀 Setup & Execution Guide
+## 🚀 Local Setup & Running
 
 ### Prerequisites
-- Python 3.10+ (or Python 3.11/3.12)
-- (Optional) MongoDB running at `mongodb://localhost:27017` (If MongoDB is absent, the app operates automatically with its built-in in-memory fallback!)
-- (Optional) Free Google Gemini API Key from [Google AI Studio](https://aistudio.google.com/)
+- **Python 3.11+** (with `.venv` in repo root or `backend/`)
+- **Node.js 20+** and **npm**
+- **ffmpeg** (installed on PATH locally, or bundled inside `backend/Dockerfile` for Docker/Render)
+- Optional **MongoDB** (`MONGO_URI`) and **Google Gemini API Key** (`GEMINI_API_KEY`)
+- **Firebase project** with Email/Password and Google sign-in enabled
 
-### Step 1: Clone or Navigate to Project
-```bash
-cd vaani
-```
+### 1. Backend Setup (`backend/`)
 
-### Step 2: Create and Activate Virtual Environment
 ```bash
-# On Windows (PowerShell):
-python -m venv .venv
+# Activate virtual environment (Windows PowerShell)
 .venv\Scripts\Activate.ps1
 
-# On Linux / macOS:
-python3 -m venv .venv
-source .venv/bin/activate
+# Install backend runtime & test dependencies
+pip install -r backend/requirements.txt -r backend/requirements-dev.txt
 ```
 
-### Step 3: Install Dependencies
-```bash
-pip install -r requirements.txt
-```
+Configure `backend/.env` (copy from `backend/.env.example`):
 
-### Step 4: Configure Environment (`.env`)
-The file `.env` is pre-configured with `DEMO_MODE=true` so you can test immediately without any API keys.
-To use live Google Gemini AI speech transcription, open `.env` and set your key:
 ```ini
-PORT=5000
-FLASK_DEBUG=False
+PORT=8000
+FASTAPI_DEBUG=False
 SECRET_KEY=replace_with_random_64_char_hex_secret
 MONGO_URI=mongodb://localhost:27017
 DB_NAME=vaaniai
 GEMINI_API_KEY=your_gemini_api_key_here
 GEMINI_MODEL=gemini-2.5-flash
-DEMO_MODE=false
+DEMO_MODE=true
+FIREBASE_PROJECT_ID=your_firebase_project_id
+ALLOWED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
+RATE_LIMIT_ENABLED=true
 ```
 
-### Step 5: Seed the Database
-Populate the 25 sparsha consonants, semivowels, sibilants, vowels, and practice items:
+Start the FastAPI backend (`http://127.0.0.1:8000`):
+
 ```bash
-python seed/seed.py
+uvicorn main:app --app-dir backend --host 127.0.0.1 --port 8000 --reload
 ```
-*(If MongoDB is running, documents are inserted into collections. If MongoDB is offline, it safely reports the status while continuing with fallback data).*
 
-### Step 6: Start the Flask Application
+*(Optional)* Seed MongoDB manually:
+
 ```bash
-python app.py
+python backend/seed/seed.py
 ```
 
-Open your browser and navigate to:
-👉 **`http://localhost:5000`**
+### 2. Frontend Setup (`frontend/`)
+
+Configure `frontend/.env.local` (copy from `frontend/.env.example`):
+
+```ini
+NEXT_PUBLIC_API_URL=http://127.0.0.1:8000
+NEXT_PUBLIC_FIREBASE_API_KEY=your_firebase_web_api_key
+NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=your_project_id
+NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=your_project.firebasestorage.app
+NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
+NEXT_PUBLIC_FIREBASE_APP_ID=your_app_id
+NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID=your_measurement_id
+```
+
+Install & start Next.js (`http://localhost:3000`):
+
+```bash
+npm install --prefix frontend
+npm run dev --prefix frontend
+```
 
 ---
 
-## 🎭 2-Minute Exhibition Demo Script for Judges
+## 🧪 Verification Commands
 
-Use this step-by-step walkthrough to wow the judges:
+```bash
+# Backend security, auth, isolation, rate-limit, and phonetics tests
+pytest backend/tests -v
 
-1. **Introduction (0:00 - 0:25)**:
-   - *"Respected judges, classical Sanskrit is a phonetic language governed by Shiksha, a Vedanga codified by Maharshi Panini. Modern learners struggle because standard speech AI auto-corrects mistakes rather than explaining vocal articulation."*
-   - Show the **Home Page**: Select language (*संस्कृतम्*), level (*प्रारम्भिक*), and click **Start Practicing**.
-
-2. **The Classic Trap: Dental त vs Retroflex ट (0:25 - 1:00)**:
-   - Choose the first minimal pair: **त vs ट** (*ta vs ṭa*).
-   - Point out the **Sthāna Panel**: Show the SVG mouth diagram. Highlight that **त** is *दन्त्य (Dantya)* governed by Panini's sutra *'ऌतुलसानां दन्ताः'* (tongue tip on upper teeth).
-   - Click **Listen Reference** to hear clean pronunciation via speech synthesis.
-   - Click **Record**, speak into the mic, and click **Stop**.
-   - Click **Analyze Pronunciation**.
-
-3. **Demonstrating the IKS Diagnostic (1:00 - 1:35)**:
-   - Show the **Result Screen**:
-     - Point to the **Character Breakdown**: The target character **त** shows an error state.
-     - Look at the **Sthāna Mouth Cross-Section**: The diagram dynamically highlights the expected Dantya in green, the heard Mūrdhanya in red, and draws a green directional arrow indicating where the tongue must shift!
-     - Read the **Pāṇinian Articulatory Remedy**: *"You articulated at Mūrdhā (retroflex dome) producing 'ट'; however 'त' is Dantya. Panini's rule: 'ऌतुलसानां दन्ताः'. Touch the flat tip of your tongue against the back of your upper front teeth—do NOT curl backward."*
-     - Point out: *"The LLM identifies what was spoken, but our deterministic Shiksha engine computes the exact anatomical advice."*
-
-4. **Analytics & Progress Dashboard (1:35 - 2:00)**:
-   - Click **Dashboard** in the top navigation.
-   - Show the **Accuracy Curve** generated with Chart.js.
-   - Point out **Phonetic Error Clusters Grouped by Varga**: The system automatically groups the student's mistakes by varga (*त-वर्ग, ट-वर्ग, क-वर्ग*), proving longitudinal pedagogical value.
+# Frontend linting & production Next.js + TypeScript build
+npm run lint --prefix frontend
+npm run build --prefix frontend
+```
 
 ---
 
-## 🛠️ API Reference
+## 🛠️ API Reference (`backend/main.py`)
 
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/health` | System health, MongoDB status, Gemini config, Demo Mode state |
-| `GET` | `/api/items?level=&language=` | Returns filtered practice items (pairs, words, shlokas) |
-| `GET` | `/api/sounds/<symbol>` | Retrieves Pāṇinian phonetic metadata (Sthāna, Prayatna, Sutra) |
-| `GET` | `/api/sounds` | Returns all 40+ seeded sounds in catalog |
-| `POST` | `/api/analyze` | Multipart form (audio, `item_id`, `user_id`) -> Returns score, character breakdown, and Shiksha tips |
-| `GET` | `/api/progress/<user_id>` | Returns session attempts and weak sounds grouped by varga |
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| `GET` | `/api/health` | Public | Health check, MongoDB status, Gemini config & Demo Mode state |
+| `GET` | `/api/items?level=&language=` | Public | Returns filtered Sanskrit & Hindi practice exercises |
+| `GET` | `/api/sounds` | Public | Returns complete 56-phoneme catalog |
+| `GET` | `/api/sounds/{symbol}` | Public | Retrieves Pāṇinian phonetic metadata (Sthāna, Prayatna, Sutra) |
+| `GET` / `PUT` | `/api/profile` | Bearer | Reads or updates learner preferences and growth summary |
+| `POST` | `/api/analyze` | Bearer | Evaluates Practice Mode recording or sample audio |
+| `GET` / `DELETE` | `/api/progress` | Bearer | Fetches or clears authenticated learner's history |
+| `GET` / `DELETE` | `/api/attempts/{attempt_id}` | Bearer | Reads or deletes a single owned attempt diagnostic |
+| `POST` | `/api/free/transcribe` | Bearer | Free Mode Pass 1: Speech-to-Devanagari transcription |
+| `POST` | `/api/free/identify` | Bearer | Free Mode Pass 2: Shloka source & IKS grammar lookup |
+| `POST` | `/api/free/analyze` | Bearer | Free Mode Pass 3: Detailed phonetic diff & Sthāna comparison |
 
 ---
 
 ## 📂 Project Directory Structure
 
-```
-vaaniai/
-├── app.py                      # Main Flask application & API routes
-├── config.py                   # Central settings, constants & DEMO_MODE toggle
-├── requirements.txt            # Python dependencies
-├── .env.example                # Configuration template
-├── .env                        # Active environment configuration
-├── .gitignore                  # Git ignore rules
-├── services/
-│   ├── __init__.py             # Services export package
-│   ├── db_service.py           # MongoDB driver with memory fallback
-│   ├── gemini_service.py       # Google Gemini SDK caller with retry & demo mode
-│   ├── phonetics_service.py    # Deterministic Paninian Shiksha comparator
-│   └── scoring.py              # Composite Shiksha articulatory scoring
-├── seed/
-│   ├── seed.py                 # Database population script
-│   ├── sounds.json             # 40+ Sanskrit sounds with Sthana, Prayatna & Sutras
-│   └── practice_items.json     # 18 curated minimal pairs, words, and shlokas
-├── static/
-│   ├── css/
-│   │   └── style.css           # Saffron/cream palette, Devanagari styling
-│   └── js/
-│       ├── api.js              # REST client
-│       ├── audio.js            # MediaRecorder & SpeechSynthesis engine
-│       ├── sthana_diagram.js   # Interactive SVG vocal tract diagram & animations
-│       ├── practice.js         # Practice controller
-│       └── dashboard.js        # Chart.js analytics controller
-├── templates/
-│   ├── base.html               # Shared layout & navbar
-│   ├── index.html              # Home page & session setup
-│   ├── practice.html           # Main practice console & results
-│   └── dashboard.html          # Student learning curve & analytics
-└── README.md                   # Full documentation & 2-minute demo script
+```text
+vaani/
+├── backend/
+│   ├── main.py                      # FastAPI app, routes, security headers, CORS
+│   ├── config.py                    # Env config, ALLOWED_ORIGINS, upload limits
+│   ├── Dockerfile                   # Docker image with ffmpeg + uvicorn for Render
+│   ├── requirements.txt             # Production Python dependencies
+│   ├── requirements-dev.txt         # Test dependencies (pytest, httpx)
+│   ├── .env.example                 # Backend environment template
+│   ├── seed/
+│   │   ├── seed.py                  # MongoDB upsert helper
+│   │   ├── sounds.json              # 56 Devanagari sounds with Sthana & Sutras
+│   │   └── practice_items.json      # 32 Sanskrit & Hindi practice items
+│   ├── services/
+│   │   ├── auth_service.py          # Firebase ID token verification (google-auth)
+│   │   ├── db_service.py            # MongoDB + in-memory fallback + growth stats
+│   │   ├── free_mode_service.py     # Free Mode alignment & Paninian diff
+│   │   ├── gemini_service.py        # Google Gemini SDK + retry + DEMO_MODE
+│   │   ├── phonetics_service.py     # Paninian Shiksha comparator
+│   │   ├── rate_limiter.py          # MongoDB TTL / memory sliding-window limiter
+│   │   └── scoring.py               # Articulatory scoring engine
+│   └── tests/
+│       ├── conftest.py
+│       ├── test_auth_and_profiles.py
+│       └── test_security_and_fixes.py
+├── frontend/
+│   ├── public/images/               # Compressed web images & SVG illustrations
+│   ├── src/
+│   │   ├── app/                     # Next.js App Router pages & /api/warmup route
+│   │   ├── components/              # Navbar, Sidebar, SthanaDiagram, AccuracyChart, etc.
+│   │   ├── context/                 # AuthContext (Firebase) & ToastContext
+│   │   ├── data/varnamala.ts        # Varṇamālā alphabet catalog
+│   │   ├── hooks/useAudioRecorder.ts
+│   │   ├── lib/                     # api.ts, firebase.ts, speech.ts
+│   │   ├── styles/                  # style.css & varnamala.css
+│   │   └── types/vaani.ts
+│   ├── .env.example
+│   ├── next.config.ts
+│   └── package.json
+├── AUDIT_REPORT.md
+├── MIGRATION_PLAN.md
+└── README.md
 ```
 
 ---
@@ -196,4 +192,4 @@ vaaniai/
 > **ऋटुरषाणां मूर्धा** — Mūrdhā (Roof / Retroflex)  
 > **ऌतुलसानां दन्ताः** — Danta (Upper Teeth / Dental)  
 > **उपूपध्मानीयानामोष्ठौ** — Oṣṭha (Lips / Labial)  
-> **ञमङणननां नासिका च** — Nāsikā (Nasal Cavity)  
+> **ञमङणननां नासिका च** — Nāsikā (Nasal Cavity)

@@ -1,0 +1,94 @@
+import os
+import secrets
+import logging
+from pathlib import Path
+from dotenv import load_dotenv
+
+BASE_DIR = Path(__file__).resolve().parent
+
+# Prefer backend/.env when present, and also fall back to repo-root ../.env locally
+load_dotenv(BASE_DIR / ".env")
+load_dotenv(BASE_DIR.parent / ".env", override=False)
+
+_logger = logging.getLogger("vaaniai.config")
+
+
+def _load_secret_key() -> str:
+    env_key = os.getenv("SECRET_KEY", "").strip()
+    if env_key:
+        return env_key
+    _logger.warning(
+        "SECRET_KEY is not set in .env; using an ephemeral random key for this process."
+    )
+    return secrets.token_hex(32)
+
+
+class Config:
+    """Application configuration for the VaaniAI FastAPI backend."""
+
+    PORT = int(os.getenv("PORT", 8000))
+    DEBUG = os.getenv("FASTAPI_DEBUG", "False").lower() in ("true", "1", "yes")
+    SECRET_KEY = _load_secret_key()
+
+    # MongoDB connection
+    MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017")
+    DB_NAME = os.getenv("DB_NAME", "vaaniai")
+
+    # Google Gemini API Settings
+    GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
+    GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+
+    # Demo mode fallback
+    DEMO_MODE = os.getenv("DEMO_MODE", "true").lower() in ("true", "1", "yes")
+
+    # Audio uploads
+    UPLOAD_FOLDER = BASE_DIR / "temp_audio"
+    MAX_CONTENT_LENGTH = 16 * 1024 * 1024  # 16 MB max audio size
+    ALLOWED_AUDIO_EXTENSIONS = {"webm", "wav", "mp3", "ogg", "m4a"}
+
+    # CORS & Rate Limiting
+    ALLOWED_ORIGINS = [
+        o.strip()
+        for o in os.getenv(
+            "ALLOWED_ORIGINS",
+            "http://localhost:3000,http://127.0.0.1:3000",
+        ).split(",")
+        if o.strip()
+    ]
+    RATE_LIMIT_ENABLED = os.getenv("RATE_LIMIT_ENABLED", "true").lower() in ("true", "1", "yes")
+
+    # Firebase Project ID used to verify ID token audiences
+    FIREBASE_PROJECT_ID = os.getenv("FIREBASE_PROJECT_ID", "").strip()
+
+    # Multilingual Sanskrit Translator (Independent from Gemini)
+    OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "").strip()
+    OPENROUTER_MODEL = os.getenv("OPENROUTER_MODEL", "meta/muse-ember-1.1:free").strip()
+    OPENROUTER_FALLBACK_MODELS = [
+        m.strip()
+        for m in os.getenv(
+            "OPENROUTER_FALLBACK_MODELS",
+            "nvidia/nemotron-3.5-lightning:free,openrouter/free,google/gemma-4-31b-it:free,google/gemma-4-26b-a4b-it:free",
+        ).split(",")
+        if m.strip()
+    ]
+    OPENROUTER_SITE_URL = os.getenv("OPENROUTER_SITE_URL", "http://localhost:3000").strip()
+
+    # Optional Alternative Translation Providers
+    NVIDIA_API_KEY = os.getenv("NVIDIA_API_KEY", "").strip()
+    NVIDIA_MODEL = os.getenv("NVIDIA_MODEL", "nvidia/nemotron-3-ultra-550b-a55b").strip()
+    XAI_API_KEY = os.getenv("XAI_API_KEY", "").strip()
+    XAI_MODEL = os.getenv("XAI_MODEL", "grok-3-mini").strip()
+
+    # Separate Speech-to-Text (Groq Whisper - No Gemini used)
+    GROQ_API_KEY = os.getenv("GROQ_API_KEY", "").strip()
+    GROQ_STT_MODEL = os.getenv("GROQ_STT_MODEL", "whisper-large-v3").strip()
+
+    # Sanskrit Text-to-Speech (Option A: Bhashini when configured + browser fallback)
+    BHASHINI_USER_ID = os.getenv("BHASHINI_USER_ID", "").strip()
+    BHASHINI_API_KEY = os.getenv("BHASHINI_API_KEY", "").strip()
+    BHASHINI_INFERENCE_KEY = os.getenv("BHASHINI_INFERENCE_KEY", "").strip()
+    BHASHINI_PIPELINE_ID = os.getenv("BHASHINI_PIPELINE_ID", "64392f96daac500b55c543cd").strip()
+    BHASHINI_TTS_SERVICE_ID = os.getenv("BHASHINI_TTS_SERVICE_ID", "").strip()
+
+
+os.makedirs(Config.UPLOAD_FOLDER, exist_ok=True)

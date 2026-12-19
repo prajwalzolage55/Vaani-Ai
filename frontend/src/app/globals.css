@@ -1,0 +1,10 @@
+@import "../styles/vaani-ui.css";
+
+/* Ensure Google Fonts loaded via next/font variables map cleanly */
+:root {
+  --font-ui: var(--font-jakarta), 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-classical: var(--font-cinzel), 'Cinzel', serif;
+  --font-deva-display: var(--font-eczar), 'Eczar', serif;
+  --font-deva: var(--font-noto-deva), 'Noto Serif Devanagari', serif;
+  --font-deva-serif: var(--font-noto-deva), 'Noto Serif Devanagari', serif;
+}
