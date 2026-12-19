@@ -89,17 +89,17 @@ export default function HomePage() {
   return (
     <main style={{ paddingBottom: "4.5rem" }}>
       {/* 1. Calm Centered Hero */}
-      <section style={{ maxWidth: "780px", margin: "0 auto", padding: "4.5rem 1.5rem 2.75rem", textAlign: "center" }}>
-        <div style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--accent)", letterSpacing: "0.04em", textTransform: "uppercase", marginBottom: "0.9rem" }}>
-          Pāṇinīya Śikṣā Speech Studio
+      <section style={{ maxWidth: "740px", margin: "0 auto", padding: "4.25rem 1.5rem 2.5rem", textAlign: "center" }}>
+        <div style={{ fontSize: "0.76rem", fontWeight: 600, color: "var(--accent)", letterSpacing: "0.05em", textTransform: "uppercase", marginBottom: "0.85rem" }}>
+          Sanskrit Speech Studio
         </div>
 
-        <h1 className="ui-display" style={{ fontSize: "clamp(2.2rem, 5vw, 3.5rem)", marginBottom: "1.1rem" }}>
-          Master Sanskrit pronunciation, one syllable at a time.
+        <h1 className="ui-display" style={{ fontSize: "clamp(2.1rem, 4.6vw, 3.25rem)", marginBottom: "1rem" }}>
+          Speak Sanskrit clearly, one sound at a time.
         </h1>
 
-        <p className="ui-subtitle" style={{ maxWidth: "580px", margin: "0 auto 1.85rem", fontSize: "1.06rem" }}>
-          Hear subtle phoneme contrasts, inspect exact tongue placement on an anatomical vocal tract diagram, and track your recitation clarity over time.
+        <p className="ui-subtitle" style={{ maxWidth: "540px", margin: "0 auto 1.75rem", fontSize: "1.02rem" }}>
+          Hear subtle phoneme contrasts, inspect tongue placement on a vocal tract map, and track your pronunciation growth.
         </p>
 
         <div style={{ display: "flex", justifyContent: "center", gap: "0.75rem", flexWrap: "wrap" }}>
@@ -174,27 +174,27 @@ export default function HomePage() {
       <section style={{ maxWidth: "1040px", margin: "0 auto 4rem", padding: "0 1.5rem" }}>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "1.25rem" }}>
           <div className="ui-card">
-            <h2 className="ui-title" style={{ fontSize: "1.05rem", marginBottom: "0.45rem" }}>
-              Phoneme-Level AI Diagnostics
+            <h2 className="ui-title" style={{ fontSize: "1.02rem", marginBottom: "0.4rem" }}>
+              Phoneme-Level Feedback
             </h2>
             <p className="ui-subtitle" style={{ fontSize: "0.88rem" }}>
-              Identifies dental vs retroflex slips, aspiration drops, and vowel length mismatches against classical rules.
+              Spots subtle dental, retroflex, aspiration, and vowel-length slips right away.
             </p>
           </div>
           <div className="ui-card">
-            <h2 className="ui-title" style={{ fontSize: "1.05rem", marginBottom: "0.45rem" }}>
-              Anatomical Vocal Tract Map
+            <h2 className="ui-title" style={{ fontSize: "1.02rem", marginBottom: "0.4rem" }}>
+              Vocal Tract Guide
             </h2>
             <p className="ui-subtitle" style={{ fontSize: "0.88rem" }}>
-              Visualize where the tongue meets palate, teeth, or lips across all traditional articulation zones.
+              See clearly where the tongue meets the teeth, roof, palate, or lips.
             </p>
           </div>
           <div className="ui-card">
-            <h2 className="ui-title" style={{ fontSize: "1.05rem", marginBottom: "0.45rem" }}>
-              Free Recitation &amp; Translator
+            <h2 className="ui-title" style={{ fontSize: "1.02rem", marginBottom: "0.4rem" }}>
+              Translator, Calendar &amp; Tree
             </h2>
             <p className="ui-subtitle" style={{ fontSize: "0.88rem" }}>
-              Chant any śloka freely for word-by-word feedback, or translate between Sanskrit, English, Hindi, and Marathi.
+              Translate across 4 languages, check daily Panchang, and explore Hindu scriptures.
             </p>
           </div>
         </div>

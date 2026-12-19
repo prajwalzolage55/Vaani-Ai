@@ -140,7 +140,7 @@ export default function ProfilePage() {
               borderRadius: "50%",
               background: "var(--text-primary)",
               color: "#ffffff",
-              fontWeight: 700,
+              fontWeight: 600,
               fontSize: "1.3rem",
               display: "flex",
               alignItems: "center",
@@ -185,20 +185,20 @@ export default function ProfilePage() {
       {/* 4 Clean Metrics */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(175px, 1fr))", gap: "1rem", marginBottom: "1.25rem" }}>
         <div className="ui-card" style={{ padding: "1.1rem 1.25rem" }}>
-          <div style={{ fontSize: "0.76rem", color: "var(--text-muted)", fontWeight: 600 }}>Attempts</div>
-          <div style={{ fontSize: "1.6rem", fontWeight: 700, marginTop: "0.2rem" }}>{total}</div>
+          <div style={{ fontSize: "0.76rem", color: "var(--text-muted)", fontWeight: 500 }}>Attempts</div>
+          <div style={{ fontSize: "1.55rem", fontWeight: 600, marginTop: "0.2rem" }}>{total}</div>
         </div>
         <div className="ui-card" style={{ padding: "1.1rem 1.25rem" }}>
-          <div style={{ fontSize: "0.76rem", color: "var(--text-muted)", fontWeight: 600 }}>Average Score</div>
-          <div style={{ fontSize: "1.6rem", fontWeight: 700, marginTop: "0.2rem" }}>{total > 0 ? `${growth?.average_score}%` : "--"}</div>
+          <div style={{ fontSize: "0.76rem", color: "var(--text-muted)", fontWeight: 500 }}>Average Score</div>
+          <div style={{ fontSize: "1.55rem", fontWeight: 600, marginTop: "0.2rem" }}>{total > 0 ? `${growth?.average_score}%` : "--"}</div>
         </div>
         <div className="ui-card" style={{ padding: "1.1rem 1.25rem" }}>
-          <div style={{ fontSize: "0.76rem", color: "var(--text-muted)", fontWeight: 600 }}>Best Score</div>
-          <div style={{ fontSize: "1.6rem", fontWeight: 700, color: "var(--success)", marginTop: "0.2rem" }}>{total > 0 ? `${growth?.best_score}%` : "--"}</div>
+          <div style={{ fontSize: "0.76rem", color: "var(--text-muted)", fontWeight: 500 }}>Best Score</div>
+          <div style={{ fontSize: "1.55rem", fontWeight: 600, color: "var(--success)", marginTop: "0.2rem" }}>{total > 0 ? `${growth?.best_score}%` : "--"}</div>
         </div>
         <div className="ui-card" style={{ padding: "1.1rem 1.25rem" }}>
-          <div style={{ fontSize: "0.76rem", color: "var(--text-muted)", fontWeight: 600 }}>Streak / Trend</div>
-          <div style={{ fontSize: "1.3rem", fontWeight: 700, color: "var(--accent)", marginTop: "0.25rem" }}>
+          <div style={{ fontSize: "0.76rem", color: "var(--text-muted)", fontWeight: 500 }}>Streak / Trend</div>
+          <div style={{ fontSize: "1.25rem", fontWeight: 600, color: "var(--accent)", marginTop: "0.25rem" }}>
             {days}d • {trendLabel}
           </div>
         </div>

@@ -87,7 +87,9 @@ body {
   background-image: var(--bg-glow);
   background-attachment: fixed;
   color: var(--text-primary);
-  line-height: 1.5;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.6;
   font-variant-numeric: tabular-nums;
   overflow-x: hidden;
   min-height: 100vh;
@@ -95,6 +97,7 @@ body {
 
 .deva-text {
   font-family: var(--font-deva);
+  font-weight: 500;
 }
 
 .ui-icon {
@@ -122,23 +125,24 @@ body {
    Typography & Monettra Pill Buttons
    ========================================================================== */
 .ui-display {
-  font-weight: 700;
-  letter-spacing: -0.032em;
-  line-height: 1.08;
+  font-weight: 600;
+  letter-spacing: -0.028em;
+  line-height: 1.15;
   color: var(--text-primary);
 }
 
 .ui-title {
-  font-weight: 700;
-  letter-spacing: -0.022em;
-  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.018em;
+  line-height: 1.25;
   color: var(--text-primary);
 }
 
 .ui-subtitle {
-  color: var(--text-muted);
-  font-size: 0.9rem;
-  line-height: 1.5;
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  font-weight: 400;
+  line-height: 1.55;
 }
 
 .ui-btn {
@@ -152,7 +156,7 @@ body {
   border: 1px solid transparent;
   font-family: inherit;
   font-size: 0.85rem;
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
@@ -172,8 +176,8 @@ body {
 .ui-btn-primary {
   background: var(--lime);
   color: #ffffff;
-  font-weight: 700;
-  box-shadow: 0 3px 12px rgba(249, 115, 22, 0.3);
+  font-weight: 600;
+  box-shadow: 0 3px 12px rgba(249, 115, 22, 0.24);
 }
 
 .ui-btn-primary:hover:not(:disabled) {
@@ -344,9 +348,9 @@ body {
   gap: 0.6rem;
   text-decoration: none;
   color: var(--text-primary);
-  font-weight: 700;
-  font-size: 1.08rem;
-  letter-spacing: -0.025em;
+  font-weight: 600;
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
 }
 
 .mn-brand-badge {
@@ -359,8 +363,8 @@ body {
   align-items: center;
   justify-content: center;
   font-family: var(--font-deva);
-  font-weight: 800;
-  font-size: 1.05rem;
+  font-weight: 600;
+  font-size: 1.02rem;
   box-shadow: 0 3px 10px rgba(234, 88, 12, 0.28);
   flex-shrink: 0;
 }
@@ -447,7 +451,7 @@ body {
   align-items: center;
   justify-content: center;
   font-size: 0.8rem;
-  font-weight: 800;
+  font-weight: 600;
   overflow: hidden;
 }
 
@@ -579,7 +583,7 @@ body {
   border-radius: 50%;
   background: linear-gradient(135deg, #fb923c 0%, #ea580c 100%);
   color: #ffffff;
-  font-weight: 800;
+  font-weight: 600;
   font-size: 0.86rem;
   display: inline-flex;
   align-items: center;
@@ -764,14 +768,14 @@ body {
 
 .mn-kpi-val {
   font-size: 1.38rem;
-  font-weight: 700;
-  letter-spacing: -0.025em;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   color: var(--text-primary);
 }
 
 .mn-delta-chip {
-  font-size: 0.7rem;
-  font-weight: 700;
+  font-size: 0.72rem;
+  font-weight: 600;
   color: var(--success);
 }
 
@@ -799,7 +803,7 @@ body {
   color: var(--text-primary);
   font-family: var(--font-deva);
   font-size: 1.15rem;
-  font-weight: 700;
+  font-weight: 500;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -842,9 +846,9 @@ body {
 
 .varna-char {
   font-size: 1.85rem;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--text-primary);
-  line-height: 1.15;
+  line-height: 1.2;
 }
 
 .varna-roman {
@@ -927,10 +931,10 @@ body {
 }
 
 .target-deva {
-  font-size: clamp(2.1rem, 4.2vw, 3.1rem);
-  font-weight: 700;
+  font-size: clamp(2rem, 4vw, 2.9rem);
+  font-weight: 600;
   color: var(--text-primary);
-  line-height: 1.25;
+  line-height: 1.3;
   margin-bottom: 0.4rem;
 }
 
@@ -959,8 +963,8 @@ body {
   align-items: center;
   justify-content: center;
   gap: 0.15rem;
-  font-size: 0.72rem;
-  font-weight: 700;
+  font-size: 0.74rem;
+  font-weight: 600;
   cursor: pointer;
   box-shadow: 0 10px 24px rgba(20, 21, 23, 0.22);
   transition: transform 140ms var(--ease-spring);
@@ -1005,14 +1009,14 @@ body {
 
 .sutra-title {
   font-size: 0.76rem;
-  font-weight: 700;
+  font-weight: 600;
   color: #c2410c;
   margin-bottom: 0.15rem;
 }
 
 .sutra-text {
-  font-size: 0.95rem;
-  font-weight: 600;
+  font-size: 0.94rem;
+  font-weight: 500;
   color: var(--text-primary);
 }
 
@@ -1060,8 +1064,8 @@ body {
 }
 
 .score-num {
-  font-size: 1.85rem;
-  font-weight: 800;
+  font-size: 1.78rem;
+  font-weight: 600;
   line-height: 1;
 }
 
@@ -1083,8 +1087,8 @@ body {
   min-width: 44px;
   padding: 0.45rem 0.65rem;
   border-radius: 10px;
-  font-size: 1.28rem;
-  font-weight: 700;
+  font-size: 1.25rem;
+  font-weight: 500;
   border: 1px solid var(--border-hairline);
   background: var(--bg-subtle);
 }
@@ -1119,7 +1123,7 @@ body {
 
 .tip-header {
   font-size: 0.76rem;
-  font-weight: 700;
+  font-weight: 600;
   color: #c2410c;
   margin-bottom: 0.25rem;
 }
@@ -1149,7 +1153,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  font-weight: 700;
+  font-weight: 600;
   margin-bottom: 0.25rem;
 }
 
@@ -1332,7 +1336,7 @@ body {
 
 .art-card-title {
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 600;
   margin-bottom: 0.35rem;
 }
 
@@ -1409,7 +1413,7 @@ body {
 .roadmap-step-badge {
   display: inline-block;
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 600;
   color: #c2410c;
   margin-bottom: 0.3rem;
 }
@@ -1432,7 +1436,7 @@ body {
 }
 
 .sandhi-formula {
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.9rem;
   color: #c2410c;
   margin: 0.4rem 0;
@@ -1477,7 +1481,7 @@ body {
 }
 
 .pitfall-title {
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.94rem;
 }
 
@@ -1494,23 +1498,23 @@ body {
 .pitfall-symbol {
   font-family: var(--font-deva);
   font-size: 1.85rem;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .pitfall-tag {
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .sutra-index {
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 600;
   color: #c2410c;
 }
 
 .sutra-deva {
   font-size: 1.12rem;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .sutra-desc {
@@ -1755,7 +1759,7 @@ body {
   text-align: center;
   padding: 0.35rem 0.2rem;
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-muted);
 }
 
@@ -1806,8 +1810,8 @@ body {
 }
 
 .pc-day-num {
-  font-size: 0.9rem;
-  font-weight: 700;
+  font-size: 0.88rem;
+  font-weight: 600;
   line-height: 1;
 }
 
@@ -1839,10 +1843,10 @@ body {
 
 .pc-day-tithi {
   font-family: var(--font-deva);
-  font-size: 0.72rem;
-  font-weight: 600;
+  font-size: 0.71rem;
+  font-weight: 500;
   color: var(--text-secondary);
-  line-height: 1.2;
+  line-height: 1.25;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1853,8 +1857,8 @@ body {
 }
 
 .pc-day-fest-tag {
-  font-size: 0.62rem;
-  font-weight: 700;
+  font-size: 0.64rem;
+  font-weight: 500;
   color: var(--accent);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2006,7 +2010,7 @@ body {
   box-shadow: var(--shadow-card);
   cursor: pointer;
   text-align: left;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-primary);
 }
 
@@ -2081,7 +2085,7 @@ body {
   background: var(--bg-surface);
   color: var(--accent);
   font-size: 0.68rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .st-node-card.active .st-node-badge {

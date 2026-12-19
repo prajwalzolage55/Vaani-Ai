@@ -10,11 +10,11 @@ type CategoryTab = "all" | "svara" | "sparsha" | "antahastha" | "shiva";
 
 const STHANA_FILTERS = [
   { id: "all", label: "All Sites" },
-  { id: "kanthya", label: "Throat (कण्ठ्य)" },
-  { id: "talavya", label: "Palate (तालव्य)" },
-  { id: "murdhanya", label: "Roof (मूर्धन्य)" },
-  { id: "dantya", label: "Teeth (दन्त्य)" },
-  { id: "oshthya", label: "Lips (ओष्ठ्य)" },
+  { id: "kanthya", label: "Throat" },
+  { id: "talavya", label: "Palate" },
+  { id: "murdhanya", label: "Roof" },
+  { id: "dantya", label: "Teeth" },
+  { id: "oshthya", label: "Lips" },
 ];
 
 export default function VarnamalaExplorer() {
@@ -86,11 +86,11 @@ export default function VarnamalaExplorer() {
   return (
     <section id="varnamala" className="ui-card" style={{ padding: "2rem" }}>
       <div style={{ marginBottom: "1.5rem" }}>
-        <h2 className="ui-title" style={{ fontSize: "1.6rem", marginBottom: "0.35rem" }}>
-          Sanskrit Alphabet (वर्णमाला)
+        <h2 className="ui-title" style={{ fontSize: "1.55rem", marginBottom: "0.3rem" }}>
+          Sanskrit Alphabet
         </h2>
-        <p className="ui-subtitle" style={{ fontSize: "0.92rem" }}>
-          Select any letter to inspect its Pāṇinian Sūtra and vocal placement, or tap its speaker icon to listen.
+        <p className="ui-subtitle" style={{ fontSize: "0.9rem" }}>
+          Tap any letter to inspect its vocal placement and Panini sutra, or listen to how it sounds.
         </p>
       </div>
 
@@ -104,7 +104,7 @@ export default function VarnamalaExplorer() {
                 { id: "svara", label: "Vowels" },
                 { id: "sparsha", label: "5×5 Matrix" },
                 { id: "antahastha", label: "Sibilants" },
-                { id: "shiva", label: "Shiva Sūtras" },
+                { id: "shiva", label: "Shiva Sutras" },
               ] as const
             ).map((tab) => (
               <button
@@ -167,8 +167,8 @@ export default function VarnamalaExplorer() {
                 }}
               >
                 <div>
-                  <div style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--accent)" }}>Sūtra {s.num}</div>
-                  <div className="deva-text" style={{ fontSize: "1.12rem", fontWeight: 700 }}>{s.sutra}</div>
+                  <div style={{ fontSize: "0.72rem", fontWeight: 600, color: "var(--accent)" }}>Sutra {s.num}</div>
+                  <div className="deva-text" style={{ fontSize: "1.1rem", fontWeight: 500 }}>{s.sutra}</div>
                   <div style={{ fontSize: "0.78rem", color: "var(--text-muted)" }}>{s.desc}</div>
                 </div>
                 <button
@@ -222,7 +222,7 @@ export default function VarnamalaExplorer() {
                               minWidth: "56px",
                             }}
                           >
-                            <div className="deva-text" style={{ fontSize: "1.45rem", fontWeight: 700, color: "var(--text-primary)" }}>
+                            <div className="deva-text" style={{ fontSize: "1.42rem", fontWeight: 500, color: "var(--text-primary)" }}>
                               {item.symbol}
                             </div>
                             <div style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>{item.roman}</div>
@@ -305,15 +305,15 @@ export default function VarnamalaExplorer() {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  fontSize: "2.6rem",
-                  fontWeight: 700,
+                  fontSize: "2.5rem",
+                  fontWeight: 500,
                 }}
               >
                 {selectedChar.symbol}
               </div>
               <div>
                 <h3 id="modal-char-title" className="ui-title" style={{ fontSize: "1.35rem" }}>
-                  {selectedChar.symbol} ({selectedChar.roman})
+                  {selectedChar.symbol} · {selectedChar.roman}
                 </h3>
                 <div id="modal-char-roman" style={{ fontSize: "0.86rem", color: "var(--text-secondary)", marginTop: "0.15rem" }}>
                   {selectedChar.sthana_name}
@@ -322,20 +322,20 @@ export default function VarnamalaExplorer() {
             </div>
 
             <div className="sutra-banner">
-              <div className="sutra-title">Pāṇini Phonetic Sūtra</div>
+              <div className="sutra-title">Panini Phonetic Sutra</div>
               <div id="modal-sutra-text" className="sutra-text deva-text">
                 {selectedChar.sutra || "पाणिनि सूत्रम्"}
               </div>
             </div>
 
             <div style={{ fontSize: "0.86rem", color: "var(--text-secondary)", marginBottom: "0.65rem" }}>
-              <strong style={{ color: "var(--text-primary)" }}>Effort:</strong>{" "}
-              {selectedChar.mahaprana ? "Mahāprāṇa (Aspirated)" : "Alpaprāṇa (Unaspirated)"} •{" "}
-              {selectedChar.ghosha ? "Ghoṣa (Voiced)" : "Aghoṣa (Unvoiced)"}
+              <strong style={{ color: "var(--text-primary)", fontWeight: 600 }}>Effort:</strong>{" "}
+              {selectedChar.mahaprana ? "Mahaprana (Aspirated)" : "Alpaprana (Unaspirated)"} •{" "}
+              {selectedChar.ghosha ? "Ghosha (Voiced)" : "Aghosha (Unvoiced)"}
             </div>
 
             <div style={{ fontSize: "0.88rem", color: "var(--text-secondary)", lineHeight: 1.55, marginBottom: "1.4rem" }}>
-              <strong style={{ color: "var(--text-primary)" }}>Placement:</strong> {selectedChar.tip}
+              <strong style={{ color: "var(--text-primary)", fontWeight: 600 }}>Placement:</strong> {selectedChar.tip}
             </div>
 
             <div style={{ display: "flex", gap: "0.7rem", flexWrap: "wrap" }}>

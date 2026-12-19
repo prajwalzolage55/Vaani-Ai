@@ -118,8 +118,8 @@ export default function MiniQuiz() {
             border: "1px solid var(--border-hairline)",
           }}
         >
-          <div style={{ fontWeight: 700, fontSize: "0.88rem", color: selectedOption.isCorrect ? "var(--success)" : "var(--danger)", marginBottom: "0.25rem" }}>
-            {selectedOption.isCorrect ? "Correct (साधु!)" : "Not quite"}
+          <div style={{ fontWeight: 600, fontSize: "0.88rem", color: selectedOption.isCorrect ? "var(--success)" : "var(--danger)", marginBottom: "0.25rem" }}>
+            {selectedOption.isCorrect ? "Correct" : "Not quite"}
           </div>
           <div style={{ fontSize: "0.84rem", color: "var(--text-secondary)", lineHeight: 1.5 }}>
             {selectedOption.explanation}

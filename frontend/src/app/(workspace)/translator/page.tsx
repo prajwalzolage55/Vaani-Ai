@@ -475,7 +475,7 @@ export default function TranslatorPage() {
             Sanskrit Translator
           </h1>
           <p className="ui-subtitle" style={{ fontSize: "0.9rem" }}>
-            Translate Sanskrit words or ślokas to and from English, Hindi, and Marathi.
+            Translate Sanskrit words or shlokas to and from English, Hindi, and Marathi.
           </p>
         </div>
 
@@ -702,7 +702,7 @@ export default function TranslatorPage() {
                       <button
                         type="button"
                         onClick={() => setInputText(result.corrected_source || inputText)}
-                        style={{ background: "none", border: "none", color: "var(--accent)", fontWeight: 700, cursor: "pointer", marginLeft: "0.4rem" }}
+                        style={{ background: "none", border: "none", color: "var(--accent)", fontWeight: 600, cursor: "pointer", marginLeft: "0.4rem" }}
                       >
                         Apply
                       </button>
@@ -773,7 +773,7 @@ export default function TranslatorPage() {
                 <tbody>
                   {result.word_meanings.map((wm, idx) => (
                     <tr key={`${wm.word}-${idx}`}>
-                      <td className="deva-text" style={{ fontWeight: 700, fontSize: "1.02rem" }}>{wm.word}</td>
+                      <td className="deva-text" style={{ fontWeight: 500, fontSize: "1.02rem" }}>{wm.word}</td>
                       <td>{wm.meaning}</td>
                       <td style={{ color: "var(--text-muted)" }}>{wm.role || "—"}</td>
                     </tr>

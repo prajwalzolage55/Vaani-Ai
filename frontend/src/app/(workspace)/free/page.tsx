@@ -318,7 +318,7 @@ export default function FreeModePage() {
             <div style={{ flex: 1, height: "8px", background: "var(--bg-muted)", borderRadius: "999px", overflow: "hidden" }}>
               <div style={{ height: "100%", width: `${clarity}%`, background: "var(--success)" }} />
             </div>
-            <span style={{ fontWeight: 700, color: "var(--text-primary)" }}>{clarity}%</span>
+            <span style={{ fontWeight: 600, color: "var(--text-primary)" }}>{clarity}%</span>
           </div>
 
           <div style={{ display: "flex", justifyContent: "center", gap: "0.75rem", flexWrap: "wrap" }}>
@@ -349,7 +349,7 @@ export default function FreeModePage() {
 
           {identifyData?.meaning && (
             <div style={{ background: "var(--bg-subtle)", border: "1px solid var(--border-hairline)", borderRadius: "var(--radius-sm)", padding: "0.9rem 1rem", marginBottom: "1.15rem" }}>
-              <div style={{ fontSize: "0.74rem", fontWeight: 700, color: "var(--text-muted)", marginBottom: "0.2rem" }}>MEANING</div>
+              <div style={{ fontSize: "0.74rem", fontWeight: 600, color: "var(--text-muted)", marginBottom: "0.2rem" }}>MEANING</div>
               <div style={{ fontSize: "0.92rem", color: "var(--text-primary)" }}>{identifyData.meaning}</div>
             </div>
           )}
@@ -481,11 +481,11 @@ export default function FreeModePage() {
             {heardSthana && heardSthana !== expectedSthana ? (
               <div className="compare-grid" style={{ margin: 0 }}>
                 <div>
-                  <div style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--success)", marginBottom: "0.35rem" }}>TARGET</div>
+                  <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--success)", marginBottom: "0.35rem" }}>TARGET</div>
                   <SthanaDiagram expectedSthana={expectedSthana} customLabel={selectedCharLabel} />
                 </div>
                 <div>
-                  <div style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--danger)", marginBottom: "0.35rem" }}>SHIFT</div>
+                  <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--danger)", marginBottom: "0.35rem" }}>SHIFT</div>
                   <SthanaDiagram expectedSthana={expectedSthana} heardSthana={heardSthana} />
                 </div>
               </div>

@@ -201,20 +201,19 @@ export default function PanchangPage() {
       {/* Top Header & Controls */}
       <div className="pc-header">
         <div>
-          <div style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--accent)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.3rem" }}>
-            Dṛk Siddhānta • Lahiri Ayanāṃśa
+          <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--accent)", textTransform: "uppercase", letterSpacing: "0.04em", marginBottom: "0.25rem" }}>
+            Hindu Calendar
           </div>
-          <h1 className="ui-display" style={{ fontSize: "clamp(1.75rem, 3.2vw, 2.35rem)", marginBottom: "0.25rem" }}>
-            Hindu Pañcāṅga <span className="deva-text" style={{ color: "var(--accent)" }}>(पञ्चाङ्गम्)</span>
+          <h1 className="ui-display" style={{ fontSize: "clamp(1.7rem, 3vw, 2.2rem)", marginBottom: "0.25rem" }}>
+            Panchang
           </h1>
           <p className="ui-subtitle" style={{ fontSize: "0.88rem" }}>
             {dayDetail ? (
               <>
-                Vikram Samvat <strong>{dayDetail.samvatVikram}</strong> ({dayDetail.samvatsara}) • Śaka{" "}
-                <strong>{dayDetail.samvatShaka}</strong> • {dayDetail.rituLabel}
+                Vikram Samvat {dayDetail.samvatVikram} • Saka {dayDetail.samvatShaka} • {selectedCity.name}
               </>
             ) : (
-              "Calculating astronomical Pañcāṅga positions..."
+              "Loading calendar details..."
             )}
           </p>
         </div>
@@ -232,7 +231,7 @@ export default function PanchangPage() {
                 }
               }}
             >
-              Pūrṇimānta
+              Purnimanta
             </button>
             <button
               type="button"
@@ -245,7 +244,7 @@ export default function PanchangPage() {
                 }
               }}
             >
-              Amānta
+              Amanta
             </button>
           </div>
 
@@ -286,11 +285,11 @@ export default function PanchangPage() {
           <section className="ui-card">
             <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "0.75rem", marginBottom: "1.1rem" }}>
               <div>
-                <h2 className="ui-title" style={{ fontSize: "1.3rem" }}>
+                <h2 className="ui-title" style={{ fontSize: "1.28rem" }}>
                   {MONTH_NAMES[viewMonth]} {viewYear}
                 </h2>
-                <div className="deva-text" style={{ fontSize: "0.84rem", color: "var(--accent)", fontWeight: 600 }}>
-                  {monthMasasLabel ? `${monthMasasLabel} (${calendarType === "purnimanta" ? "पूर्णिमान्त" : "अमान्त"})` : "Loading..."}
+                <div className="deva-text" style={{ fontSize: "0.82rem", color: "var(--accent)" }}>
+                  {monthMasasLabel || "Loading..."}
                 </div>
               </div>
 
@@ -307,8 +306,7 @@ export default function PanchangPage() {
             <div className="pc-weekdays">
               {WEEKDAY_HEADERS.map((w) => (
                 <div key={w.en} className="pc-weekday-head">
-                  <span className="deva-text" style={{ color: "var(--text-primary)", marginRight: "0.2rem" }}>{w.deva}</span>
-                  <span>{w.en}</span>
+                  {w.en}
                 </div>
               ))}
             </div>
@@ -372,29 +370,29 @@ export default function PanchangPage() {
 
             <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem", marginTop: "1rem", paddingTop: "0.85rem", borderTop: "1px solid var(--border-hairline)", fontSize: "0.75rem", color: "var(--text-muted)" }}>
               <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
-                <span className="pc-moon-dot shukla" /> Śukla Pakṣa
+                <span className="pc-moon-dot shukla" /> Shukla Paksha
               </span>
               <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
-                <span className="pc-moon-dot krishna" /> Kṛṣṇa Pakṣa
+                <span className="pc-moon-dot krishna" /> Krishna Paksha
               </span>
               <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
-                <span className="pc-moon-dot purnima" /> Pūrṇimā
+                <span className="pc-moon-dot purnima" /> Purnima
               </span>
               <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
-                <span className="pc-moon-dot amavasya" /> Amāvasyā
+                <span className="pc-moon-dot amavasya" /> Amavasya
               </span>
-              <span>★ Ekādaśī</span>
+              <span>★ Ekadashi</span>
             </div>
           </section>
 
           <section className="ui-card">
             <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "0.75rem", marginBottom: "1rem" }}>
               <div>
-                <h2 className="ui-title" style={{ fontSize: "1.08rem" }}>
-                  Vrats, Ekādaśīs &amp; Festivals — {MONTH_NAMES[viewMonth]}
+                <h2 className="ui-title" style={{ fontSize: "1.06rem" }}>
+                  Festivals &amp; Vrats — {MONTH_NAMES[viewMonth]}
                 </h2>
                 <p style={{ fontSize: "0.78rem", color: "var(--text-muted)" }}>
-                  Click any observance to inspect its Tithi &amp; Muhūrta timings
+                  Select any date to view timings
                 </p>
               </div>
 
@@ -403,7 +401,7 @@ export default function PanchangPage() {
                   [
                     { id: "all", label: "All" },
                     { id: "major", label: "Major" },
-                    { id: "ekadashi", label: "Ekādaśī" },
+                    { id: "ekadashi", label: "Ekadashi" },
                   ] as const
                 ).map((tab) => (
                   <button
@@ -522,22 +520,22 @@ export default function PanchangPage() {
             <>
               <div className="ui-card" style={{ padding: "1.2rem" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.85rem" }}>
-                  <h2 className="ui-title" style={{ fontSize: "1.02rem" }}>Pañcāṅga Limbs (पञ्चाङ्गानि)</h2>
-                  <span style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>Sunrise Udaya</span>
+                  <h2 className="ui-title" style={{ fontSize: "1.02rem" }}>Panchang Details</h2>
+                  <span style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>At Sunrise</span>
                 </div>
 
                 <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
                   {[
-                    { key: "tithi", label: "Tithi (तिथिः)", deva: `${dayDetail.pakshaDeva} ${dayDetail.tithiDeva}`, sub: `${dayDetail.paksha} ${dayDetail.tithiName} • Ends ${dayDetail.tithiEnd}` },
-                    { key: "vara", label: "Vāra (वासरः)", deva: dayDetail.varaDeva, sub: dayDetail.varaRoman },
-                    { key: "nakshatra", label: "Nakṣatra (नक्षत्रम्)", deva: dayDetail.nakshatraDeva, sub: `${dayDetail.nakshatraName} (Pada ${dayDetail.nakshatraPada}) • Ends ${dayDetail.nakshatraEnd}` },
-                    { key: "yoga", label: "Yoga (योगः)", deva: dayDetail.yogaDeva, sub: `${dayDetail.yogaName} • Ends ${dayDetail.yogaEnd}` },
-                    { key: "karana", label: "Karaṇa (करणम्)", deva: dayDetail.karanaDeva, sub: dayDetail.karanaName },
+                    { key: "tithi", label: "Tithi", deva: `${dayDetail.pakshaDeva} ${dayDetail.tithiDeva}`, sub: `${dayDetail.paksha} ${dayDetail.tithiName} • Ends ${dayDetail.tithiEnd}` },
+                    { key: "vara", label: "Weekday", deva: dayDetail.varaDeva, sub: dayDetail.varaRoman },
+                    { key: "nakshatra", label: "Nakshatra", deva: dayDetail.nakshatraDeva, sub: `${dayDetail.nakshatraName} (Pada ${dayDetail.nakshatraPada}) • Ends ${dayDetail.nakshatraEnd}` },
+                    { key: "yoga", label: "Yoga", deva: dayDetail.yogaDeva, sub: `${dayDetail.yogaName} • Ends ${dayDetail.yogaEnd}` },
+                    { key: "karana", label: "Karana", deva: dayDetail.karanaDeva, sub: dayDetail.karanaName },
                   ].map((row) => (
                     <div key={row.key} className="pc-limb-row">
                       <div style={{ minWidth: 0 }}>
-                        <div style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--accent)" }}>{row.label}</div>
-                        <div className="deva-text" style={{ fontSize: "1.02rem", fontWeight: 700, color: "var(--text-primary)" }}>
+                        <div style={{ fontSize: "0.72rem", fontWeight: 600, color: "var(--accent)" }}>{row.label}</div>
+                        <div className="deva-text" style={{ fontSize: "0.98rem", color: "var(--text-primary)" }}>
                           {row.deva}
                         </div>
                         <div style={{ fontSize: "0.74rem", color: "var(--text-muted)" }}>{row.sub}</div>
@@ -561,38 +559,38 @@ export default function PanchangPage() {
 
               <div className="ui-card" style={{ padding: "1.2rem" }}>
                 <h2 className="ui-title" style={{ fontSize: "1.02rem", marginBottom: "0.85rem" }}>
-                  Sun, Moon &amp; Muhūrta ({selectedCity.name.split(" ")[0]})
+                  Sun, Moon &amp; Muhurta
                 </h2>
 
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.5rem", marginBottom: "0.85rem" }}>
                   {[
-                    { label: "Sunrise (सूर्योदयः)", val: dayDetail.sunrise },
-                    { label: "Sunset (सूर्यास्तः)", val: dayDetail.sunset },
-                    { label: "Moonrise (चन्द्रोदयः)", val: dayDetail.moonrise },
-                    { label: "Moonset (चन्द्रास्तः)", val: dayDetail.moonset },
+                    { label: "Sunrise", val: dayDetail.sunrise },
+                    { label: "Sunset", val: dayDetail.sunset },
+                    { label: "Moonrise", val: dayDetail.moonrise },
+                    { label: "Moonset", val: dayDetail.moonset },
                   ].map((t) => (
                     <div key={t.label} style={{ padding: "0.6rem 0.75rem", borderRadius: "12px", background: "var(--bg-subtle)" }}>
-                      <div style={{ fontSize: "0.7rem", color: "var(--text-muted)", fontWeight: 600 }}>{t.label}</div>
-                      <div style={{ fontSize: "0.92rem", fontWeight: 700, color: "var(--text-primary)", marginTop: "0.1rem" }}>{t.val}</div>
+                      <div style={{ fontSize: "0.7rem", color: "var(--text-muted)", fontWeight: 500 }}>{t.label}</div>
+                      <div style={{ fontSize: "0.9rem", fontWeight: 600, color: "var(--text-primary)", marginTop: "0.1rem" }}>{t.val}</div>
                     </div>
                   ))}
                 </div>
 
                 <div style={{ display: "flex", flexDirection: "column", gap: "0.45rem", fontSize: "0.8rem" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", padding: "0.52rem 0.75rem", borderRadius: "10px", background: "var(--success-bg)", color: "var(--success)" }}>
-                    <strong>Brahma Muhūrta</strong>
+                    <span style={{ fontWeight: 600 }}>Brahma Muhurta</span>
                     <span>{dayDetail.brahmaMuhurta}</span>
                   </div>
                   <div style={{ display: "flex", justifyContent: "space-between", padding: "0.52rem 0.75rem", borderRadius: "10px", background: "var(--success-bg)", color: "var(--success)" }}>
-                    <strong>Abhijit Muhūrta</strong>
+                    <span style={{ fontWeight: 600 }}>Abhijit Muhurta</span>
                     <span>{dayDetail.abhijitMuhurta}</span>
                   </div>
                   <div style={{ display: "flex", justifyContent: "space-between", padding: "0.52rem 0.75rem", borderRadius: "10px", background: "var(--danger-bg)", color: "var(--danger)" }}>
-                    <strong>Rāhu Kālam</strong>
+                    <span style={{ fontWeight: 600 }}>Rahu Kalam</span>
                     <span>{dayDetail.rahuKalam}</span>
                   </div>
                   <div style={{ display: "flex", justifyContent: "space-between", padding: "0.52rem 0.75rem", borderRadius: "10px", background: "var(--warning-bg)", color: "var(--warning)" }}>
-                    <strong>Yamagaṇḍa</strong>
+                    <span style={{ fontWeight: 600 }}>Yamaganda</span>
                     <span>{dayDetail.yamaganda}</span>
                   </div>
                 </div>

@@ -12,11 +12,11 @@ const GALLERY_CARDS = [
     cover: false,
     img: "/images/sanskrit_minimal_badge.jpg",
     alt: "Sanskrit Minimalist Lotus Typography",
-    title: "संस्कृतम् • Minimalist Typography",
-    desc: "Modern aesthetic Sanskrit wordmark emphasizing the distinctive horizontal shirorekha and sacred geometric lotus emblem, blending Scandinavian minimalism with Vedic precision.",
+    title: "Minimalist Devanagari Wordmark",
+    desc: "Clean modern Devanagari wordmark highlighting the horizontal shirorekha and geometric lotus mark.",
     tagLeft: "Aesthetic Typography",
     tagRight: "Wordmark Design",
-    tagRightColor: "var(--brand-primary)",
+    tagRightColor: "var(--accent)",
   },
   {
     badge: "Rigveda Folio",
@@ -24,11 +24,11 @@ const GALLERY_CARDS = [
     cover: true,
     img: "/images/rigveda_manuscript.jpg",
     alt: "Historical Rigveda Sanskrit Devanagari Manuscript",
-    title: "ऋग्वेद पाण्डुलिपि • Vedic Manuscript",
-    desc: "High-resolution photograph of an authentic preserved Sanskrit Rigveda folio in classical Devanagari, featuring sacred musical accents (उदात्त, अनुदात्त, स्वरित) required for canonical Vedic recitation.",
+    title: "Rigveda Manuscript",
+    desc: "Preserved Sanskrit Rigveda folio in classical Devanagari with sacred pitch accents required for Vedic recitation.",
     tagLeft: "Historical Archive",
     tagRight: "Lalchand Library",
-    tagRightColor: "var(--accent-gold-dark)",
+    tagRightColor: "var(--accent)",
   },
   {
     badge: "British Museum",
@@ -36,11 +36,11 @@ const GALLERY_CARDS = [
     cover: true,
     img: "/images/nataraja_shiva.jpg",
     alt: "Lord Shiva Nataraja Bronze Sculpture at British Museum",
-    title: "नटराज • The Damaru of Shiva",
-    desc: "Famous 1100 CE Chola bronze sculpture of Lord Shiva Nataraja at the British Museum. His upper right hand holds the sacred Damaru whose 14 acoustic beats revealed the 14 Shiva Sūtras.",
+    title: "Nataraja · Damaru of Shiva",
+    desc: "1100 CE Chola bronze sculpture whose upper right hand holds the Damaru tied to the 14 Shiva Sutras.",
     tagLeft: "1100 CE Chola Bronze",
-    tagRight: "14 Shiva Sūtras",
-    tagRightColor: "var(--brand-primary)",
+    tagRight: "14 Shiva Sutras",
+    tagRightColor: "var(--accent)",
   },
   {
     badge: "Palm-Leaf MS",
@@ -48,11 +48,11 @@ const GALLERY_CARDS = [
     cover: true,
     img: "/images/vedic_palmleaf_manuscript.jpg",
     alt: "Ancient Sanskrit Palm Leaf Manuscript MS 2097",
-    title: "तालपत्र पाण्डुलिपि • Rigveda MS 2097",
-    desc: "Historical long-strip palm-leaf folio preserving ancient Sanskrit verses with commentary, reflecting millennia of rigorous oral and scribal transmission across Indian universities.",
-    tagLeft: "Vedic University Heritage",
+    title: "Palm-Leaf Rigveda MS 2097",
+    desc: "Historical palm-leaf folio preserving Sanskrit verses and commentary through oral and scribal tradition.",
+    tagLeft: "Vedic Heritage",
     tagRight: "Palm-Leaf Archive",
-    tagRightColor: "var(--status-clean)",
+    tagRightColor: "var(--success)",
   },
   {
     badge: "IKS Science",
@@ -60,11 +60,11 @@ const GALLERY_CARDS = [
     cover: false,
     img: "/images/sthana_sacred_geometry.svg",
     alt: "Articulatory Sthana Sacred Geometry",
-    title: "स्थान विन्यास • The 5 Vocal Sites",
-    desc: "Minimalist graphic mapping the 5 canonical anatomical sound gates: Kaṇṭha (throat), Tālu (hard palate), Mūrdhā (palate roof), Danta (teeth), and Oṣṭha (lips).",
-    tagLeft: "Pāṇinīya Śikṣā",
-    tagRight: "Anatomical Nodes",
-    tagRightColor: "var(--accent-gold-dark)",
+    title: "The 5 Vocal Sites",
+    desc: "Clean visual map of the five vocal placement points: throat, palate, roof of mouth, teeth, and lips.",
+    tagLeft: "Paniniya Shiksha",
+    tagRight: "Vocal Geometry",
+    tagRightColor: "var(--accent)",
   },
   {
     badge: "Acoustic Origin",
@@ -72,11 +72,11 @@ const GALLERY_CARDS = [
     cover: false,
     img: "/images/shiva_damaru_sound.svg",
     alt: "Shiva Damaru Sound Frequencies Graphic",
-    title: "नादब्रह्म • Sound Frequency Matrix",
-    desc: "Acoustic waveform model illustrating how the Damaru's percussion generated the 14 Maheshwara Sutras, forming the world's first algorithmic phonetic classification table.",
-    tagLeft: "Nāda Brahma",
-    tagRight: "Pāṇinian Grammar",
-    tagRightColor: "var(--brand-primary)",
+    title: "Sound Frequency Matrix",
+    desc: "Acoustic waveform model showing how the 14 Shiva Sutras organize every Sanskrit phoneme logically.",
+    tagLeft: "Nada Brahma",
+    tagRight: "Paninian Grammar",
+    tagRightColor: "var(--accent)",
   },
 ];
 
@@ -142,31 +142,26 @@ export default function LearnPage() {
   return (
     <main className="main-wrapper">
       <div className="section-head-wrap" style={{ marginTop: "0.5rem", marginBottom: "2rem" }}>
-        <div className="section-tagline">Study Hub &amp; Heritage</div>
-        <h1 className="hero-epic-title" style={{ fontSize: "clamp(1.9rem, 4vw, 2.7rem)", marginBottom: "0.5rem" }}>
-          Sanskrit <span className="gradient-text">Study Hub</span> &amp; Vedic Gallery
+        <div className="ui-pill" style={{ marginBottom: "0.6rem" }}>Study Hub &amp; Heritage</div>
+        <h1 className="ui-display" style={{ fontSize: "clamp(1.85rem, 3.6vw, 2.5rem)", marginBottom: "0.5rem" }}>
+          Sanskrit Study Hub &amp; Vedic Gallery
         </h1>
-        <p className="section-desc">
-          Explore classical Sandhi rules, noun declensions, verb conjugations, pronunciation pitfalls, and historical manuscripts.
+        <p className="ui-subtitle">
+          Explore Sandhi rules, noun cases, verb tenses, common pronunciation pitfalls, and historical manuscripts.
         </p>
       </div>
 
       {/* VEDIC GALLERY */}
       <section id="vedic-gallery" className="vedic-gallery-section">
         <div className="section-head-wrap" style={{ marginBottom: "1.5rem" }}>
-          <div className="pitch-pill gold" style={{ marginBottom: "0.5rem" }}>
-            <svg className="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-            </svg>
-            <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--accent)", textTransform: "uppercase", letterSpacing: "0.04em" }}>
-              Vedic Aesthetics &amp; Historical Manuscripts
-            </span>
+          <div style={{ fontSize: "0.76rem", fontWeight: 600, color: "var(--accent)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.45rem" }}>
+            Vedic Aesthetics &amp; Manuscripts
           </div>
-          <h1 className="ui-display" style={{ fontSize: "clamp(1.85rem, 3.2vw, 2.55rem)", marginBottom: "0.55rem" }}>
+          <h2 className="ui-title" style={{ fontSize: "clamp(1.45rem, 2.6vw, 1.9rem)", marginBottom: "0.4rem" }}>
             The Art &amp; Heritage of Sanskrit
-          </h1>
-          <p className="ui-subtitle" style={{ maxWidth: "700px" }}>
-            From modern Devanagari typography to thousand-year-old preserved palm-leaf folios, explore the visual and acoustic heritage of the <em>Śikṣā Vedāṅga</em>.
+          </h2>
+          <p className="ui-subtitle" style={{ maxWidth: "680px" }}>
+            From clean Devanagari typography to thousand-year-old palm-leaf folios, explore the visual history of Sanskrit phonetics.
           </p>
         </div>
 
@@ -183,7 +178,7 @@ export default function LearnPage() {
                 <p className="art-card-desc">{card.desc}</p>
                 <div className="art-card-meta">
                   <span>{card.tagLeft}</span>
-                  <span style={{ color: card.tagRightColor, fontWeight: 700 }}>{card.tagRight}</span>
+                  <span style={{ color: card.tagRightColor, fontWeight: 600 }}>{card.tagRight}</span>
                 </div>
               </div>
             </div>
@@ -194,14 +189,14 @@ export default function LearnPage() {
       {/* 6-TAB SANSKRIT MASTER STUDY NOTES */}
       <section id="sanskrit-notes" className="notes-container">
         <div className="section-head-wrap" style={{ marginBottom: "1.5rem" }}>
-          <div style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--accent)", textTransform: "uppercase", letterSpacing: "0.04em", marginBottom: "0.45rem" }}>
-            शिक्षा ज्ञानकोश • Reference Encyclopedia
+          <div style={{ fontSize: "0.76rem", fontWeight: 600, color: "var(--accent)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.4rem" }}>
+            Reference Encyclopedia
           </div>
-          <h2 className="ui-title" style={{ fontSize: "1.65rem", marginBottom: "0.4rem" }}>
-            How to Learn Sanskrit: Master Study Notes
+          <h2 className="ui-title" style={{ fontSize: "1.6rem", marginBottom: "0.35rem" }}>
+            Sanskrit Master Study Notes
           </h2>
           <p className="ui-subtitle">
-            A complete pedagogical blueprint from phonetic mastery to Vedic śloka recitation. Select any study module below.
+            A structured learning guide from phonetic foundations to shloka recitation. Select any study module below.
           </p>
         </div>
 
@@ -346,20 +341,20 @@ export default function LearnPage() {
           {activeNote === "sandhi" && (
             <div className="note-pane active">
               <div style={{ marginBottom: "1.5rem" }}>
-                <h3 className="classical-heading" style={{ fontSize: "1.35rem", marginBottom: "0.4rem" }}>
-                  सन्धि नियम (Sandhi Rules Simplified)
+                <h3 className="ui-title" style={{ fontSize: "1.3rem", marginBottom: "0.35rem" }}>
+                  Sandhi Rules Simplified
                 </h3>
-                <p style={{ color: "var(--text-secondary)", fontSize: "0.92rem" }}>
-                  Sandhi (euphonic combination) is the biological flow of vocal organs when two phonemes meet without pause.
+                <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem" }}>
+                  Sandhi describes how adjacent sounds blend smoothly together when spoken aloud.
                 </p>
               </div>
               <div className="sandhi-grid">
                 {SANDHI_RULES.map((rule) => (
                   <div key={rule.title} className="sandhi-card">
-                    <span className="pitch-pill" style={{ fontSize: "0.72rem", marginBottom: "0.4rem" }}>
+                    <span className="ui-pill" style={{ fontSize: "0.72rem", marginBottom: "0.45rem" }}>
                       {rule.sutra}
                     </span>
-                    <h4 style={{ fontSize: "1.1rem", color: "var(--text-primary)", fontWeight: 800 }}>
+                    <h4 style={{ fontSize: "1.02rem", color: "var(--text-primary)", fontWeight: 600 }}>
                       {rule.title}
                     </h4>
                     <p style={{ fontSize: "0.85rem", color: "var(--text-secondary)", margin: "0.35rem 0" }}>
@@ -378,11 +373,11 @@ export default function LearnPage() {
           {activeNote === "vibhakti" && (
             <div className="note-pane active">
               <div style={{ marginBottom: "1.5rem" }}>
-                <h3 className="classical-heading" style={{ fontSize: "1.35rem", marginBottom: "0.4rem" }}>
-                  कारक व विभक्ति चक्र (The 8 Noun Cases - राम शब्द)
+                <h3 className="ui-title" style={{ fontSize: "1.3rem", marginBottom: "0.35rem" }}>
+                  The 8 Noun Cases (Vibhakti)
                 </h3>
-                <p style={{ color: "var(--text-secondary)", fontSize: "0.92rem" }}>
-                  In Sanskrit, prepositions like &quot;in&quot;, &quot;by&quot;, &quot;for&quot;, and &quot;of&quot; are coded directly as case endings (विभक्ति).
+                <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem" }}>
+                  In Sanskrit, prepositions like &quot;in&quot;, &quot;by&quot;, &quot;for&quot;, and &quot;of&quot; are encoded directly as noun endings.
                 </p>
               </div>
               <div className="vibhakti-table-wrap">
@@ -419,18 +414,18 @@ export default function LearnPage() {
           {activeNote === "dhatu" && (
             <div className="note-pane active">
               <div style={{ marginBottom: "1.5rem" }}>
-                <h3 className="classical-heading" style={{ fontSize: "1.35rem", marginBottom: "0.4rem" }}>
-                  क्रियापद व धातुरूप (Verb Conjugation Matrix - पठ् धातु)
+                <h3 className="ui-title" style={{ fontSize: "1.3rem", marginBottom: "0.35rem" }}>
+                  Verb Conjugation Matrix
                 </h3>
-                <p style={{ color: "var(--text-secondary)", fontSize: "0.92rem" }}>
-                  Sanskrit verbs do not rely on auxiliary words like &quot;is/was/will&quot;. Every person, number, and tense is coded directly into the suffix.
+                <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem" }}>
+                  Sanskrit verbs encode person, number, and tense directly into the ending of the verb root.
                 </p>
               </div>
 
               <div className="vibhakti-table-wrap" style={{ marginBottom: "1.5rem" }}>
-                <div style={{ background: "var(--surface-sub)", padding: "0.75rem 1rem", borderBottom: "1px solid var(--border-subtle)", fontWeight: 700 }}>
-                  लट् लकार (Present Tense - वर्तमान काल) of{" "}
-                  <span className="deva-text" style={{ color: "var(--brand-primary)", fontSize: "1.1rem" }}>पठ्</span> (To Read / Study)
+                <div style={{ background: "var(--bg-subtle)", padding: "0.75rem 1rem", borderBottom: "1px solid var(--border-hairline)", fontWeight: 600 }}>
+                  Present Tense of{" "}
+                  <span className="deva-text" style={{ color: "var(--accent)", fontSize: "1.08rem" }}>पठ्</span> (To Read / Study)
                 </div>
                 <table className="vibhakti-table">
                   <thead>
@@ -470,28 +465,28 @@ export default function LearnPage() {
 
               <div className="roadmap-timeline">
                 <div className="roadmap-card">
-                  <span className="roadmap-step-badge">१. लट् लकार</span>
-                  <h4>Present Tense (वर्तमान)</h4>
+                  <span className="roadmap-step-badge">1. Present Tense</span>
+                  <h4>Lat Lakara</h4>
                   <p>Indicates current ongoing action.</p>
-                  <div className="deva-text" style={{ fontWeight: 700, color: "var(--brand-primary)" }}>पठति • गच्छति • वदति</div>
+                  <div className="deva-text" style={{ fontWeight: 500, color: "var(--accent)" }}>पठति • गच्छति • वदति</div>
                 </div>
                 <div className="roadmap-card">
-                  <span className="roadmap-step-badge">२. लङ् लकार</span>
-                  <h4>Past Tense (अनद्यतन भूत)</h4>
+                  <span className="roadmap-step-badge">2. Past Tense</span>
+                  <h4>Lang Lakara</h4>
                   <p>Indicates past completed action with prefix &apos;अ-&apos;.</p>
-                  <div className="deva-text" style={{ fontWeight: 700, color: "var(--brand-primary)" }}>अपठत् • अगच्छत् • अवदत्</div>
+                  <div className="deva-text" style={{ fontWeight: 500, color: "var(--accent)" }}>अपठत् • अगच्छत् • अवदत्</div>
                 </div>
                 <div className="roadmap-card">
-                  <span className="roadmap-step-badge">३. लृट् लकार</span>
-                  <h4>Future Tense (भविष्यत्)</h4>
-                  <p>Indicates future intention with &apos;-ष्य-&apos;.</p>
-                  <div className="deva-text" style={{ fontWeight: 700, color: "var(--brand-primary)" }}>पठिष्यति • गमिष्यति • वदिष्यति</div>
+                  <span className="roadmap-step-badge">3. Future Tense</span>
+                  <h4>Lrit Lakara</h4>
+                  <p>Indicates future action with &apos;-ष्य-&apos;.</p>
+                  <div className="deva-text" style={{ fontWeight: 500, color: "var(--accent)" }}>पठिष्यति • गमिष्यति • वदिष्यति</div>
                 </div>
                 <div className="roadmap-card">
-                  <span className="roadmap-step-badge">४. लोट् लकार</span>
-                  <h4>Imperative / Request (आज्ञा)</h4>
-                  <p>Used for blessings, orders, and polite requests.</p>
-                  <div className="deva-text" style={{ fontWeight: 700, color: "var(--brand-primary)" }}>पठतु • गच्छतु • वदतु</div>
+                  <span className="roadmap-step-badge">4. Imperative</span>
+                  <h4>Lot Lakara</h4>
+                  <p>Used for blessings, instructions, and requests.</p>
+                  <div className="deva-text" style={{ fontWeight: 500, color: "var(--accent)" }}>पठतु • गच्छतु • वदतु</div>
                 </div>
               </div>
             </div>
@@ -500,11 +495,11 @@ export default function LearnPage() {
           {activeNote === "pitfalls" && (
             <div className="note-pane active">
               <div style={{ marginBottom: "1.5rem" }}>
-                <h3 className="classical-heading" style={{ fontSize: "1.35rem", marginBottom: "0.4rem" }}>
-                  Core Pronunciation Pitfalls (Why VaaniAI Exists!)
+                <h3 className="ui-title" style={{ fontSize: "1.3rem", marginBottom: "0.35rem" }}>
+                  Core Pronunciation Pitfalls
                 </h3>
-                <p style={{ color: "var(--text-secondary)", fontSize: "0.92rem" }}>
-                  These phonetic distinctions are routinely blurred by non-native speakers, shifting word meaning cleanly unless tongue placement is exact.
+                <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem" }}>
+                  These sound pairs are often blurred by beginners, changing word meaning unless tongue placement is exact.
                 </p>
               </div>
               <div className="pitfall-cards-grid">
@@ -607,11 +602,11 @@ export default function LearnPage() {
           {activeNote === "shiva-code" && (
             <div className="note-pane active">
               <div style={{ marginBottom: "1.5rem" }}>
-                <h3 className="classical-heading" style={{ fontSize: "1.35rem", marginBottom: "0.4rem" }}>
-                  माहेश्वर सूत्राणि: The 14 Primordial Code Blocks
+                <h3 className="ui-title" style={{ fontSize: "1.3rem", marginBottom: "0.35rem" }}>
+                  The 14 Maheshwara Sutras
                 </h3>
-                <p style={{ color: "var(--text-secondary)", fontSize: "0.92rem" }}>
-                  How Pāṇini compressed all human vocal acoustics into 14 mathematical sound arrays (Pratyāhāras) that serve as the world&apos;s first formal algorithmic alphabet:
+                <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem" }}>
+                  How Panini compressed Sanskrit phonetics into 14 compact sound groups:
                 </p>
               </div>
               <div className="shiva-sutras-grid">

@@ -257,10 +257,10 @@ export default function DashboardPage() {
                 </div>
 
                 <div style={{ marginTop: "1rem", display: "flex", alignItems: "baseline", gap: "0.45rem" }}>
-                  <span id="stat-attempts" style={{ fontSize: "1.95rem", fontWeight: 700, letterSpacing: "-0.03em" }}>
+                  <span id="stat-attempts" style={{ fontSize: "1.9rem", fontWeight: 600, letterSpacing: "-0.025em" }}>
                     {loading ? "--" : totalAttempts}
                   </span>
-                  <span style={{ fontSize: "0.78rem", color: "var(--text-muted)", fontWeight: 600 }}>UTTERANCES</span>
+                  <span style={{ fontSize: "0.75rem", color: "var(--text-muted)", fontWeight: 500 }}>UTTERANCES</span>
                 </div>
                 <div style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>Total recorded sessions</div>
               </div>
@@ -363,7 +363,7 @@ export default function DashboardPage() {
             <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-start", justifyContent: "space-between", gap: "0.75rem", marginBottom: "0.85rem" }}>
               <div>
                 <div style={{ fontSize: "0.84rem", fontWeight: 600, color: "var(--text-secondary)" }}>Accuracy Flow</div>
-                <div style={{ fontSize: "1.75rem", fontWeight: 700, letterSpacing: "-0.03em", marginTop: "0.1rem" }}>
+                <div style={{ fontSize: "1.7rem", fontWeight: 600, letterSpacing: "-0.025em", marginTop: "0.1rem" }}>
                   {totalAttempts > 0 ? `${avgScore}.0%` : "0.0%"}
                 </div>
                 <div className="ui-segmented" style={{ marginTop: "0.55rem" }}>
@@ -426,7 +426,7 @@ export default function DashboardPage() {
                               {labelText}
                             </div>
                           </td>
-                          <td style={{ fontWeight: 700, color: score >= 85 ? "var(--success)" : score >= 65 ? "var(--warning)" : "var(--danger)" }}>
+                          <td style={{ fontWeight: 600, color: score >= 85 ? "var(--success)" : score >= 65 ? "var(--warning)" : "var(--danger)" }}>
                             {score}%
                           </td>
                           <td style={{ color: "var(--text-muted)", fontSize: "0.78rem", whiteSpace: "nowrap" }}>
@@ -483,17 +483,17 @@ export default function DashboardPage() {
           <div className="ui-card" style={{ padding: "1.15rem" }}>
             <div className="mn-emerald-card">
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span style={{ width: "30px", height: "22px", borderRadius: "6px", background: "rgba(255,255,255,0.16)", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: "0.7rem", fontWeight: 700, color: "#fb923c" }}>
+                <span style={{ width: "30px", height: "22px", borderRadius: "6px", background: "rgba(255,255,255,0.16)", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: "0.72rem", fontWeight: 600, color: "#fb923c" }}>
                   वा
                 </span>
-                <span style={{ fontSize: "0.72rem", fontWeight: 700, letterSpacing: "0.06em", color: "rgba(255,255,255,0.72)" }}>
-                  ŚIKṢĀ STUDIO
+                <span style={{ fontSize: "0.72rem", fontWeight: 600, letterSpacing: "0.06em", color: "rgba(255,255,255,0.72)" }}>
+                  SHIKSHA STUDIO
                 </span>
               </div>
 
               <div style={{ margin: "1rem 0" }}>
                 <div style={{ fontSize: "0.72rem", color: "rgba(255,255,255,0.62)" }}>Current Focus Site</div>
-                <div style={{ fontSize: "1.22rem", fontWeight: 700, color: "#ffffff", letterSpacing: "-0.01em" }}>
+                <div style={{ fontSize: "1.2rem", fontWeight: 600, color: "#ffffff", letterSpacing: "-0.01em" }}>
                   {weakVargaDisplay}
                 </div>
               </div>
@@ -501,11 +501,11 @@ export default function DashboardPage() {
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
                 <div>
                   <div style={{ fontSize: "0.65rem", color: "rgba(255,255,255,0.58)" }}>Learner</div>
-                  <div style={{ fontSize: "0.84rem", fontWeight: 600 }}>{displayName}</div>
+                  <div style={{ fontSize: "0.84rem", fontWeight: 500 }}>{displayName}</div>
                 </div>
                 <div style={{ textAlign: "right" }}>
                   <div style={{ fontSize: "0.65rem", color: "rgba(255,255,255,0.58)" }}>Average</div>
-                  <div style={{ fontSize: "0.86rem", fontWeight: 700, color: "#fb923c" }}>
+                  <div style={{ fontSize: "0.86rem", fontWeight: 600, color: "#fb923c" }}>
                     {totalAttempts > 0 ? `${avgScore}%` : "--"}
                   </div>
                 </div>
@@ -580,7 +580,7 @@ export default function DashboardPage() {
                       <strong className="deva-text" style={{ fontSize: "1.1rem" }}>{w.symbol}</strong>
                       <span style={{ fontSize: "0.78rem", color: "var(--text-muted)" }}>/{w.roman || w.symbol}/</span>
                     </span>
-                    <span style={{ fontSize: "0.74rem", fontWeight: 700, color: "var(--danger)" }}>{w.count}×</span>
+                    <span style={{ fontSize: "0.74rem", fontWeight: 600, color: "var(--danger)" }}>{w.count}×</span>
                   </div>
                 ))
               )}
@@ -620,13 +620,13 @@ export default function DashboardPage() {
             <div className="compare-grid" style={{ marginTop: 0 }}>
               <div style={{ background: "var(--bg-subtle)", padding: "0.85rem", borderRadius: "var(--radius-sm)" }}>
                 <div style={{ fontSize: "0.72rem", fontWeight: 600, color: "var(--text-muted)" }}>TARGET</div>
-                <div className="deva-text" style={{ fontSize: "1.15rem", fontWeight: 700, marginTop: "0.2rem" }}>
+                <div className="deva-text" style={{ fontSize: "1.15rem", fontWeight: 500, marginTop: "0.2rem" }}>
                   {selectedAttempt.target_text || selectedAttempt.target_title || selectedAttempt.item_id}
                 </div>
               </div>
               <div style={{ background: "var(--bg-subtle)", padding: "0.85rem", borderRadius: "var(--radius-sm)" }}>
                 <div style={{ fontSize: "0.72rem", fontWeight: 600, color: "var(--text-muted)" }}>HEARD</div>
-                <div className="deva-text" style={{ fontSize: "1.15rem", fontWeight: 700, color: "var(--success)", marginTop: "0.2rem" }}>
+                <div className="deva-text" style={{ fontSize: "1.15rem", fontWeight: 500, color: "var(--success)", marginTop: "0.2rem" }}>
                   {selectedAttempt.recognized_text || "—"}
                 </div>
               </div>

@@ -232,7 +232,7 @@ function PracticeInner() {
             Guided Practice
           </h1>
           <p className="ui-subtitle" style={{ fontSize: "0.9rem" }}>
-            Select a syllable, word, or śloka and inspect exact tongue placement.
+            Select a syllable, word, or shloka and inspect exact tongue placement.
           </p>
         </div>
       </div>
@@ -245,7 +245,7 @@ function PracticeInner() {
               { id: "all", label: "All Items" },
               { id: "letter", label: "Minimal Pairs" },
               { id: "word", label: "Words" },
-              { id: "shloka", label: "Ślokas" },
+              { id: "shloka", label: "Shlokas" },
             ] as const
           ).map((tab) => (
             <button
@@ -439,13 +439,13 @@ function PracticeInner() {
             <div id="res-utterance-compare" className="compare-grid" style={{ textAlign: "left" }}>
               <div className="sutra-banner" style={{ marginBottom: 0, borderLeftColor: "var(--success)" }}>
                 <div className="sutra-title" style={{ color: "var(--success)" }}>Target Phrase</div>
-                <div className="deva-text" style={{ fontSize: "1.18rem", fontWeight: 700 }}>
+                <div className="deva-text" style={{ fontSize: "1.18rem", fontWeight: 500 }}>
                   {currentItem?.text || result.target_item?.text || "--"}
                 </div>
               </div>
               <div className="sutra-banner" style={{ marginBottom: 0 }}>
                 <div className="sutra-title">What You Said</div>
-                <div className="deva-text" style={{ fontSize: "1.18rem", fontWeight: 700 }}>
+                <div className="deva-text" style={{ fontSize: "1.18rem", fontWeight: 500 }}>
                   {result.recognized_text || "—"}
                 </div>
               </div>
