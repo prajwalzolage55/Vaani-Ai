@@ -8,7 +8,10 @@ export default function Footer() {
         <div className="lp-footer-grid">
           <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
             <Link href="/" className="lp-brand">
-              <span className="lp-brand-mark" aria-hidden="true">वा</span>
+              <span className="lp-brand-mark" aria-hidden="true">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/images/vaani-logo.png" alt="VaaniAI" />
+              </span>
               <span>VaaniAI</span>
             </Link>
             <p style={{ fontSize: "0.9rem", lineHeight: 1.65, color: "var(--v-muted)", maxWidth: "280px" }}>

@@ -107,7 +107,10 @@ export default function WorkspaceSidebar({
         {/* Top Brand + Minimize / Maximize Toggle */}
         <div className="mn-sidebar-head">
           <Link href="/" className="mn-brand" title="VaaniAI Home" onClick={onCloseMobile}>
-            <span className="mn-brand-badge">वा</span>
+            <span className="mn-brand-badge">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/images/vaani-logo.png" alt="VaaniAI" />
+            </span>
             <span className="mn-sidebar-label">VaaniAI</span>
           </Link>
 

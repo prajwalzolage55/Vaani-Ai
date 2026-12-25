@@ -101,8 +101,9 @@ function LoginFormInner() {
     <main style={{ minHeight: "calc(100vh - 125px)", display: "flex", alignItems: "center", justifyContent: "center", padding: "2.5rem 1.25rem" }}>
       <div className="ui-card" style={{ width: "100%", maxWidth: "410px", padding: "2rem" }}>
         <div style={{ textAlign: "center", marginBottom: "1.5rem" }}>
-          <div className="mn-brand-badge" style={{ width: "44px", height: "44px", fontSize: "1.25rem", margin: "0 auto 0.85rem", borderRadius: "12px" }}>
-            वा
+          <div className="mn-brand-badge" style={{ width: "76px", height: "76px", margin: "0 auto 0.75rem" }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/images/vaani-logo.png" alt="VaaniAI" />
           </div>
           <h1 className="ui-title" style={{ fontSize: "1.45rem", marginBottom: "0.25rem" }}>
             {mode === "signin" ? "Sign in to VaaniAI" : "Create your account"}

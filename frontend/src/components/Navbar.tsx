@@ -67,7 +67,10 @@ export default function Navbar() {
       <header className={`lp-header ${scrolled ? "scrolled" : ""}`}>
         <div className="lp-header-inner">
           <Link href="/" className="lp-brand" id="brand-home-link" title="VaaniAI Home">
-            <span className="lp-brand-mark" aria-hidden="true">वा</span>
+            <span className="lp-brand-mark" aria-hidden="true">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/images/vaani-logo.png" alt="VaaniAI" />
+            </span>
             <span>VaaniAI</span>
           </Link>
 
@@ -201,7 +204,10 @@ export default function Navbar() {
         <div className="lp-mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation">
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
             <Link href="/" className="lp-brand" onClick={() => setMobileOpen(false)}>
-              <span className="lp-brand-mark" aria-hidden="true">वा</span>
+              <span className="lp-brand-mark" aria-hidden="true">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/images/vaani-logo.png" alt="VaaniAI" />
+            </span>
               <span>VaaniAI</span>
             </Link>
             <button type="button" className="lp-mobile-toggle" style={{ display: "inline-flex" }} aria-label="Close navigation menu" onClick={() => setMobileOpen(false)}>

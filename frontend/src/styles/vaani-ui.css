@@ -358,19 +358,19 @@ body {
 }
 
 .mn-brand-badge {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #fb923c 0%, #ea580c 100%);
-  color: #ffffff;
+  width: 38px;
+  height: 38px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-deva-art);
-  font-weight: 400;
-  font-size: 1.15rem;
-  box-shadow: 0 3px 10px rgba(234, 88, 12, 0.28);
   flex-shrink: 0;
+}
+
+.mn-brand-badge img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
 }
 
 /* Public Top Header */

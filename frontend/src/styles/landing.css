@@ -248,18 +248,19 @@
 }
 
 .lp-brand-mark {
-  width: 30px;
-  height: 30px;
-  border-radius: 7px;
-  background: var(--v-terracotta);
-  color: var(--v-white);
-  font-family: var(--font-deva-art);
-  font-size: 1.1rem;
-  font-weight: 400;
+  width: 36px;
+  height: 36px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+}
+
+.lp-brand-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
 }
 
 .lp-nav-list {

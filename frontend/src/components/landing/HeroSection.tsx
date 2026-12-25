@@ -84,7 +84,10 @@ export default function HeroSection() {
           {/* Minimal Browser / App Bar */}
           <div className="v-stage-chrome">
             <div className="v-chrome-left">
-              <span className="lp-brand-mark" style={{ width: "22px", height: "22px", fontSize: "0.72rem", borderRadius: "5px" }} aria-hidden="true">वा</span>
+              <span className="lp-brand-mark" style={{ width: "26px", height: "26px" }} aria-hidden="true">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/images/vaani-logo.png" alt="VaaniAI" />
+              </span>
               <span>VaaniAI Studio — Sound Contrast &amp; Vocal Placement</span>
             </div>
 
