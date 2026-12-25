@@ -24,6 +24,12 @@ export async function generateMetadata({
   return {
     title: `${scripture.title} — PDF Reader`,
     description: `${scripture.subtitle}. Read online or download the archival ${scripture.publisher} edition (${scripture.languages}) for free.`,
+    alternates: { canonical: `/scriptures/${scripture.slug}` },
+    openGraph: {
+      title: `${scripture.title} | VaaniAI`,
+      description: `${scripture.subtitle} — ${scripture.languages}. Read online inside VaaniAI.`,
+      url: `/scriptures/${scripture.slug}`,
+    },
   };
 }
 

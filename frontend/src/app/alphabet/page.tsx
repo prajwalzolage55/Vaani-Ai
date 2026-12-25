@@ -1,6 +1,20 @@
 import React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import VarnamalaExplorer from "@/components/VarnamalaExplorer";
+
+export const metadata: Metadata = {
+  title: "Sanskrit Alphabet (Varṇamālā) — All 46+ Letters & Audio",
+  description:
+    "Explore every Sanskrit vowel, consonant, sibilant, and conjunct with Devanagari, IAST transliteration, Pāṇinian articulation point (Sthāna), and audio pronunciation.",
+  alternates: { canonical: "/alphabet" },
+  openGraph: {
+    title: "Sanskrit Alphabet (Varṇamālā) | VaaniAI",
+    description:
+      "Interactive guide to every Sanskrit letter with Sthāna articulation sites and audio pronunciation.",
+    url: "/alphabet",
+  },
+};
 
 export default function AlphabetPage() {
   return (
