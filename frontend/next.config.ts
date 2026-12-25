@@ -13,7 +13,7 @@ const CONTENT_SECURITY_POLICY = [
   "img-src 'self' data: blob: https:",
   "media-src 'self' blob: data: https:",
   "connect-src 'self' https: http://127.0.0.1:8000 http://localhost:8000",
-  "frame-src 'self' https://*.firebaseapp.com https://accounts.google.com",
+  "frame-src 'self' https://*.firebaseapp.com https://accounts.google.com https://archive.org",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

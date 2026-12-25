@@ -10,6 +10,7 @@ import {
   SMRITI_NODES,
   type ScriptureNode,
 } from "@/data/scriptureTree";
+import { SCRIPTURE_EDITIONS } from "@/data/scriptureLibrary";
 import { speakSanskritText } from "@/lib/speech";
 import { useToast } from "@/context/ToastContext";
 
@@ -316,19 +317,49 @@ export default function ScripturesPage() {
                 </Link>
               )}
 
-              {selectedNode.id !== "root" && (
-                <div
-                  style={{
-                    padding: "0.6rem 0.85rem",
-                    borderRadius: "var(--radius-sm)",
-                    background: "var(--bg-subtle)",
-                    fontSize: "0.78rem",
-                    color: "var(--text-muted)",
-                    textAlign: "center",
-                  }}
-                >
-                  Full text list for {selectedNode.title} will open on the next page.
+              {selectedNode.id === "itihasa" ? (
+                <div style={{ display: "flex", flexDirection: "column", gap: "0.45rem" }}>
+                  {SCRIPTURE_EDITIONS.map((ed) => (
+                    <Link
+                      key={ed.slug}
+                      href={`/scriptures/${ed.slug}`}
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: "0.5rem",
+                        padding: "0.62rem 0.85rem",
+                        borderRadius: "var(--radius-sm)",
+                        background: "var(--bg-subtle)",
+                        border: "1px solid var(--border-subtle)",
+                        textDecoration: "none",
+                        color: "var(--text-primary)",
+                        fontSize: "0.84rem",
+                        fontWeight: 600,
+                      }}
+                    >
+                      <span>{ed.title}</span>
+                      <span style={{ fontSize: "0.75rem", color: "var(--accent)", whiteSpace: "nowrap" }}>
+                        Read PDF →
+                      </span>
+                    </Link>
+                  ))}
                 </div>
+              ) : (
+                selectedNode.id !== "root" && (
+                  <div
+                    style={{
+                      padding: "0.6rem 0.85rem",
+                      borderRadius: "var(--radius-sm)",
+                      background: "var(--bg-subtle)",
+                      fontSize: "0.78rem",
+                      color: "var(--text-muted)",
+                      textAlign: "center",
+                    }}
+                  >
+                    Full text list for {selectedNode.title} will open on the next page.
+                  </div>
+                )
               )}
             </div>
           </div>
