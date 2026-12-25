@@ -12,6 +12,8 @@ import hashlib
 import json
 import logging
 import re
+import threading
+import time
 from collections import OrderedDict
 from pathlib import Path
 from typing import Any
@@ -235,10 +237,20 @@ class TranslatorService:
         self._translation_cache: OrderedDict[str, dict[str, Any]] = OrderedDict()
         self._tts_cache: OrderedDict[str, dict[str, Any]] = OrderedDict()
         self._max_cache_entries = 200
-        # Reuse HTTP connections and skip recently-failing models to avoid long waits.
-        self._http = requests.Session()
+        # Per-thread HTTP sessions reuse connections without sharing a Session
+        # across FastAPI worker threads; lock protects the shared cooldown map.
+        self._local = threading.local()
         self._model_cooldowns: dict[str, float] = {}
+        self._cooldown_lock = threading.Lock()
         self._model_cooldown_seconds = 300
+
+    @property
+    def _http(self) -> requests.Session:
+        session = getattr(self._local, "session", None)
+        if session is None:
+            session = requests.Session()
+            self._local.session = session
+        return session
 
     # ---------------------------------------------------------
     # Provider & Model Metadata (No API keys exposed)
@@ -329,19 +341,23 @@ class TranslatorService:
         return f"{provider}|{model}"
 
     def _is_model_cooled_down(self, provider: str, model: str) -> bool:
-        import time
-        until = self._model_cooldowns.get(self._model_key(provider, model), 0)
-        if until <= time.time():
-            self._model_cooldowns.pop(self._model_key(provider, model), None)
-            return False
-        return True
+        key = self._model_key(provider, model)
+        with self._cooldown_lock:
+            until = self._model_cooldowns.get(key, 0)
+            if until <= time.time():
+                self._model_cooldowns.pop(key, None)
+                return False
+            return True
 
     def _mark_model_failure(self, provider: str, model: str) -> None:
-        import time
-        self._model_cooldowns[self._model_key(provider, model)] = time.time() + self._model_cooldown_seconds
+        key = self._model_key(provider, model)
+        with self._cooldown_lock:
+            self._model_cooldowns[key] = time.time() + self._model_cooldown_seconds
 
     def _mark_model_success(self, provider: str, model: str) -> None:
-        self._model_cooldowns.pop(self._model_key(provider, model), None)
+        key = self._model_key(provider, model)
+        with self._cooldown_lock:
+            self._model_cooldowns.pop(key, None)
 
     @staticmethod
     def _detect_script_language(text: str) -> str:
@@ -1077,7 +1093,7 @@ class TranslatorService:
         try:
             with open(audio_path, "rb") as audio_file:
                 files = {"file": (audio_path.name, audio_file, "application/octet-stream")}
-                resp = requests.post(
+                resp = self._http.post(
                     "https://api.groq.com/openai/v1/audio/transcriptions",
                     headers={"Authorization": f"Bearer {Config.GROQ_API_KEY}"},
                     data=form_data,
@@ -1173,7 +1189,7 @@ class TranslatorService:
                     "input": [{"source": clean_text}],
                 },
             }
-            resp = requests.post(
+            resp = self._http.post(
                 "https://dhruva-api.bhashini.gov.in/services/inference/pipeline",
                 headers=headers,
                 json=payload,

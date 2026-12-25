@@ -9,6 +9,8 @@ Tests for the VaaniAI Multilingual Sanskrit Translator:
 
 import base64
 import io
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -262,7 +264,7 @@ def test_stt_extension_guard_cleanup_and_groq_autodetect(client, monkeypatch):
         def json():
             return {"text": "नमस्कार मित्र", "language": "marathi"}
 
-    monkeypatch.setattr(tr_mod.requests, "post", lambda *a, **kw: FakeGroqResp())
+    monkeypatch.setattr(tr_mod.requests.Session, "post", lambda self, *a, **kw: FakeGroqResp())
 
     upload_dir = Path(Config.UPLOAD_FOLDER)
     before = set(p.name for p in upload_dir.iterdir())
@@ -304,7 +306,7 @@ def test_tts_option_a_browser_fallback_and_bhashini(client, monkeypatch):
         def json():
             return {"pipelineResponse": [{"audio": [{"audioContent": sample_b64}]}]}
 
-    monkeypatch.setattr(tr_mod.requests, "post", lambda *a, **kw: FakeBhashiniResp())
+    monkeypatch.setattr(tr_mod.requests.Session, "post", lambda self, *a, **kw: FakeBhashiniResp())
     live = client.post(
         "/api/translate/tts",
         headers=auth_headers(),
@@ -392,7 +394,7 @@ def test_sanskrit_to_english_hindi_marathi_and_stt(client, monkeypatch):
         captured_stt["data"] = data
         return FakeSaResp()
 
-    monkeypatch.setattr(tr_mod.requests, "post", fake_groq_post)
+    monkeypatch.setattr(tr_mod.requests.Session, "post", lambda self, *a, **kw: fake_groq_post(*a, **kw))
     stt_res = client.post(
         "/api/translate/stt",
         headers=auth_headers(),
@@ -458,3 +460,37 @@ def test_smart_autocorrect_and_opt_out(client):
     assert j_off["was_corrected"] is False
     assert j_off["corrected_source"] == "Knowlege gives humilty."
     assert j_off["correction_note"] == ""
+
+
+def test_thread_local_http_sessions_and_locked_model_cooldowns():
+    svc = tr_mod.translator_service
+    sessions = []
+    barrier = threading.Barrier(4)
+
+    def grab_session():
+        barrier.wait()
+        return svc._http
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        sessions = list(pool.map(lambda _: grab_session(), range(4)))
+
+    assert len({id(s) for s in sessions}) == 4, "Each worker thread must get its own Session"
+    assert svc._http is svc._http, "Session should be reused within the same thread"
+    assert isinstance(svc._cooldown_lock, type(threading.Lock()))
+
+    # Concurrent cooldown reads/writes must not raise or corrupt state.
+    before_keys = set(svc._model_cooldowns)
+
+    def touch_cooldown(i):
+        model = f"model_{i % 3}"
+        if i % 2:
+            svc._mark_model_failure("groq", model)
+        else:
+            svc._is_model_cooled_down("groq", model)
+            svc._mark_model_success("groq", model)
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        list(pool.map(touch_cooldown, range(60)))
+    assert {k for k in svc._model_cooldowns if k not in before_keys} <= {
+        "groq|model_0", "groq|model_1", "groq|model_2"
+    }
