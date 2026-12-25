@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
-const WORKSPACE_PREFIXES = ["/dashboard", "/practice", "/free", "/translator", "/profile"];
+const WORKSPACE_PREFIXES = ["/dashboard", "/practice", "/free", "/translator", "/profile", "/admin"];
 
 export default function AppChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || "/";
