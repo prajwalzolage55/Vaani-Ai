@@ -15,6 +15,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/scriptures/108-upanishads", priority: 0.9, changeFrequency: "monthly" as const },
     { path: "/scriptures/4-vedas", priority: 0.9, changeFrequency: "monthly" as const },
     { path: "/scriptures/4-upavedas", priority: 0.9, changeFrequency: "monthly" as const },
+    { path: "/scriptures/6-vedangas", priority: 0.9, changeFrequency: "monthly" as const },
+    { path: "/scriptures/18-mahapuranas", priority: 0.9, changeFrequency: "monthly" as const },
+    { path: "/scriptures/18-upapuranas", priority: 0.9, changeFrequency: "monthly" as const },
+    { path: "/scriptures/dharmashastra-niti", priority: 0.9, changeFrequency: "monthly" as const },
+    { path: "/scriptures/agamas-stotras", priority: 0.9, changeFrequency: "monthly" as const },
+    { path: "/scriptures/6-darshanas", priority: 0.9, changeFrequency: "monthly" as const },
     { path: "/privacy", priority: 0.3, changeFrequency: "yearly" as const },
     { path: "/terms", priority: 0.3, changeFrequency: "yearly" as const },
   ];

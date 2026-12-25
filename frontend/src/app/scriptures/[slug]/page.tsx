@@ -65,24 +65,6 @@ export default async function ScriptureReaderPage({
           </p>
         </div>
 
-        <div style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap" }}>
-          <a
-            href={scripture.volumes[0].url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="ui-btn ui-btn-primary"
-          >
-            Download PDF ({scripture.volumes[0].size})
-          </a>
-          <a
-            href={scripture.archivePageUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="ui-btn ui-btn-secondary"
-          >
-            Open on Archive.org
-          </a>
-        </div>
       </header>
 
       <ScriptureReaderPanel scripture={scripture} />

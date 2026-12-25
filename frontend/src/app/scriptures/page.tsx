@@ -319,7 +319,7 @@ export default function ScripturesPage() {
 
               {selectedNode.id === "itihasa" ? (
                 <div style={{ display: "flex", flexDirection: "column", gap: "0.45rem" }}>
-                  {SCRIPTURE_EDITIONS.filter((ed) => ed.slug !== "108-upanishads" && ed.slug !== "4-vedas" && ed.slug !== "4-upavedas").map((ed) => (
+                  {SCRIPTURE_EDITIONS.filter((ed) => ed.slug !== "108-upanishads" && ed.slug !== "4-vedas" && ed.slug !== "4-upavedas" && ed.slug !== "6-vedangas" && ed.slug !== "18-mahapuranas" && ed.slug !== "18-upapuranas" && ed.slug !== "dharmashastra-niti" && ed.slug !== "agamas-stotras" && ed.slug !== "6-darshanas").map((ed) => (
                     <Link
                       key={ed.slug}
                       href={`/scriptures/${ed.slug}`}
@@ -368,6 +368,54 @@ export default function ScripturesPage() {
                   style={{ width: "100%" }}
                 >
                   Read All 4 Upavedas PDFs →
+                </Link>
+              ) : selectedNode.id === "vedangas" ? (
+                <Link
+                  href="/scriptures/6-vedangas"
+                  className="ui-btn ui-btn-primary"
+                  style={{ width: "100%" }}
+                >
+                  Read All 6 Vedangas PDFs →
+                </Link>
+              ) : selectedNode.id === "mahapuranas" ? (
+                <Link
+                  href="/scriptures/18-mahapuranas"
+                  className="ui-btn ui-btn-primary"
+                  style={{ width: "100%" }}
+                >
+                  Read All 18 Mahapuranas PDFs →
+                </Link>
+              ) : selectedNode.id === "upapuranas" ? (
+                <Link
+                  href="/scriptures/18-upapuranas"
+                  className="ui-btn ui-btn-primary"
+                  style={{ width: "100%" }}
+                >
+                  Read 18 Upapuranas PDFs →
+                </Link>
+              ) : selectedNode.id === "dharmashastra" ? (
+                <Link
+                  href="/scriptures/dharmashastra-niti"
+                  className="ui-btn ui-btn-primary"
+                  style={{ width: "100%" }}
+                >
+                  Read Dharma &amp; Niti PDFs →
+                </Link>
+              ) : selectedNode.id === "agamas" ? (
+                <Link
+                  href="/scriptures/agamas-stotras"
+                  className="ui-btn ui-btn-primary"
+                  style={{ width: "100%" }}
+                >
+                  Read Agamas &amp; Stotras PDFs →
+                </Link>
+              ) : selectedNode.id === "darsanas" ? (
+                <Link
+                  href="/scriptures/6-darshanas"
+                  className="ui-btn ui-btn-primary"
+                  style={{ width: "100%" }}
+                >
+                  Read All 6 Darshanas PDFs →
                 </Link>
               ) : (
                 selectedNode.id !== "root" && (
