@@ -61,15 +61,15 @@ class DatabaseService:
             from pymongo import MongoClient
             self.client = MongoClient(
                 Config.MONGO_URI,
-                serverSelectionTimeoutMS=1000,
-                connectTimeoutMS=1000,
-                socketTimeoutMS=2500,
+                serverSelectionTimeoutMS=10000,
+                connectTimeoutMS=10000,
+                socketTimeoutMS=10000,
             )
             # Test ping
             self.client.admin.command('ping')
             self.db = self.client[Config.DB_NAME]
             self.use_mongo = True
-            logger.info(f"Connected to MongoDB at {Config.MONGO_URI} (DB: {Config.DB_NAME})")
+            logger.info(f"Connected to MongoDB (DB: {Config.DB_NAME})")
             
             # Sync seed data to MongoDB when collections are empty or missing newly added seed entries
             if self._sounds_cache and self.db["sounds"].count_documents({}) < len(self._sounds_cache):

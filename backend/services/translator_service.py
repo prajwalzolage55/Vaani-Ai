@@ -22,12 +22,16 @@ from config import Config
 
 logger = logging.getLogger("vaaniai.translator")
 
+GROQ_MODELS = [
+    {"id": "llama-3.1-8b-instant", "label": "Llama 3.1 8B Instant (Groq, fast)"},
+    {"id": "llama-3.3-70b-versatile", "label": "Llama 3.3 70B Versatile (Groq)"},
+    {"id": "gemma2-9b-it", "label": "Gemma 2 9B IT (Groq)"},
+]
+
 OPENROUTER_MODELS = [
-    {"id": "meta/muse-ember-1.1:free", "label": "Muse Ember 1.1 (Free • Fast & Reliable)"},
-    {"id": "nvidia/nemotron-3.5-lightning:free", "label": "Nemotron 3.5 Lightning (Free • Reasoning)"},
-    {"id": "google/gemma-4-31b-it:free", "label": "Gemma 4 31B IT (Free • Multilingual)"},
-    {"id": "google/gemma-4-26b-a4b-it:free", "label": "Gemma 4 26B A4B (Free • Efficient)"},
     {"id": "openrouter/free", "label": "OpenRouter Auto Free Router"},
+    {"id": "google/gemma-4-26b-a4b-it:free", "label": "Gemma 4 26B A4B (Free, efficient)"},
+    {"id": "google/gemma-4-31b-it:free", "label": "Gemma 4 31B IT (Free, multilingual)"},
 ]
 
 NVIDIA_MODELS = [
@@ -231,12 +235,20 @@ class TranslatorService:
         self._translation_cache: OrderedDict[str, dict[str, Any]] = OrderedDict()
         self._tts_cache: OrderedDict[str, dict[str, Any]] = OrderedDict()
         self._max_cache_entries = 200
+        # Reuse HTTP connections and skip recently-failing models to avoid long waits.
+        self._http = requests.Session()
+        self._model_cooldowns: dict[str, float] = {}
+        self._model_cooldown_seconds = 300
 
     # ---------------------------------------------------------
     # Provider & Model Metadata (No API keys exposed)
     # ---------------------------------------------------------
     def get_available_options(self) -> dict[str, Any]:
         """Return safe provider, model, STT, and TTS capabilities for UI controls."""
+        groq_models = list(GROQ_MODELS)
+        if Config.GROQ_TRANSLATE_MODEL and not any(m["id"] == Config.GROQ_TRANSLATE_MODEL for m in groq_models):
+            groq_models.insert(0, {"id": Config.GROQ_TRANSLATE_MODEL, "label": f"{Config.GROQ_TRANSLATE_MODEL} (Groq)"})
+
         openrouter_models = list(OPENROUTER_MODELS)
         if Config.OPENROUTER_MODEL and not any(m["id"] == Config.OPENROUTER_MODEL for m in openrouter_models):
             openrouter_models.insert(0, {"id": Config.OPENROUTER_MODEL, "label": Config.OPENROUTER_MODEL})
@@ -252,12 +264,20 @@ class TranslatorService:
         return {
             "providers": [
                 {
+                    "id": "groq",
+                    "name": "Groq (Fast, recommended)",
+                    "configured": bool(Config.GROQ_API_KEY),
+                    "default_model": Config.GROQ_TRANSLATE_MODEL,
+                    "models": groq_models,
+                    "optional": False,
+                },
+                {
                     "id": "openrouter",
-                    "name": "OpenRouter (Primary Free)",
+                    "name": "OpenRouter (Backup)",
                     "configured": bool(Config.OPENROUTER_API_KEY),
                     "default_model": Config.OPENROUTER_MODEL,
                     "models": openrouter_models,
-                    "optional": False,
+                    "optional": True,
                 },
                 {
                     "id": "nvidia",
@@ -304,6 +324,24 @@ class TranslatorService:
         store.move_to_end(key)
         while len(store) > self._max_cache_entries:
             store.popitem(last=False)
+
+    def _model_key(self, provider: str, model: str) -> str:
+        return f"{provider}|{model}"
+
+    def _is_model_cooled_down(self, provider: str, model: str) -> bool:
+        import time
+        until = self._model_cooldowns.get(self._model_key(provider, model), 0)
+        if until <= time.time():
+            self._model_cooldowns.pop(self._model_key(provider, model), None)
+            return False
+        return True
+
+    def _mark_model_failure(self, provider: str, model: str) -> None:
+        import time
+        self._model_cooldowns[self._model_key(provider, model)] = time.time() + self._model_cooldown_seconds
+
+    def _mark_model_success(self, provider: str, model: str) -> None:
+        self._model_cooldowns.pop(self._model_key(provider, model), None)
 
     @staticmethod
     def _detect_script_language(text: str) -> str:
@@ -539,6 +577,8 @@ class TranslatorService:
         model: str,
         messages: list[dict[str, str]],
         extra_headers: dict[str, str] | None = None,
+        max_tokens: int = 512,
+        timeout: int = 30,
     ) -> dict[str, Any]:
         headers = {
             "Authorization": f"Bearer {api_key}",
@@ -551,9 +591,9 @@ class TranslatorService:
             "model": model,
             "messages": messages,
             "temperature": 0.2,
-            "max_tokens": 2000,
+            "max_tokens": max_tokens,
         }
-        resp = requests.post(url, headers=headers, json=payload, timeout=30)
+        resp = self._http.post(url, headers=headers, json=payload, timeout=timeout)
         if resp.status_code == 429:
             raise TranslatorError(
                 "Translation provider is currently rate-limited. Please wait a moment and try again.",
@@ -766,7 +806,7 @@ class TranslatorService:
         source_text: str,
         source_lang: str = "auto",
         target_lang: str = "sanskrit",
-        provider: str = "openrouter",
+        provider: str = "groq",
         model: str | None = None,
         include_grammar: bool = False,
         auto_correct: bool = True,
@@ -791,15 +831,16 @@ class TranslatorService:
                 code="SAME_LANGUAGE",
             )
 
-        norm_provider = (provider or "openrouter").strip().lower()
-        if norm_provider not in ("openrouter", "nvidia", "xai"):
-            norm_provider = "openrouter"
+        norm_provider = (provider or "groq").strip().lower()
+        if norm_provider not in ("groq", "openrouter", "nvidia", "xai"):
+            norm_provider = "groq"
 
-        default_model = (
-            Config.OPENROUTER_MODEL
-            if norm_provider == "openrouter"
-            else (Config.NVIDIA_MODEL if norm_provider == "nvidia" else Config.XAI_MODEL)
-        )
+        default_model = {
+            "groq": Config.GROQ_TRANSLATE_MODEL,
+            "openrouter": Config.OPENROUTER_MODEL,
+            "nvidia": Config.NVIDIA_MODEL,
+            "xai": Config.XAI_MODEL,
+        }[norm_provider]
         chosen_model = (model or default_model).strip()
 
         cache_raw = f"{norm_provider}|{chosen_model}|{norm_lang}|{norm_target}|{int(include_grammar)}|{int(auto_correct)}|{clean_text}"
@@ -818,11 +859,20 @@ class TranslatorService:
                     return db_cached
 
         provider_key_map = {
+            "groq": Config.GROQ_API_KEY,
             "openrouter": Config.OPENROUTER_API_KEY,
             "nvidia": Config.NVIDIA_API_KEY,
             "xai": Config.XAI_API_KEY,
         }
         api_key = provider_key_map.get(norm_provider, "")
+
+        # If Groq is requested but not configured, fall back to OpenRouter automatically.
+        if not force_demo and norm_provider == "groq" and not api_key and Config.OPENROUTER_API_KEY:
+            norm_provider = "openrouter"
+            api_key = Config.OPENROUTER_API_KEY
+            # Don't carry a Groq model ID over to OpenRouter.
+            chosen_model = Config.OPENROUTER_MODEL.strip()
+            default_model = Config.OPENROUTER_MODEL
 
         if force_demo or (not api_key and Config.DEMO_MODE):
             return self._build_demo_translation(
@@ -831,6 +881,7 @@ class TranslatorService:
 
         if not api_key:
             provider_env_names = {
+                "groq": "GROQ_API_KEY",
                 "openrouter": "OPENROUTER_API_KEY",
                 "nvidia": "NVIDIA_API_KEY",
                 "xai": "XAI_API_KEY",
@@ -849,30 +900,30 @@ class TranslatorService:
             auto_correct=auto_correct,
         )
 
-        if norm_provider == "openrouter":
-            candidate_models = [chosen_model] + [
-                m for m in Config.OPENROUTER_FALLBACK_MODELS if m and m != chosen_model
-            ]
-            last_error: TranslatorError | None = None
-            for candidate in candidate_models:
+        def _try_models(provider_name: str, url: str, key: str, candidates: list[str], extra_headers: dict[str, str] | None = None, timeout_s: int = 8) -> dict[str, Any] | None:
+            last_err: TranslatorError | None = None
+            max_tokens = 256 if (len(clean_text) < 120 and not include_grammar) else (900 if (include_grammar or len(clean_text) > 220) else 512)
+            for candidate in candidates:
+                if not candidate or self._is_model_cooled_down(provider_name, candidate):
+                    continue
                 try:
                     out = self._call_openai_compatible(
-                        url="https://openrouter.ai/api/v1/chat/completions",
-                        api_key=api_key,
+                        url=url,
+                        api_key=key,
                         model=candidate,
                         messages=messages,
-                        extra_headers={
-                            "HTTP-Referer": Config.OPENROUTER_SITE_URL,
-                            "X-Title": "VaaniAI Sanskrit Translator",
-                        },
+                        extra_headers=extra_headers,
+                        max_tokens=max_tokens,
+                        timeout=timeout_s,
                     )
+                    self._mark_model_success(provider_name, candidate)
                     result = self._assemble_translation_result(
                         clean_text=clean_text,
                         norm_lang=norm_lang,
                         norm_target=norm_target,
                         include_grammar=include_grammar,
                         auto_correct=auto_correct,
-                        provider="openrouter",
+                        provider=provider_name,
                         model=candidate,
                         out=out,
                         demo_mode=False,
@@ -882,17 +933,70 @@ class TranslatorService:
                         db_service.set_cached_translation(cache_key, result)
                     return result
                 except TranslatorError as te:
-                    last_error = te
-                    logger.warning(f"OpenRouter model '{candidate}' failed: {te}")
+                    self._mark_model_failure(provider_name, candidate)
+                    last_err = te
+                    logger.warning(f"{provider_name} model '{candidate}' failed: {te}")
                 except Exception as exc:
-                    last_error = TranslatorError("OpenRouter request failed. Please try again.", status_code=502)
-                    logger.warning(f"OpenRouter model '{candidate}' exception: {exc}")
+                    self._mark_model_failure(provider_name, candidate)
+                    last_err = TranslatorError(f"{provider_name} request failed. Please try again.", status_code=502)
+                    logger.warning(f"{provider_name} model '{candidate}' exception: {exc}")
+            if last_err:
+                raise last_err
+            return None
 
+        if norm_provider == "groq":
+            candidates = [chosen_model] + [m for m in Config.GROQ_TRANSLATE_FALLBACK_MODELS if m and m != chosen_model]
+            groq_err: TranslatorError | None = None
+            try:
+                res = _try_models("groq", "https://api.groq.com/openai/v1/chat/completions", api_key, candidates, timeout_s=6)
+                if res:
+                    return res
+                # None means all candidates were skipped (cooldown) or list was empty.
+                groq_err = TranslatorError("All Groq models are temporarily cooling down. Please try again.", status_code=503, code="GROQ_COOLDOWN")
+            except TranslatorError as e:
+                groq_err = e
+
+            # Automatic fallback to OpenRouter when Groq is rate-limited/unavailable/cooling down.
+            if Config.OPENROUTER_API_KEY:
+                logger.warning(f"Groq unavailable, falling back to OpenRouter: {groq_err}")
+                or_candidates = [Config.OPENROUTER_MODEL] + [m for m in Config.OPENROUTER_FALLBACK_MODELS if m != Config.OPENROUTER_MODEL]
+                try:
+                    res = _try_models(
+                        "openrouter",
+                        "https://openrouter.ai/api/v1/chat/completions",
+                        Config.OPENROUTER_API_KEY,
+                        or_candidates,
+                        extra_headers={"HTTP-Referer": Config.OPENROUTER_SITE_URL, "X-Title": "VaaniAI Sanskrit Translator"},
+                        timeout_s=8,
+                    )
+                    if res:
+                        return res
+                except TranslatorError as or_err:
+                    groq_err = or_err
             if Config.DEMO_MODE:
-                return self._build_demo_translation(
-                    clean_text, norm_lang, norm_target, include_grammar, auto_correct, "openrouter", chosen_model
+                return self._build_demo_translation(clean_text, norm_lang, norm_target, include_grammar, auto_correct, "groq", chosen_model)
+            raise groq_err or TranslatorError("All Groq models are currently busy. Please try again.", status_code=503)
+
+        if norm_provider == "openrouter":
+            candidate_models = [chosen_model] + [m for m in Config.OPENROUTER_FALLBACK_MODELS if m and m != chosen_model]
+            try:
+                res = _try_models(
+                    "openrouter",
+                    "https://openrouter.ai/api/v1/chat/completions",
+                    api_key,
+                    candidate_models,
+                    extra_headers={"HTTP-Referer": Config.OPENROUTER_SITE_URL, "X-Title": "VaaniAI Sanskrit Translator"},
+                    timeout_s=8,
                 )
-            raise last_error or TranslatorError("All OpenRouter models are currently busy.", status_code=503)
+                if res:
+                    return res
+            except TranslatorError:
+                if Config.DEMO_MODE:
+                    return self._build_demo_translation(clean_text, norm_lang, norm_target, include_grammar, auto_correct, "openrouter", chosen_model)
+                raise
+            if Config.DEMO_MODE:
+                return self._build_demo_translation(clean_text, norm_lang, norm_target, include_grammar, auto_correct, "openrouter", chosen_model)
+            raise TranslatorError("All OpenRouter models are currently busy. Please try again.", status_code=503)
 
         endpoint_url = (
             "https://integrate.api.nvidia.com/v1/chat/completions"
@@ -900,7 +1004,14 @@ class TranslatorService:
             else "https://api.x.ai/v1/chat/completions"
         )
         try:
-            out = self._call_openai_compatible(url=endpoint_url, api_key=api_key, model=chosen_model, messages=messages)
+            out = self._call_openai_compatible(
+                url=endpoint_url,
+                api_key=api_key,
+                model=chosen_model,
+                messages=messages,
+                max_tokens=256 if len(clean_text) < 120 and not include_grammar else 512,
+                timeout=10,
+            )
         except TranslatorError:
             raise
         except Exception as exc:

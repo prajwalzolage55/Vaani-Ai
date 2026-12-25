@@ -183,7 +183,7 @@ class TranslateRequest(BaseModel):
     text: str = ""
     source_language: str = "auto"
     target_language: str = "sanskrit"
-    provider: str = "openrouter"
+    provider: str = "groq"
     model: str | None = None
     include_grammar: bool = False
     auto_correct: bool = True

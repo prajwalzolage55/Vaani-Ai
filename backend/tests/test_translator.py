@@ -102,6 +102,64 @@ def test_translator_isolated_from_gemini_and_hides_keys(client, monkeypatch):
     assert data["grammar_note"]
 
 
+def test_groq_cooldown_falls_back_to_openrouter(client, monkeypatch):
+    # Simulate Groq configured but all its models in cooldown; should fall back to OpenRouter.
+    monkeypatch.setattr(Config, "GROQ_API_KEY", "gsk-test", raising=False)
+    monkeypatch.setattr(Config, "OPENROUTER_API_KEY", "sk-or-test", raising=False)
+    monkeypatch.setattr(Config, "DEMO_MODE", False, raising=False)
+    monkeypatch.setattr(Config, "GROQ_TRANSLATE_MODEL", "llama-3.1-8b-instant", raising=False)
+    monkeypatch.setattr(Config, "GROQ_TRANSLATE_FALLBACK_MODELS", ["llama-3.3-70b-versatile"], raising=False)
+    monkeypatch.setattr(Config, "OPENROUTER_MODEL", "openrouter/free", raising=False)
+    monkeypatch.setattr(Config, "OPENROUTER_FALLBACK_MODELS", [], raising=False)
+
+    # Fresh cooldown/cache state
+    tr_mod.translator_service._model_cooldowns = {}
+    tr_mod.translator_service._translation_cache.clear()
+
+    calls = []
+
+    class FakeResp:
+        def __init__(self, status_code, body):
+            self.status_code = status_code
+            self._body = body
+        def json(self):
+            return self._body
+
+    def fake_post(url, headers=None, json=None, timeout=25):
+        calls.append((url, json["model"]))
+        if "groq.com" in url:
+            return FakeResp(429, {})  # Groq fails -> gets cooled down
+        return FakeResp(200, {"choices": [{"message": {"content": '{"detected_language":"english","translated_text":"नमस्ते","transliteration":"Namaste","word_meanings":[],"grammar_note":""}'}}]})
+
+    monkeypatch.setattr(tr_mod.requests, "post", fake_post)
+    monkeypatch.setattr(tr_mod.requests.Session, "post", lambda self, url, **kwargs: fake_post(url, **kwargs))
+
+    # First call: Groq fails, should fall back to OpenRouter.
+    r1 = client.post("/api/translate", headers=auth_headers(), json={
+        "text": "Hello", "source_language": "english", "target_language": "sanskrit",
+        "provider": "groq", "model": "llama-3.1-8b-instant", "include_grammar": False,
+    })
+    assert r1.status_code == 200
+    j1 = r1.json()
+    assert j1["provider"] == "openrouter"
+    assert j1["translated_text"] == "नमस्ते"
+    assert any("groq.com" in u for u, _ in calls)
+    assert any("openrouter.ai" in u for u, _ in calls)
+
+    # Second call: Groq models are now cooled down (skipped, no Groq HTTP call), should still fall back to OpenRouter.
+    calls.clear()
+    tr_mod.translator_service._translation_cache.clear()  # avoid cache hit
+    r2 = client.post("/api/translate", headers=auth_headers(), json={
+        "text": "Hello again", "source_language": "english", "target_language": "sanskrit",
+        "provider": "groq", "model": "llama-3.1-8b-instant", "include_grammar": False,
+    })
+    assert r2.status_code == 200
+    j2 = r2.json()
+    assert j2["provider"] == "openrouter"
+    assert not any("groq.com" in u for u, _ in calls), "Groq should be skipped due to cooldown"
+    assert any("openrouter.ai" in u for u, _ in calls)
+
+
 def test_openrouter_fallback_and_caching(client, monkeypatch):
     monkeypatch.setattr(Config, "OPENROUTER_API_KEY", "sk-or-test", raising=False)
     monkeypatch.setattr(Config, "DEMO_MODE", False, raising=False)
@@ -140,6 +198,7 @@ def test_openrouter_fallback_and_caching(client, monkeypatch):
         )
 
     monkeypatch.setattr(tr_mod.requests, "post", fake_post)
+    monkeypatch.setattr(tr_mod.requests.Session, "post", lambda self, url, **kwargs: fake_post(url, **kwargs))
 
     r1 = client.post(
         "/api/translate",

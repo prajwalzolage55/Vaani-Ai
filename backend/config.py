@@ -48,12 +48,12 @@ class Config:
 
     # CORS & Rate Limiting
     ALLOWED_ORIGINS = [
-        o.strip()
+        o.strip().rstrip("/")
         for o in os.getenv(
             "ALLOWED_ORIGINS",
             "http://localhost:3000,http://127.0.0.1:3000",
         ).split(",")
-        if o.strip()
+        if o.strip().rstrip("/")
     ]
     RATE_LIMIT_ENABLED = os.getenv("RATE_LIMIT_ENABLED", "true").lower() in ("true", "1", "yes")
 
@@ -67,7 +67,7 @@ class Config:
         m.strip()
         for m in os.getenv(
             "OPENROUTER_FALLBACK_MODELS",
-            "nvidia/nemotron-3.5-lightning:free,openrouter/free,google/gemma-4-31b-it:free,google/gemma-4-26b-a4b-it:free",
+            "openrouter/free,google/gemma-4-26b-a4b-it:free,google/gemma-4-31b-it:free",
         ).split(",")
         if m.strip()
     ]
@@ -79,9 +79,18 @@ class Config:
     XAI_API_KEY = os.getenv("XAI_API_KEY", "").strip()
     XAI_MODEL = os.getenv("XAI_MODEL", "grok-3-mini").strip()
 
-    # Separate Speech-to-Text (Groq Whisper - No Gemini used)
+    # Groq (fast, free-tier friendly) - used for STT and also text translation
     GROQ_API_KEY = os.getenv("GROQ_API_KEY", "").strip()
     GROQ_STT_MODEL = os.getenv("GROQ_STT_MODEL", "whisper-large-v3").strip()
+    GROQ_TRANSLATE_MODEL = os.getenv("GROQ_TRANSLATE_MODEL", "llama-3.1-8b-instant").strip()
+    GROQ_TRANSLATE_FALLBACK_MODELS = [
+        m.strip()
+        for m in os.getenv(
+            "GROQ_TRANSLATE_FALLBACK_MODELS",
+            "llama-3.3-70b-versatile,gemma2-9b-it",
+        ).split(",")
+        if m.strip()
+    ]
 
     # Sanskrit Text-to-Speech (Option A: Bhashini when configured + browser fallback)
     BHASHINI_USER_ID = os.getenv("BHASHINI_USER_ID", "").strip()

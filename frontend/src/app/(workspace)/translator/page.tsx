@@ -52,9 +52,9 @@ export default function TranslatorPage() {
   const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
   const [sourceLang, setSourceLang] = useState<string>("auto");
   const [targetLang, setTargetLang] = useState<string>("sanskrit");
-  const [provider, setProvider] = useState<string>("openrouter");
-  const [selectedModel, setSelectedModel] = useState<string>("meta/muse-ember-1.1:free");
-  const [includeGrammar, setIncludeGrammar] = useState<boolean>(true);
+  const [provider, setProvider] = useState<string>("groq");
+  const [selectedModel, setSelectedModel] = useState<string>("llama-3.1-8b-instant");
+  const [includeGrammar, setIncludeGrammar] = useState<boolean>(false);
   const [autoCorrect, setAutoCorrect] = useState<boolean>(true);
 
   const [inputText, setInputText] = useState<string>("");
@@ -90,10 +90,11 @@ export default function TranslatorPage() {
         if (!active) return;
         if (optRes?.providers) {
           setOptions(optRes);
+          const groq = optRes.providers.find((p: { id: string }) => p.id === "groq");
           const openrouter = optRes.providers.find((p: { id: string }) => p.id === "openrouter");
-          if (openrouter?.default_model) {
-            setSelectedModel(openrouter.default_model);
-          }
+          const preferred = groq?.configured ? groq : (openrouter?.configured ? openrouter : (groq || openrouter || optRes.providers[0]));
+          if (preferred?.id) setProvider(preferred.id);
+          if (preferred?.default_model) setSelectedModel(preferred.default_model);
         }
         if (histRes?.history) {
           setHistory(histRes.history);
@@ -175,7 +176,8 @@ export default function TranslatorPage() {
     overrideSource?: string,
     overrideTarget?: string,
     forceDemo = false,
-    overrideAutoCorrect?: boolean
+    overrideAutoCorrect?: boolean,
+    overrideIncludeGrammar?: boolean
   ) {
     const cleanText = (overrideText ?? inputText).trim();
     if (!cleanText) {
@@ -189,6 +191,8 @@ export default function TranslatorPage() {
       effSource = effTarget === "sanskrit" ? "auto" : "sanskrit";
       setSourceLang(effSource);
     }
+
+    const effIncludeGrammar = overrideIncludeGrammar ?? includeGrammar;
 
     setErrorBanner(null);
     setTranslating(true);
@@ -204,7 +208,7 @@ export default function TranslatorPage() {
         target_language: effTarget,
         provider,
         model: selectedModel || undefined,
-        include_grammar: includeGrammar,
+        include_grammar: effIncludeGrammar,
         auto_correct: overrideAutoCorrect ?? autoCorrect,
         save_history: true,
         force_demo: forceDemo,
@@ -751,7 +755,20 @@ export default function TranslatorPage() {
         </div>
       </div>
 
-      {/* Word Meanings & Grammar */}
+      {/* Word Meanings & Grammar (on demand) */}
+      {result && !((result.word_meanings && result.word_meanings.length > 0) || result.grammar_note) && (
+        <div style={{ marginBottom: "1rem" }}>
+          <button
+            type="button"
+            className="ui-btn ui-btn-secondary ui-btn-sm"
+            onClick={() => { void runTranslate(undefined, undefined, undefined, false, undefined, true); }}
+            disabled={translating || !inputText.trim()}
+          >
+            Show Word Meanings & Grammar
+          </button>
+        </div>
+      )}
+
       {result && ((result.word_meanings && result.word_meanings.length > 0) || result.grammar_note) && (
         <section className="ui-card" style={{ marginBottom: "1.5rem" }} aria-label="Word Meanings and Grammar">
           <h2 className="ui-title" style={{ fontSize: "1.08rem", marginBottom: "0.65rem" }}>
