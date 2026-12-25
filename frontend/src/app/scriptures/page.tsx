@@ -319,7 +319,7 @@ export default function ScripturesPage() {
 
               {selectedNode.id === "itihasa" ? (
                 <div style={{ display: "flex", flexDirection: "column", gap: "0.45rem" }}>
-                  {SCRIPTURE_EDITIONS.filter((ed) => ed.slug !== "108-upanishads").map((ed) => (
+                  {SCRIPTURE_EDITIONS.filter((ed) => ed.slug !== "108-upanishads" && ed.slug !== "4-vedas").map((ed) => (
                     <Link
                       key={ed.slug}
                       href={`/scriptures/${ed.slug}`}
@@ -352,6 +352,14 @@ export default function ScripturesPage() {
                   style={{ width: "100%" }}
                 >
                   Read 108 Upanishads &amp; Gita Press PDFs →
+                </Link>
+              ) : selectedNode.id === "vedas" ? (
+                <Link
+                  href="/scriptures/4-vedas"
+                  className="ui-btn ui-btn-primary"
+                  style={{ width: "100%" }}
+                >
+                  Read All 4 Vedas &amp; Gita Press PDFs →
                 </Link>
               ) : (
                 selectedNode.id !== "root" && (
