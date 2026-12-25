@@ -63,6 +63,11 @@ class Config:
     # Firebase Project ID used to verify ID token audiences
     FIREBASE_PROJECT_ID = os.getenv("FIREBASE_PROJECT_ID", "").strip()
 
+    # Firebase Admin SDK credentials (backend only) for admin-initiated Auth account deletion.
+    # Provide either the raw service account JSON or a path to the JSON file.
+    FIREBASE_SERVICE_ACCOUNT_JSON = os.getenv("FIREBASE_SERVICE_ACCOUNT_JSON", "").strip()
+    FIREBASE_SERVICE_ACCOUNT_PATH = os.getenv("FIREBASE_SERVICE_ACCOUNT_PATH", "").strip()
+
     # Multilingual Sanskrit Translator (Independent from Gemini)
     OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "").strip()
     OPENROUTER_MODEL = os.getenv("OPENROUTER_MODEL", "meta/muse-ember-1.1:free").strip()

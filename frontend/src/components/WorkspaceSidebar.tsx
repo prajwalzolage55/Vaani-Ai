@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { useAdminProfile } from "@/context/AdminProfileContext";
 
 const RAIL_LINKS = [
   {
@@ -127,6 +128,7 @@ export default function WorkspaceSidebar({
   const pathname = usePathname();
   const router = useRouter();
   const { logout } = useAuth();
+  const { role } = useAdminProfile();
 
   async function handleLogout() {
     onCloseMobile();
@@ -197,6 +199,31 @@ export default function WorkspaceSidebar({
             })}
           </nav>
         </div>
+
+        <div className="mn-sidebar-divider" />
+
+        {/* Administration — shown only when backend confirms role === "admin" */}
+        {role === "admin" && (
+          <div>
+            <div className="mn-sidebar-group-label">Administration</div>
+            <nav className="mn-sidebar-nav" aria-label="Administration">
+              <Link
+                href="/admin"
+                id="sidebar-admin"
+                title="Admin Control Panel"
+                aria-label="Admin Control Panel"
+                onClick={onCloseMobile}
+                className={`mn-sidebar-item ${pathname === "/admin" || pathname.startsWith("/admin/") ? "active" : ""}`}
+              >
+                <svg className="ui-icon ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+                <span className="mn-sidebar-label">Admin</span>
+              </Link>
+            </nav>
+          </div>
+        )}
 
         <div className="mn-sidebar-divider" />
 

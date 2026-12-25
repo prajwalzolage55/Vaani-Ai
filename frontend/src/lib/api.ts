@@ -151,4 +151,37 @@ export const VaaniApi = {
     apiFetch(`/api/translate/history/${encodeURIComponent(translationId)}`, { method: "DELETE" }, token),
   clearTranslationHistory: (token: string) =>
     apiFetch("/api/translate/history", { method: "DELETE" }, token),
+
+  // Admin Control Panel (always enforced server-side against Firebase tokens + Supabase role)
+  adminGet: (token: string, path: string, params?: Record<string, string | number>) => {
+    const qs = params
+      ? new URLSearchParams(
+          Object.entries(params)
+            .filter(([, value]) => value !== "" && value !== undefined && value !== null)
+            .map(([key, value]) => [key, String(value)])
+        ).toString()
+      : "";
+    return apiFetch(
+      `/api/admin${path}${qs ? `?${qs}` : ""}`,
+      { method: "GET", cache: "no-store" },
+      token
+    );
+  },
+  adminMutate: (
+    token: string,
+    method: "POST" | "PUT" | "PATCH" | "DELETE",
+    path: string,
+    body?: unknown
+  ) =>
+    apiFetch(
+      `/api/admin${path}`,
+      {
+        method,
+        cache: "no-store",
+        ...(body !== undefined
+          ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }
+          : {}),
+      },
+      token
+    ),
 };

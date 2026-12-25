@@ -7,6 +7,7 @@ with automatic fallback to local JSON seed files and in-memory storage offline.
 
 import json
 import logging
+import re
 import threading
 import uuid
 from collections import OrderedDict
@@ -455,6 +456,15 @@ class DatabaseService:
     # -----------------------------------------------------------------
     # User Profile & Growth Tracking
     # -----------------------------------------------------------------
+    @staticmethod
+    def _with_role_defaults(profile):
+        """Expose read-only role/suspension flags on profile responses."""
+        if profile is None:
+            return None
+        profile.setdefault("role", "user")
+        profile.setdefault("is_suspended", False)
+        return profile
+
     def upsert_user_profile(self, uid, email="", display_name="", photo_url="", auth_provider="password"):
         """Create or update a user's profile on Firebase sign-in."""
         if not uid:
@@ -487,7 +497,7 @@ class DatabaseService:
             else:
                 existing.update(updates)
             self._users[uid] = existing
-            return existing
+            return self._with_role_defaults(existing)
 
         profile = {
             "uid": uid,
@@ -512,7 +522,7 @@ class DatabaseService:
             profile = self._row_to_doc(rows[0])
         profile["_id"] = uid
         self._users[uid] = profile
-        return profile
+        return self._with_role_defaults(profile)
 
     def get_user_profile(self, uid):
         """Fetch a user's profile by Firebase uid."""
@@ -524,9 +534,9 @@ class DatabaseService:
             doc = self._row_to_doc(rows[0])
             doc["_id"] = uid
             self._users[uid] = doc
-            return doc
+            return self._with_role_defaults(doc)
 
-        return self._users.get(uid)
+        return self._with_role_defaults(self._users.get(uid))
 
     def update_user_profile(self, uid, updates):
         """Update allowed profile settings for an authenticated user."""
@@ -574,7 +584,7 @@ class DatabaseService:
                 profile.update(allowed)
             self._users[uid] = profile
 
-        return profile
+        return self._with_role_defaults(profile)
 
     def get_user_growth_summary(self, uid):
         """Compute personal growth metrics from a user's historical attempts."""
@@ -797,6 +807,351 @@ class DatabaseService:
             }],
             extra_headers={"Prefer": "resolution=merge-duplicates"},
         )
+
+    # -----------------------------------------------------------------
+    # Admin Control Panel (server-side only; caller enforces require_admin)
+    # -----------------------------------------------------------------
+    def _sb_count(self, table: str, params=None) -> int:
+        """Exact row count via PostgREST HEAD + Prefer: count=exact."""
+        resp = self._sb_request(
+            "HEAD", table,
+            params=params,
+            extra_headers={"Prefer": "count=exact"},
+        )
+        if resp is None:
+            return 0
+        content_range = getattr(resp, "headers", {}).get("Content-Range", "")
+        if "/" in content_range:
+            try:
+                return int(content_range.rsplit("/", 1)[1])
+            except ValueError:
+                pass
+        return 0
+
+    def _sb_page(self, table: str, params=None, limit: int = 25, offset: int = 0):
+        """Fetch one page plus the exact total count."""
+        query = dict(params or {})
+        query["limit"] = int(limit)
+        query["offset"] = int(offset)
+        rows = self._sb_json("GET", table, params=query) or []
+        total = self._sb_count(table, params)
+        return rows, max(total, len(rows))
+
+    @staticmethod
+    def _sanitize_like_text(value) -> str:
+        """Whitelist characters before building a PostgREST `or` ilike filter."""
+        return re.sub(r"[^\w@.\- ]+", "", str(value or "")[:80]).strip()
+
+    def get_user_admin_record(self, uid):
+        """Server-side role/suspension lookup from Supabase (used by require_admin)."""
+        if not uid or not self.use_supabase or not self.client:
+            return None
+        rows = self._sb_json(
+            "GET", "users",
+            params={"uid": f"eq.{uid}", "select": "uid,email,role,is_suspended"},
+        )
+        return rows[0] if rows else None
+
+    def is_user_suspended(self, uid):
+        """Check suspension on every authenticated request."""
+        if not uid:
+            return False
+        if self.use_supabase and self.client:
+            row = self.get_user_admin_record(uid)
+            return bool(row.get("is_suspended", False)) if row else False
+        return bool(self._users.get(uid, {}).get("is_suspended", False))
+
+    def admin_count_admins(self) -> int:
+        return self._sb_count("users", {"role": "eq.admin"})
+
+    def get_overview_stats(self):
+        """Platform KPIs for the admin overview (never includes secrets)."""
+        now = datetime.now(timezone.utc)
+        since_7d = (now - timedelta(days=7)).isoformat().replace("+00:00", "Z")
+        since_30d = (now - timedelta(days=30)).isoformat().replace("+00:00", "Z")
+        since_today = now.replace(hour=0, minute=0, second=0, microsecond=0).isoformat().replace("+00:00", "Z")
+
+        if self.use_supabase and self.client:
+            score_rows = self._sb_json(
+                "GET", "attempts",
+                params={"select": "score", "order": "created_at.desc", "limit": 200},
+            ) or []
+            scores = [int(r.get("score", 0)) for r in score_rows]
+            cache_rows = self._sb_count("translation_cache")
+            return {
+                "total_users": self._sb_count("users"),
+                "active_users_7d": self._sb_count("users", {"last_login_at": f"gte.{since_7d}"}),
+                "active_users_30d": self._sb_count("users", {"last_login_at": f"gte.{since_30d}"}),
+                "admin_count": self._sb_count("users", {"role": "eq.admin"}),
+                "suspended_count": self._sb_count("users", {"is_suspended": "eq.true"}),
+                "total_attempts": self._sb_count("attempts"),
+                "total_translations": self._sb_count("translations"),
+                "attempts_today": self._sb_count("attempts", {"created_at": f"gte.{since_today}"}),
+                "translations_today": self._sb_count("translations", {"created_at": f"gte.{since_today}"}),
+                "average_score": round(sum(scores) / len(scores)) if scores else 0,
+                "translation_cache_size": max(cache_rows, len(self._translation_cache)),
+            }
+
+        users = list(self._users.values())
+        attempts = list(self._attempts)
+        translations = list(self._translations)
+        return {
+            "total_users": len(users),
+            "active_users_7d": len(users),
+            "active_users_30d": len(users),
+            "admin_count": sum(1 for u in users if u.get("role") == "admin"),
+            "suspended_count": sum(1 for u in users if u.get("is_suspended")),
+            "total_attempts": len(attempts),
+            "total_translations": len(translations),
+            "attempts_today": 0,
+            "translations_today": 0,
+            "average_score": round(sum(int(a.get("score", 0)) for a in attempts) / len(attempts)) if attempts else 0,
+            "translation_cache_size": len(self._translation_cache),
+        }
+
+    def admin_list_users(self, search="", role="", status="", limit=25, offset=0):
+        params = {
+            "select": "uid,email,display_name,photo_url,auth_provider,preferred_language,level,daily_goal,bio,role,is_suspended,created_at,last_login_at,updated_at",
+            "order": "created_at.desc",
+        }
+        if role in ("user", "admin"):
+            params["role"] = f"eq.{role}"
+        if status == "suspended":
+            params["is_suspended"] = "eq.true"
+        elif status == "active":
+            params["is_suspended"] = "eq.false"
+        clean = self._sanitize_like_text(search)
+        if clean:
+            params["or"] = f"(display_name.ilike.*{clean}*,email.ilike.*{clean}*,uid.ilike.*{clean}*)"
+        rows, total = self._sb_page("users", params, limit, offset)
+        docs = []
+        for row in rows:
+            doc = dict(row)
+            doc["_id"] = doc.get("uid", "")
+            docs.append(doc)
+        return docs, total
+
+    def admin_get_user_detail(self, uid):
+        if not uid:
+            return None
+        rows = self._sb_json("GET", "users", params={"uid": f"eq.{uid}", "select": "*"})
+        if not rows:
+            return None
+        profile = self._row_to_doc(rows[0])
+        profile["_id"] = uid
+        return {
+            "profile": profile,
+            "growth": self.get_user_growth_summary(uid),
+            "attempts": self.get_user_progress(uid).get("attempts", [])[:25],
+            "translations": self.get_translation_history(uid, limit=25),
+        }
+
+    def admin_set_user_role(self, uid, role):
+        rows = self._sb_json(
+            "PATCH", "users",
+            params={"uid": f"eq.{uid}", "select": "*"},
+            json_body={"role": role, "updated_at": self._iso_now()},
+            extra_headers={"Prefer": "return=representation"},
+        )
+        if not rows:
+            return None
+        doc = self._row_to_doc(rows[0])
+        doc["_id"] = uid
+        if uid in self._users:
+            self._users[uid].update(doc)
+        return doc
+
+    def admin_set_user_suspended(self, uid, is_suspended):
+        rows = self._sb_json(
+            "PATCH", "users",
+            params={"uid": f"eq.{uid}", "select": "*"},
+            json_body={"is_suspended": bool(is_suspended), "updated_at": self._iso_now()},
+            extra_headers={"Prefer": "return=representation"},
+        )
+        if not rows:
+            return None
+        doc = self._row_to_doc(rows[0])
+        doc["_id"] = uid
+        if uid in self._users:
+            self._users[uid].update(doc)
+        return doc
+
+    def admin_delete_user_data(self, uid):
+        """Delete user's attempts, translations and profile row from Supabase."""
+        attempts = self._sb_json(
+            "DELETE", "attempts",
+            params={"user_id": f"eq.{uid}", "select": "id"},
+        ) or []
+        translations = self._sb_json(
+            "DELETE", "translations",
+            params={"user_id": f"eq.{uid}", "select": "id"},
+        ) or []
+        users = self._sb_json(
+            "DELETE", "users",
+            params={"uid": f"eq.{uid}", "select": "uid"},
+        ) or []
+        profile_deleted = len(users) > 0
+
+        self._attempts = [a for a in self._attempts if a.get("user_id") != uid]
+        self._translations = [t for t in self._translations if t.get("user_id") != uid]
+        self._users.pop(uid, None)
+        return {
+            "attempts_deleted": len(attempts),
+            "translations_deleted": len(translations),
+            "profile_deleted": profile_deleted,
+        }
+
+    def admin_list_attempts(self, user_id="", limit=25, offset=0):
+        params = {"select": "*", "order": "created_at.desc"}
+        if user_id:
+            params["user_id"] = f"eq.{self._sanitize_like_text(user_id)}"
+        rows, total = self._sb_page("attempts", params, limit, offset)
+        return [self._row_to_doc(r) for r in rows], total
+
+    def admin_list_translations(self, user_id="", provider="", limit=25, offset=0):
+        params = {"select": "*", "order": "created_at.desc"}
+        if user_id:
+            params["user_id"] = f"eq.{self._sanitize_like_text(user_id)}"
+        if provider:
+            params["provider"] = f"eq.{self._sanitize_like_text(provider)}"
+        rows, total = self._sb_page("translations", params, limit, offset)
+        return [self._row_to_doc(r) for r in rows], total
+
+    def admin_list_items(self, level="", language="", limit=50, offset=0):
+        params = {"select": "data", "order": "id.asc"}
+        if level in ("beginner", "intermediate"):
+            params["level"] = f"eq.{level}"
+        if language in ("sanskrit", "hindi"):
+            params["language"] = f"eq.{language}"
+        rows, total = self._sb_page("practice_items", params, limit, offset)
+        return [self._row_to_doc(r) for r in rows], total
+
+    def admin_get_item(self, item_id):
+        if not item_id:
+            return None
+        rows = self._sb_json(
+            "GET", "practice_items",
+            params={"id": f"eq.{item_id}", "select": "data"},
+        )
+        return self._row_to_doc(rows[0]) if rows else None
+
+    def admin_create_item(self, doc):
+        item_id = doc.get("_id")
+        if not item_id:
+            return None
+        rows = self._sb_json(
+            "POST", "practice_items",
+            json_body=[{
+                "id": item_id,
+                "level": doc.get("level", "beginner"),
+                "language": doc.get("language", "sanskrit"),
+                "data": dict(doc),
+            }],
+            extra_headers={"Prefer": "return=representation"},
+        )
+        return self._row_to_doc(rows[0]) if rows else None
+
+    def admin_update_item(self, item_id, doc):
+        if not item_id:
+            return None
+        payload = dict(doc)
+        payload["_id"] = item_id
+        rows = self._sb_json(
+            "PATCH", "practice_items",
+            params={"id": f"eq.{item_id}", "select": "data"},
+            json_body={
+                "level": payload.get("level", "beginner"),
+                "language": payload.get("language", "sanskrit"),
+                "data": payload,
+            },
+            extra_headers={"Prefer": "return=representation"},
+        )
+        return self._row_to_doc(rows[0]) if rows else None
+
+    def admin_delete_item(self, item_id):
+        if not item_id:
+            return False
+        rows = self._sb_json(
+            "DELETE", "practice_items",
+            params={"id": f"eq.{item_id}", "select": "id"},
+        )
+        return bool(rows)
+
+    def admin_list_sounds(self):
+        rows = self._sb_json("GET", "sounds", params={"select": "data", "order": "symbol.asc"})
+        if rows is not None:
+            return [self._row_to_doc(r) for r in rows]
+        return list(self._sounds_cache.values())
+
+    def admin_update_sound(self, symbol, doc):
+        if not symbol:
+            return None
+        payload = dict(doc)
+        payload["symbol"] = symbol
+        rows = self._sb_json(
+            "POST", "sounds",
+            json_body=[{"symbol": symbol, "data": payload}],
+            extra_headers={"Prefer": "resolution=merge-duplicates,return=representation"},
+        )
+        self._sounds_cache.pop(symbol, None)
+        return self._row_to_doc(rows[0]) if rows else payload
+
+    def admin_clear_cache(self):
+        self._translation_cache.clear()
+        rows = self._sb_json(
+            "DELETE", "translation_cache",
+            params={"cache_key": "not.is.null", "select": "cache_key"},
+        )
+        return len(rows) if rows is not None else 0
+
+    def admin_clear_expired_rate_limits(self):
+        rows = self._sb_json(
+            "DELETE", "rate_limits",
+            params={"expires_at": f"lt.{self._iso_now()}", "select": "bucket_id"},
+        )
+        return len(rows) if rows is not None else 0
+
+    def admin_get_settings(self):
+        rows = self._sb_json("GET", "app_settings", params={"select": "*"})
+        return {str(row.get("key")): row.get("value", {}) for row in (rows or [])}
+
+    def admin_set_setting(self, key, value, updated_by=""):
+        rows = self._sb_json(
+            "POST", "app_settings",
+            json_body=[{
+                "key": key,
+                "value": value,
+                "updated_by": updated_by,
+                "updated_at": self._iso_now(),
+            }],
+            extra_headers={"Prefer": "resolution=merge-duplicates,return=representation"},
+        )
+        return self._row_to_doc(rows[0]) if rows else {"key": key, "value": value}
+
+    def admin_get_audit_logs(self, actor_uid="", action="", limit=50, offset=0):
+        params = {"select": "*", "order": "created_at.desc"}
+        if actor_uid:
+            params["actor_uid"] = f"eq.{self._sanitize_like_text(actor_uid)}"
+        if action:
+            params["action"] = f"eq.{self._sanitize_like_text(action)}"
+        return self._sb_page("admin_audit_logs", params, limit, offset)
+
+    def admin_log_action(self, actor_uid, actor_email, action, target_type, target_id="", metadata=None):
+        """Append-only audit record. Service role has no UPDATE/DELETE grant on this table."""
+        doc = {
+            "actor_uid": actor_uid or "",
+            "actor_email": actor_email or "",
+            "action": action,
+            "target_type": target_type,
+            "target_id": str(target_id or ""),
+            "metadata": dict(metadata or {}),
+            "created_at": self._iso_now(),
+        }
+        resp = self._sb_request("POST", "admin_audit_logs", json_body=[doc])
+        if resp is not None and 200 <= resp.status_code < 300:
+            return True
+        logger.error(f"Failed to write admin audit log for action {action}")
+        return False
 
 
 # Singleton instance

@@ -1,15 +1,18 @@
 """
 Authentication & Authorization Service for VaaniAI (FastAPI).
 Verifies Firebase ID tokens (from Email/Password and Google OAuth sign-in)
-using Google's public x509 certificates via google-auth.
+using Google's public x509 certificates via google-auth, and enforces
+server-side admin RBAC against Supabase.
 """
 
 import logging
-from fastapi import HTTPException, Request, status
+from fastapi import Depends, HTTPException, Request, status
+from fastapi.concurrency import run_in_threadpool
 from google.oauth2 import id_token as google_id_token
 from google.auth.transport import requests as google_requests
 
 from config import Config
+from services.db_service import db_service
 
 logger = logging.getLogger("vaaniai.auth")
 
@@ -70,7 +73,8 @@ async def get_current_user(request: Request) -> dict:
     """
     FastAPI dependency for protected API routes.
     Requires a valid Firebase ID token in `Authorization: Bearer <token>`.
-    Also stores `request.state.current_user` and `request.state.current_uid`.
+    Also blocks suspended accounts immediately and stores
+    `request.state.current_user` and `request.state.current_uid`.
     """
     token = extract_bearer_token(request)
     if not token:
@@ -96,6 +100,60 @@ async def get_current_user(request: Request) -> dict:
             },
         )
 
+    uid = user_claims["uid"]
+    if await run_in_threadpool(db_service.is_user_suspended, uid):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={
+                "success": False,
+                "error": "This account has been suspended. Please contact support.",
+                "code": "ACCOUNT_SUSPENDED",
+            },
+        )
+
     request.state.current_user = user_claims
-    request.state.current_uid = user_claims["uid"]
+    request.state.current_uid = uid
     return user_claims
+
+
+async def require_admin(request: Request, current_user: dict = Depends(get_current_user)) -> dict:
+    """
+    Fail-closed admin dependency. Every /api/admin/* request re-checks:
+    1. Valid Firebase ID token + non-suspended account (via get_current_user).
+    2. Verified email claim.
+    3. Live Supabase connection (503 if offline - never grant admin in fallback mode).
+    4. Server-side users.role == 'admin' and is_suspended == false.
+    """
+    if current_user.get("email_verified") is not True:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={
+                "success": False,
+                "error": "A verified email is required for admin access.",
+                "code": "EMAIL_NOT_VERIFIED",
+            },
+        )
+
+    if not db_service.use_supabase or not db_service.client:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail={
+                "success": False,
+                "error": "Admin controls require a live Supabase connection.",
+                "code": "ADMIN_DB_UNAVAILABLE",
+            },
+        )
+
+    admin_row = await run_in_threadpool(db_service.get_user_admin_record, current_user["uid"])
+    if not admin_row or admin_row.get("role") != "admin" or admin_row.get("is_suspended"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={
+                "success": False,
+                "error": "Administrator privileges are required for this action.",
+                "code": "ADMIN_REQUIRED",
+            },
+        )
+
+    request.state.admin_email = admin_row.get("email") or current_user.get("email", "")
+    return current_user

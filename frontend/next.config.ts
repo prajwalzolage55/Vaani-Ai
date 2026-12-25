@@ -7,6 +7,17 @@ import type { NextConfig } from "next";
 // a single native CJS Observer constructor cleanly without fs browser bundling errors.
 const nextConfig: NextConfig = {
   serverExternalPackages: ["@ishubhamx/panchangam-js", "astronomy-engine"],
+  async headers() {
+    return [
+      {
+        source: "/admin/:path*",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          { key: "Cache-Control", value: "no-store, max-age=0" },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;

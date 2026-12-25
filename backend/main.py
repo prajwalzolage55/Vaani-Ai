@@ -20,6 +20,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from config import Config
+from routers.admin import router as admin_router
 from services.auth_service import get_current_user
 from services.db_service import db_service
 from services.free_mode_service import analyze_free_mode
@@ -122,7 +123,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=Config.ALLOWED_ORIGINS,
     allow_credentials=True,
-    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type"],
 )
 
@@ -135,7 +136,7 @@ async def add_security_headers(request: Request, call_next):
     response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     response.headers.setdefault("Permissions-Policy", "camera=(), geolocation=(), microphone=(self)")
-    if request.url.path.startswith(("/api/profile", "/api/progress", "/api/attempts", "/api/analyze", "/api/free/", "/api/translate")):
+    if request.url.path.startswith(("/api/admin", "/api/profile", "/api/progress", "/api/attempts", "/api/analyze", "/api/free/", "/api/translate")):
         response.headers["Cache-Control"] = "no-store"
     return response
 
@@ -199,6 +200,9 @@ class TranslateTTSRequest(BaseModel):
 # -------------------------------------------------------------
 # Public Catalog & Health Endpoints
 # -------------------------------------------------------------
+
+app.include_router(admin_router)
+
 
 @app.get("/api/health")
 async def health():

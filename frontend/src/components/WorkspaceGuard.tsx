@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { AdminProfileProvider } from "@/context/AdminProfileContext";
 import WorkspaceSidebar from "@/components/WorkspaceSidebar";
 
 const TOP_NAV_ITEMS = [
@@ -77,8 +78,9 @@ export default function WorkspaceGuard({ children }: { children: React.ReactNode
   const displayName = user.displayName || (user.email ? user.email.split("@")[0] : "Learner");
 
   return (
-    <div className="mn-workspace-root">
-      <WorkspaceSidebar
+    <AdminProfileProvider>
+      <div className="mn-workspace-root">
+        <WorkspaceSidebar
         collapsed={sidebarCollapsed}
         onToggleCollapse={toggleSidebar}
         mobileOpen={mobileOpen}
@@ -152,8 +154,9 @@ export default function WorkspaceGuard({ children }: { children: React.ReactNode
           </div>
         </header>
 
-        <main className="mn-content">{children}</main>
+          <main className="mn-content">{children}</main>
+        </div>
       </div>
-    </div>
+    </AdminProfileProvider>
   );
 }

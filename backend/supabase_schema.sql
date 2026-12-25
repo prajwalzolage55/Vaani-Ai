@@ -112,3 +112,53 @@ to service_role;
 
 revoke execute on function increment_rate_limit(text, timestamptz) from public, anon, authenticated;
 grant execute on function increment_rate_limit(text, timestamptz) to service_role;
+
+-- =============================================================================
+-- Admin Profile & Control Panel (idempotent additions)
+-- =============================================================================
+
+-- 1. Role & suspension columns on users (DB role is the single source of truth)
+alter table users
+  add column if not exists role text not null default 'user',
+  add column if not exists is_suspended boolean not null default false;
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint where conname = 'users_role_check'
+  ) then
+    alter table users add constraint users_role_check check (role in ('user', 'admin'));
+  end if;
+end $$;
+
+create index if not exists idx_users_role on users (role);
+
+-- 2. Append-only admin audit log
+create table if not exists admin_audit_logs (
+  id uuid primary key default gen_random_uuid(),
+  actor_uid text not null,
+  actor_email text not null default '',
+  action text not null,
+  target_type text not null,
+  target_id text not null default '',
+  metadata jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now()
+);
+create index if not exists idx_admin_audit_created on admin_audit_logs (created_at desc);
+create index if not exists idx_admin_audit_actor on admin_audit_logs (actor_uid, created_at desc);
+
+alter table admin_audit_logs enable row level security;
+grant usage on schema public to service_role;
+grant select, insert on table admin_audit_logs to service_role;
+-- Intentionally NO update/delete grant on admin_audit_logs (append-only audit trail)
+revoke update, delete on table admin_audit_logs from public, anon, authenticated, service_role;
+
+-- 3. Runtime app settings / feature flags
+create table if not exists app_settings (
+  key text primary key,
+  value jsonb not null default '{}'::jsonb,
+  updated_by text not null default '',
+  updated_at timestamptz not null default now()
+);
+alter table app_settings enable row level security;
+grant select, insert, update, delete on table app_settings to service_role;

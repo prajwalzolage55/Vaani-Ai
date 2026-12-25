@@ -118,6 +118,8 @@ export interface UserProfile {
   daily_goal?: number;
   bio?: string;
   created_at?: string;
+  role?: "user" | "admin";
+  is_suspended?: boolean;
 }
 
 export interface FreeTranscribeResponse {
