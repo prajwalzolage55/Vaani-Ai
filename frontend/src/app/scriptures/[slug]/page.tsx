@@ -3,10 +3,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  GITA_PRESS_FREE_PORTAL,
   SCRIPTURE_EDITIONS,
   getScriptureBySlug,
 } from "@/data/scriptureLibrary";
+import ScriptureReaderPanel from "@/components/ScriptureReaderPanel";
 
 export function generateStaticParams() {
   return SCRIPTURE_EDITIONS.map((s) => ({ slug: s.slug }));
@@ -85,97 +85,7 @@ export default async function ScriptureReaderPage({
         </div>
       </header>
 
-      {/* Embedded Online PDF Reader */}
-      <section aria-label="Online PDF Reader" className="ui-card" style={{ padding: "0.75rem", marginBottom: "1.75rem", overflow: "hidden" }}>
-        <iframe
-          src={scripture.embedUrl}
-          title={`${scripture.title} — ${scripture.publisher}`}
-          style={{
-            width: "100%",
-            height: "720px",
-            border: "none",
-            borderRadius: "var(--radius-md)",
-            background: "#f0ebe3",
-          }}
-          allowFullScreen
-          loading="lazy"
-        />
-        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "0.5rem", padding: "0.7rem 0.5rem 0.25rem", fontSize: "0.8rem", color: "var(--text-muted)" }}>
-          <span>{scripture.note}</span>
-          <a
-            href={GITA_PRESS_FREE_PORTAL}
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{ color: "var(--accent)", fontWeight: 600, textDecoration: "none" }}
-          >
-            Gita Press Free E-Books Portal →
-          </a>
-        </div>
-      </section>
-
-      {/* Two-Column Download Volumes + Structure */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "1.25rem", marginBottom: "2.25rem" }}>
-        <section className="ui-card" style={{ padding: "1.4rem" }}>
-          <h2 className="ui-title" style={{ fontSize: "1.12rem", marginBottom: "0.3rem" }}>
-            Download Gita Press PDFs
-          </h2>
-          <p style={{ fontSize: "0.84rem", color: "var(--text-muted)", marginBottom: "1rem" }}>
-            Direct archival PDF downloads from Internet Archive.
-          </p>
-          <div style={{ display: "flex", flexDirection: "column", gap: "0.6rem" }}>
-            {scripture.volumes.map((vol) => (
-              <a
-                key={vol.url}
-                href={vol.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: "0.75rem",
-                  padding: "0.75rem 0.95rem",
-                  borderRadius: "var(--radius-sm)",
-                  background: "var(--bg-subtle)",
-                  border: "1px solid var(--border-subtle)",
-                  textDecoration: "none",
-                  color: "var(--text-primary)",
-                }}
-              >
-                <span style={{ fontSize: "0.88rem", fontWeight: 600 }}>{vol.label}</span>
-                <span style={{ fontSize: "0.78rem", fontWeight: 600, color: "var(--accent)", whiteSpace: "nowrap" }}>
-                  PDF · {vol.size} ↗
-                </span>
-              </a>
-            ))}
-          </div>
-        </section>
-
-        <section className="ui-card" style={{ padding: "1.4rem" }}>
-          <h2 className="ui-title" style={{ fontSize: "1.12rem", marginBottom: "0.3rem" }}>
-            {scripture.structureLabel}
-          </h2>
-          <p style={{ fontSize: "0.84rem", color: "var(--text-muted)", marginBottom: "1rem" }}>
-            Complete traditional structure of this scripture.
-          </p>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(210px, 1fr))", gap: "0.45rem" }}>
-            {scripture.structureItems.map((item) => (
-              <div
-                key={item}
-                style={{
-                  padding: "0.48rem 0.7rem",
-                  borderRadius: "var(--radius-sm)",
-                  background: "var(--bg-subtle)",
-                  fontSize: "0.82rem",
-                  color: "var(--text-primary)",
-                }}
-              >
-                {item}
-              </div>
-            ))}
-          </div>
-        </section>
-      </div>
+      <ScriptureReaderPanel scripture={scripture} />
 
       {/* Explore Other Epics */}
       <section aria-label="Other Epics and Scriptures">

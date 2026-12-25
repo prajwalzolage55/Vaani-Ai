@@ -2,6 +2,7 @@ export interface ScripturePdfVolume {
   label: string;
   size: string;
   url: string;
+  embedUrl?: string;
 }
 
 export interface ScriptureEdition {
@@ -207,46 +208,55 @@ export const SCRIPTURE_EDITIONS: ScriptureEdition[] = [
         label: "Upanishad Ank — Gita Press (Code-659, Hindi)",
         size: "57.6 MB",
         url: "https://archive.org/download/upanishad-ank-gitapress/Upanishad_Ank_Gitapress.pdf",
+        embedUrl: "https://archive.org/embed/upanishad-ank-gitapress",
       },
       {
         label: "Taittiriya Upanishad (Shankara Bhashya) — Gita Press",
         size: "85.6 MB",
         url: "https://archive.org/download/nIwn_taitiriya-upanishad-with-translated-shankara-bhashya-gita-press/Taitiriya%20Upanishad%20with%20Translated%20Shankara%20Bhashya%20-%20Gita%20Press.pdf",
+        embedUrl: "https://archive.org/embed/nIwn_taitiriya-upanishad-with-translated-shankara-bhashya-gita-press",
       },
       {
         label: "Aitareya Upanishad — Gita Press",
         size: "149.5 MB",
         url: "https://archive.org/download/aitareya-upanishad-gita-press-gorakhpur/Aitareya%20Upanishad%20-%20Gita%20Press%20Gorakhpur.pdf",
+        embedUrl: "https://archive.org/embed/aitareya-upanishad-gita-press-gorakhpur",
       },
       {
         label: "Chandogya Upanishad — Gita Press",
         size: "400.6 MB",
         url: "https://archive.org/download/phAO_chandogya-upanishad-gita-press-gorakhpur/Chandogya%20Upanishad%20-%20Gita%20Press%20Gorakhpur.pdf",
+        embedUrl: "https://archive.org/embed/phAO_chandogya-upanishad-gita-press-gorakhpur",
       },
       {
         label: "Ishadi Nau Upanishad (9 Principal) — Gita Press",
         size: "433.8 MB",
         url: "https://archive.org/download/ccKE_ishadi-nau-upnishad-shankar-bhashyarth-gita-press-gorakhpur/Ishadi%20Nau%20Upnishad%20%5BShankar%20Bhashyarth%5D%20-%20Gita%20Press%20Gorakhpur.pdf",
+        embedUrl: "https://archive.org/embed/ccKE_ishadi-nau-upnishad-shankar-bhashyarth-gita-press-gorakhpur",
       },
       {
         label: "Mandukya Upanishad — Gita Press",
         size: "445.0 MB",
         url: "https://archive.org/download/mandukya-upanishad-gita-press-gorakhpur/Mandukya%20Upanishad%20-%20Gita%20Press%20Gorakhpur.pdf",
+        embedUrl: "https://archive.org/embed/mandukya-upanishad-gita-press-gorakhpur",
       },
       {
         label: "Complete 108 Upanishads (1925, Nirnay Sagar Press · Sanskrit)",
         size: "155.8 MB",
         url: "https://archive.org/download/Ishadi108Upanishads1925INirnaySagarPress/Ishadi%20108%20Upanishads%201925%20I%20-%20Nirnay%20Sagar%20Press.pdf",
+        embedUrl: "https://archive.org/embed/Ishadi108Upanishads1925INirnaySagarPress",
       },
       {
         label: "108 Upanishad — Gyan Khand (Hindi + Sanskrit)",
         size: "218.5 MB",
         url: "https://archive.org/download/108-upanishad-gyan-khand-with-hindi-trans.-by-ram-sharma-sanskriti-sansthan-bareli/108%20Upanishad%20(Gyan%20Khand)%20with%20Hindi%20Trans.%20by%20Ram%20Sharma%20-%20Sanskriti%20Sansthan%20Bareli.pdf",
+        embedUrl: "https://archive.org/embed/108-upanishad-gyan-khand-with-hindi-trans.-by-ram-sharma-sanskriti-sansthan-bareli",
       },
       {
         label: "108 Upanishad — Sadhana Khand (Hindi + Sanskrit)",
         size: "202.9 MB",
         url: "https://archive.org/download/uvxi_108-upanishad-sadhana-khand-by-shri-ram-sharma-acharya-1967-bareli-sanskriti-sansthan/108%20Upanishad%20Sadhana%20Khand%20By%20Shri%20Ram%20Sharma%20Acharya%201967%20Bareli%20-%20Sanskriti%20Sansthan.pdf",
+        embedUrl: "https://archive.org/embed/uvxi_108-upanishad-sadhana-khand-by-shri-ram-sharma-acharya-1967-bareli-sanskriti-sansthan",
       },
     ],
     note: "Embedded reader shows Gita Press's Upanishad Ank (57.6 MB). Download any Gita Press principal edition or complete 108 Upanishads collection below.",
