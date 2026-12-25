@@ -5,26 +5,27 @@
    ========================================================================== */
 
 :root {
-  --bg-canvas: #f7f4f1;
-  --bg-glow: radial-gradient(circle at 12% 8%, rgba(251, 146, 60, 0.22) 0%, rgba(247, 244, 241, 0) 48%),
-    radial-gradient(circle at 88% 12%, rgba(254, 215, 170, 0.3) 0%, rgba(247, 244, 241, 0) 44%);
+  /* Unified VaaniAI Design System — Warm Ivory & Terracotta */
+  --bg-canvas: #f8f6f1;
+  --bg-glow: radial-gradient(circle at 12% 8%, rgba(217, 107, 50, 0.14) 0%, rgba(248, 246, 241, 0) 48%),
+    radial-gradient(circle at 88% 12%, rgba(240, 235, 227, 0.5) 0%, rgba(248, 246, 241, 0) 44%);
   --bg-surface: #ffffff;
-  --bg-subtle: #f8f5f2;
-  --bg-muted: #f0ece8;
+  --bg-subtle: #fdfcfa;
+  --bg-muted: #f0ebe3;
 
-  --text-primary: #141517;
-  --text-secondary: #52555a;
-  --text-muted: #8a8f96;
+  --text-primary: #171717;
+  --text-secondary: #5c574f;
+  --text-muted: #8d867b;
 
-  --lime: #f97316;
-  --lime-bright: #fb8532;
-  --lime-deep: #ea580c;
-  --lime-soft: #fff2e6;
-  --accent: #c2410c;
-  --accent-soft: #fff2e6;
-  --accent-border: rgba(234, 88, 12, 0.28);
-  --obsidian: #141517;
-  --emerald-card: radial-gradient(circle at 22% 18%, #7c2d12 0%, #2a120a 48%, #110e0d 100%);
+  --lime: #d96b32;
+  --lime-bright: #e07b45;
+  --lime-deep: #be5722;
+  --lime-soft: rgba(217, 107, 50, 0.08);
+  --accent: #d96b32;
+  --accent-soft: rgba(217, 107, 50, 0.08);
+  --accent-border: rgba(217, 107, 50, 0.28);
+  --obsidian: #171717;
+  --emerald-card: radial-gradient(circle at 22% 18%, #7c3515 0%, #2a140b 48%, #171717 100%);
 
   --success: #16a34a;
   --success-bg: #ecfdf5;
@@ -36,13 +37,13 @@
   --danger-bg: #fef2f2;
   --danger-border: #fecaca;
 
-  --border-hairline: rgba(20, 21, 23, 0.05);
-  --border-subtle: rgba(20, 21, 23, 0.08);
-  --border-strong: rgba(20, 21, 23, 0.12);
+  --border-hairline: #e8e1d6;
+  --border-subtle: #e5ddd0;
+  --border-strong: #d4cab9;
 
   /* Token Aliases for Study Hub & Diagnostic Components */
-  --brand-primary: #c2410c;
-  --accent-gold-dark: #b45309;
+  --brand-primary: #d96b32;
+  --accent-gold-dark: #a98b69;
   --status-clean: #16a34a;
   --status-clean-bg: #ecfdf5;
   --status-clean-border: #bbf7d0;
@@ -51,7 +52,7 @@
   --status-error-border: #fecaca;
   --iks-correct: #16a34a;
   --iks-error: #dc2626;
-  --surface-sub: #f8f5f2;
+  --surface-sub: #fdfcfa;
 
   --shadow-card: 0 4px 20px rgba(20, 16, 12, 0.035);
   --shadow-float: 0 10px 30px rgba(20, 16, 12, 0.07);
@@ -714,10 +715,19 @@ body {
   justify-content: space-between;
   gap: 1rem;
   padding: 0.75rem 1.75rem;
-  background: rgba(247, 244, 241, 0.8);
+  background: rgba(248, 246, 241, 0.85);
   backdrop-filter: saturate(150%) blur(14px);
   -webkit-backdrop-filter: saturate(150%) blur(14px);
   border-bottom: 1px solid var(--border-hairline);
+}
+
+.mn-topbar-title {
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+  white-space: nowrap;
 }
 
 .mn-circle-icon-btn.mn-mobile-sidebar-btn {

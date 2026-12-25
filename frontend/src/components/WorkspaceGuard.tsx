@@ -7,13 +7,25 @@ import { useAuth } from "@/context/AuthContext";
 import { AdminProfileProvider } from "@/context/AdminProfileContext";
 import WorkspaceSidebar from "@/components/WorkspaceSidebar";
 
-const TOP_NAV_ITEMS = [
-  { href: "/dashboard", label: "Dashboard" },
-  { href: "/practice", label: "Practice" },
-  { href: "/free", label: "Free Mode" },
-  { href: "/translator", label: "Translator" },
-  { href: "/profile", label: "Profile" },
+const PAGE_TITLES: Array<{ prefix: string; title: string }> = [
+  { prefix: "/dashboard", title: "Dashboard" },
+  { prefix: "/practice", title: "Practice Studio" },
+  { prefix: "/free", title: "Free Mode" },
+  { prefix: "/translator", title: "Sanskrit Translator" },
+  { prefix: "/profile", title: "Profile & Growth" },
+  { prefix: "/admin/users", title: "Admin · Users" },
+  { prefix: "/admin/content", title: "Admin · Content" },
+  { prefix: "/admin/activity", title: "Admin · Activity" },
+  { prefix: "/admin/audit", title: "Admin · Audit Log" },
+  { prefix: "/admin", title: "Admin Control Panel" },
 ];
+
+function resolvePageTitle(pathname: string): string {
+  const match = PAGE_TITLES.find(
+    (entry) => pathname === entry.prefix || pathname.startsWith(`${entry.prefix}/`)
+  );
+  return match?.title || "VaaniAI Studio";
+}
 
 export default function WorkspaceGuard({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -102,20 +114,9 @@ export default function WorkspaceGuard({ children }: { children: React.ReactNode
             </svg>
           </button>
 
-          <nav aria-label="Studio Sections">
-            <ul className="mn-top-pills">
-              {TOP_NAV_ITEMS.map((item) => {
-                const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
-                return (
-                  <li key={item.href}>
-                    <Link href={item.href} className={`mn-top-pill ${isActive ? "active" : ""}`}>
-                      {item.label}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
+          <div className="mn-topbar-title" aria-current="page">
+            {resolvePageTitle(pathname || "/dashboard")}
+          </div>
 
           <div className="mn-topbar-actions">
             <Link href="/scriptures" className="mn-circle-icon-btn" title="Tree of Scriptures" aria-label="Scriptures">
