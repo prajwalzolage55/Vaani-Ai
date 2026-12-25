@@ -2,8 +2,35 @@ import { NextRequest, NextResponse } from "next/server";
 import { PANCHANG_CITIES, type CalendarSystemType } from "@/lib/panchang";
 import { computeMonthPanchangServer } from "@/lib/panchang-server";
 
+const hits = new Map<string, number[]>();
+const LIMIT = 60;
+const WINDOW_MS = 60 * 1000;
+
+function rateLimited(req: NextRequest): boolean {
+  const ip =
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    req.headers.get("x-real-ip") ||
+    "unknown";
+  const now = Date.now();
+  const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
+  if (recent.length >= LIMIT) {
+    hits.set(ip, recent);
+    return true;
+  }
+  recent.push(now);
+  hits.set(ip, recent);
+  if (hits.size > 5000) hits.clear();
+  return false;
+}
+
 export async function GET(req: NextRequest) {
   try {
+    if (rateLimited(req)) {
+      return NextResponse.json(
+        { success: false, error: "Too many requests." },
+        { status: 429 }
+      );
+    }
     const { searchParams } = new URL(req.url);
     const now = new Date();
     const rawYear = Number(searchParams.get("year") ?? now.getFullYear());

@@ -25,7 +25,7 @@ from services.auth_service import get_current_user
 from services.db_service import db_service
 from services.free_mode_service import analyze_free_mode
 from services.gemini_service import gemini_service
-from services.rate_limiter import auth_rate_limit
+from services.rate_limiter import auth_rate_limit, daily_rate_limit, rate_limit
 from services.translator_service import TranslatorError, translator_service
 
 logging.basicConfig(
@@ -44,19 +44,52 @@ class UploadTooLargeError(Exception):
     """An uploaded file exceeded Config.MAX_CONTENT_LENGTH during streaming."""
 
 
+_AUDIO_SIGNATURES = (
+    b"RIFF", b"OggS", b"\x1aE\xdf\xa3", b"ID3", b"ftyp",
+)
+
+
+def _has_valid_mp3_frame(data: bytes) -> bool:
+    if len(data) < 2 or data[0] != 0xFF:
+        return False
+    # MPEG audio sync word: bit 12..11 set, 0xF3/0xF2/0xFA valid layer/bitrate combos
+    return (data[1] & 0xE0) == 0xE0 and data[1] != 0xFF
+
+
+def _has_valid_audio_signature(data: bytes) -> bool:
+    if not data:
+        return False
+    for sig in _AUDIO_SIGNATURES:
+        if data.startswith(sig):
+            return True
+    # ftyp may be at offset 4
+    if len(data) >= 8 and data[4:8] == b"ftyp":
+        return True
+    return _has_valid_mp3_frame(data)
+
+
 async def _save_audio_upload(audio: UploadFile, unique_name: str) -> Path:
     """Stream an upload directly to disk, aborting as soon as the size cap is exceeded.
 
     Never buffers the full upload in RAM; partial files are removed on failure.
+    Validates audio magic bytes on the first chunk.
     """
     temp_path = Path(Config.UPLOAD_FOLDER) / unique_name
     total = 0
+    first = True
     try:
         with open(temp_path, "wb") as out:
             while True:
                 chunk = await audio.read(_UPLOAD_CHUNK_SIZE)
                 if not chunk:
                     break
+                if first:
+                    if not _has_valid_audio_signature(chunk):
+                        raise HTTPException(
+                            status_code=400,
+                            detail={"success": False, "error": "Invalid audio file content."},
+                        )
+                    first = False
                 total += len(chunk)
                 if total > Config.MAX_CONTENT_LENGTH:
                     raise UploadTooLargeError()
@@ -327,7 +360,7 @@ def _get_or_create_profile(user: dict) -> dict:
     return profile
 
 
-@app.get("/api/profile")
+@app.get("/api/profile", dependencies=[Depends(rate_limit(60, 60, "profile"))])
 async def get_profile(current_user: dict = Depends(get_current_user)):
     """Return authenticated user's profile and personal growth summary."""
     uid = current_user["uid"]
@@ -360,6 +393,7 @@ async def analyze_pronunciation(
     force_demo: str = Form(default="false"),
     audio: UploadFile | None = File(default=None),
     current_user: dict = Depends(auth_rate_limit(20, 60, "analyze")),
+    _daily: dict = Depends(daily_rate_limit(50, "analyze")),
 ):
     """Evaluate recorded or sample pronunciation for a target practice item."""
     if not item_id:
@@ -434,8 +468,8 @@ async def analyze_pronunciation(
 # User Progress & Attempt History Endpoints
 # -------------------------------------------------------------
 
-@app.get("/api/progress")
-@app.get("/api/progress/{user_id}")
+@app.get("/api/progress", dependencies=[Depends(rate_limit(60, 60, "progress"))])
+@app.get("/api/progress/{user_id}", dependencies=[Depends(rate_limit(60, 60, "progress"))])
 async def get_progress(
     user_id: str | None = None,
     current_user: dict = Depends(get_current_user),
@@ -543,6 +577,7 @@ async def free_transcribe(
     force_demo: str = Form(default="false"),
     audio: UploadFile | None = File(default=None),
     current_user: dict = Depends(auth_rate_limit(15, 60, "free_transcribe")),
+    _daily: dict = Depends(daily_rate_limit(50, "free_transcribe")),
 ):
     """FREE MODE Pass 1: Upload audio -> transcribe to Devanagari."""
     _cleanup_expired_free_uploads()
@@ -701,6 +736,7 @@ async def get_translator_options(_current_user: dict = Depends(get_current_user)
 async def translate_to_sanskrit(
     payload: TranslateRequest,
     current_user: dict = Depends(auth_rate_limit(20, 60, "translate")),
+    _daily: dict = Depends(daily_rate_limit(100, "translate")),
 ):
     """Translate English, Hindi, or Marathi text into Devanagari Sanskrit."""
     uid = current_user["uid"]
@@ -743,6 +779,7 @@ async def translate_speech_to_text(
     sample_index: int = Form(default=0),
     audio: UploadFile | None = File(default=None),
     current_user: dict = Depends(auth_rate_limit(15, 60, "translate_stt")),
+    _daily: dict = Depends(daily_rate_limit(100, "translate_stt")),
 ):
     """Convert English, Hindi, or Marathi voice input to text via Groq Whisper (never uses Gemini)."""
     is_demo_req = force_demo.lower() in ("true", "1")
@@ -811,7 +848,7 @@ async def translate_text_to_speech(
         )
 
 
-@app.get("/api/translate/history")
+@app.get("/api/translate/history", dependencies=[Depends(rate_limit(60, 60, "translate_history"))])
 async def get_translator_history(current_user: dict = Depends(get_current_user)):
     """Fetch saved Sanskrit translations owned by the authenticated user."""
     uid = current_user["uid"]
@@ -823,7 +860,7 @@ async def get_translator_history(current_user: dict = Depends(get_current_user))
         return JSONResponse(status_code=500, content={"success": False, "error": "Failed to fetch translation history"})
 
 
-@app.delete("/api/translate/history")
+@app.delete("/api/translate/history", dependencies=[Depends(rate_limit(60, 60, "translate_history"))])
 async def clear_translator_history(current_user: dict = Depends(get_current_user)):
     """Clear all saved translations for the authenticated user."""
     uid = current_user["uid"]

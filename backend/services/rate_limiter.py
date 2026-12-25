@@ -119,3 +119,12 @@ def auth_rate_limit(limit: int, window_seconds: int, scope: str):
         return current_user
 
     return dependency
+
+
+def daily_rate_limit(limit: int, scope: str):
+    """Per-verified-uid daily cap (86400s window)."""
+    async def dependency(current_user: dict = Depends(get_current_user)) -> dict:
+        _enforce_rate_limit(f"daily:{scope}:{current_user['uid']}", limit, 86400)
+        return current_user
+
+    return dependency
