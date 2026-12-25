@@ -12,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/scriptures/bhagavad-gita", priority: 0.9, changeFrequency: "monthly" as const },
     { path: "/scriptures/valmiki-ramayana", priority: 0.9, changeFrequency: "monthly" as const },
     { path: "/scriptures/mahabharata", priority: 0.9, changeFrequency: "monthly" as const },
+    { path: "/scriptures/108-upanishads", priority: 0.9, changeFrequency: "monthly" as const },
     { path: "/privacy", priority: 0.3, changeFrequency: "yearly" as const },
     { path: "/terms", priority: 0.3, changeFrequency: "yearly" as const },
   ];

@@ -176,6 +176,81 @@ export const SCRIPTURE_EDITIONS: ScriptureEdition[] = [
     ],
     note: "Complete 6-volume Gita Press Hindi & Sanskrit set in lightweight PDF files (10–16 MB each).",
   },
+  {
+    slug: "108-upanishads",
+    title: "108 Upanishads",
+    sanskrit: "उपनिषदः (१०८)",
+    subtitle: "Principal Gita Press Editions & Complete 108 Set",
+    publisher: "Gita Press, Gorakhpur & Archival Collections",
+    languages: "Sanskrit & Hindi",
+    structureLabel: "10 Principal (Mukhya) Upanishads",
+    structureItems: [
+      "1. Isha Upanishad (Shukla Yajurveda)",
+      "2. Kena Upanishad (Samaveda)",
+      "3. Katha Upanishad (Krishna Yajurveda)",
+      "4. Prashna Upanishad (Atharvaveda)",
+      "5. Mundaka Upanishad (Atharvaveda)",
+      "6. Mandukya Upanishad (Atharvaveda)",
+      "7. Taittiriya Upanishad (Krishna Yajurveda)",
+      "8. Aitareya Upanishad (Rigveda)",
+      "9. Chandogya Upanishad (Samaveda)",
+      "10. Brihadaranyaka Upanishad (Shukla Yajurveda)",
+    ],
+    description:
+      "Known as Vedanta, the Upanishads explore consciousness, the self (Atman), and ultimate reality (Brahman). Gita Press published the celebrated Upanishad Ank anthology and principal Upanishads with Shankaracharya's commentary; below you can read Upanishad Ank online and download both the Gita Press editions and complete 108 Upanishads collections for free.",
+    archiveId: "upanishad-ank-gitapress",
+    archivePageUrl: "https://archive.org/details/upanishad-ank-gitapress",
+    embedUrl: "https://archive.org/embed/upanishad-ank-gitapress",
+    gitaPressPortalUrl: GITA_PRESS_FREE_PORTAL,
+    volumes: [
+      {
+        label: "Upanishad Ank — Gita Press (Code-659, Hindi)",
+        size: "57.6 MB",
+        url: "https://archive.org/download/upanishad-ank-gitapress/Upanishad_Ank_Gitapress.pdf",
+      },
+      {
+        label: "Taittiriya Upanishad (Shankara Bhashya) — Gita Press",
+        size: "85.6 MB",
+        url: "https://archive.org/download/nIwn_taitiriya-upanishad-with-translated-shankara-bhashya-gita-press/Taitiriya%20Upanishad%20with%20Translated%20Shankara%20Bhashya%20-%20Gita%20Press.pdf",
+      },
+      {
+        label: "Aitareya Upanishad — Gita Press",
+        size: "149.5 MB",
+        url: "https://archive.org/download/aitareya-upanishad-gita-press-gorakhpur/Aitareya%20Upanishad%20-%20Gita%20Press%20Gorakhpur.pdf",
+      },
+      {
+        label: "Chandogya Upanishad — Gita Press",
+        size: "400.6 MB",
+        url: "https://archive.org/download/phAO_chandogya-upanishad-gita-press-gorakhpur/Chandogya%20Upanishad%20-%20Gita%20Press%20Gorakhpur.pdf",
+      },
+      {
+        label: "Ishadi Nau Upanishad (9 Principal) — Gita Press",
+        size: "433.8 MB",
+        url: "https://archive.org/download/ccKE_ishadi-nau-upnishad-shankar-bhashyarth-gita-press-gorakhpur/Ishadi%20Nau%20Upnishad%20%5BShankar%20Bhashyarth%5D%20-%20Gita%20Press%20Gorakhpur.pdf",
+      },
+      {
+        label: "Mandukya Upanishad — Gita Press",
+        size: "445.0 MB",
+        url: "https://archive.org/download/mandukya-upanishad-gita-press-gorakhpur/Mandukya%20Upanishad%20-%20Gita%20Press%20Gorakhpur.pdf",
+      },
+      {
+        label: "Complete 108 Upanishads (1925, Nirnay Sagar Press · Sanskrit)",
+        size: "155.8 MB",
+        url: "https://archive.org/download/Ishadi108Upanishads1925INirnaySagarPress/Ishadi%20108%20Upanishads%201925%20I%20-%20Nirnay%20Sagar%20Press.pdf",
+      },
+      {
+        label: "108 Upanishad — Gyan Khand (Hindi + Sanskrit)",
+        size: "218.5 MB",
+        url: "https://archive.org/download/108-upanishad-gyan-khand-with-hindi-trans.-by-ram-sharma-sanskriti-sansthan-bareli/108%20Upanishad%20(Gyan%20Khand)%20with%20Hindi%20Trans.%20by%20Ram%20Sharma%20-%20Sanskriti%20Sansthan%20Bareli.pdf",
+      },
+      {
+        label: "108 Upanishad — Sadhana Khand (Hindi + Sanskrit)",
+        size: "202.9 MB",
+        url: "https://archive.org/download/uvxi_108-upanishad-sadhana-khand-by-shri-ram-sharma-acharya-1967-bareli-sanskriti-sansthan/108%20Upanishad%20Sadhana%20Khand%20By%20Shri%20Ram%20Sharma%20Acharya%201967%20Bareli%20-%20Sanskriti%20Sansthan.pdf",
+      },
+    ],
+    note: "Embedded reader shows Gita Press's Upanishad Ank (57.6 MB). Download any Gita Press principal edition or complete 108 Upanishads collection below.",
+  },
 ];
 
 export function getScriptureBySlug(slug: string): ScriptureEdition | undefined {

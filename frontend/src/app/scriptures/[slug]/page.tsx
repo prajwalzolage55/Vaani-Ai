@@ -180,7 +180,7 @@ export default async function ScriptureReaderPage({
       {/* Explore Other Epics */}
       <section aria-label="Other Epics and Scriptures">
         <div style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "0.75rem" }}>
-          Read More from Itihasa
+          Explore More Scriptures
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "1rem" }}>
           {others.map((other) => (
