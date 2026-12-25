@@ -720,7 +720,7 @@ body {
   border-bottom: 1px solid var(--border-hairline);
 }
 
-.mn-mobile-sidebar-btn {
+.mn-circle-icon-btn.mn-mobile-sidebar-btn {
   display: none;
 }
 
@@ -1824,7 +1824,7 @@ body {
     backdrop-filter: blur(2px);
   }
 
-  .mn-mobile-sidebar-btn {
+  .mn-circle-icon-btn.mn-mobile-sidebar-btn {
     display: inline-flex;
   }
 
