@@ -2,6 +2,7 @@ import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import "@/styles/scriptures-reader.css";
 import {
   SCRIPTURE_EDITIONS,
   getScriptureBySlug,
@@ -21,7 +22,7 @@ export async function generateMetadata({
   const scripture = getScriptureBySlug(slug);
   if (!scripture) return { title: "Scripture Not Found" };
   return {
-    title: `${scripture.title} — Gita Press PDF Reader`,
+    title: `${scripture.title} — PDF Reader`,
     description: `${scripture.subtitle}. Read online or download the archival ${scripture.publisher} edition (${scripture.languages}) for free.`,
   };
 }
@@ -36,67 +37,53 @@ export default async function ScriptureReaderPage({
   if (!scripture) notFound();
 
   const others = SCRIPTURE_EDITIONS.filter((s) => s.slug !== scripture.slug);
+  const volumeCount = scripture.volumes.length;
 
   return (
-    <main className="st-page" style={{ maxWidth: "1240px", margin: "0 auto", padding: "2.5rem 1.5rem 4.5rem" }}>
-      {/* Breadcrumb */}
-      <nav aria-label="Breadcrumb" style={{ display: "flex", alignItems: "center", gap: "0.5rem", fontSize: "0.84rem", color: "var(--text-muted)", marginBottom: "1.25rem" }}>
-        <Link href="/scriptures" style={{ color: "var(--accent)", textDecoration: "none", fontWeight: 600 }}>
-          ← Tree of Scriptures
-        </Link>
-        <span>/</span>
-        <span style={{ color: "var(--text-primary)", fontWeight: 600 }}>{scripture.title}</span>
+    <main className="sr-shell">
+      <nav aria-label="Breadcrumb" className="sr-breadcrumb">
+        <Link href="/scriptures">← Tree of Scriptures</Link>
+        <span aria-hidden="true">/</span>
+        <span style={{ color: "var(--text-primary)", fontWeight: 600 }}>
+          {scripture.title}
+        </span>
       </nav>
 
-      {/* Header */}
-      <header style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: "1.25rem", marginBottom: "1.75rem" }}>
-        <div>
-          <div style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--accent)", letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: "0.3rem" }}>
-            {scripture.publisher} · {scripture.languages}
-          </div>
-          <h1 className="ui-display" style={{ fontSize: "clamp(1.8rem, 3.4vw, 2.6rem)", lineHeight: 1.12, marginBottom: "0.35rem" }}>
-            {scripture.title}
-          </h1>
-          <div className="deva-text" style={{ fontSize: "1.1rem", color: "var(--accent)", marginBottom: "0.5rem" }}>
-            {scripture.sanskrit}
-          </div>
-          <p style={{ fontSize: "0.95rem", color: "var(--text-secondary)", lineHeight: 1.6, maxWidth: "700px" }}>
-            {scripture.description}
-          </p>
+      <header className="sr-hero">
+        <div className="sr-eyebrow">{scripture.publisher}</div>
+        <div className="sr-title-row">
+          <h1 className="sr-title">{scripture.title}</h1>
+          <span className="sr-sanskrit">{scripture.sanskrit}</span>
         </div>
-
+        <p className="sr-desc">{scripture.description}</p>
+        <div className="sr-meta-strip">
+          <span className="sr-meta-item">
+            <strong>{volumeCount}</strong> {volumeCount === 1 ? "Edition" : "Volumes"}
+          </span>
+          <span className="sr-meta-item">
+            Languages: <strong>{scripture.languages}</strong>
+          </span>
+          <span className="sr-meta-item">
+            Access: <strong>Free · Sign in required</strong>
+          </span>
+        </div>
       </header>
 
       <ScriptureReaderPanel scripture={scripture} />
 
-      {/* Explore Other Epics */}
-      <section aria-label="Other Epics and Scriptures">
-        <div style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "0.75rem" }}>
-          Explore More Scriptures
-        </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "1rem" }}>
+      <section aria-label="Explore More Scriptures">
+        <div className="sr-more-head">Explore More Scriptures</div>
+        <div className="sr-more-grid">
           {others.map((other) => (
             <Link
               key={other.slug}
               href={`/scriptures/${other.slug}`}
-              className="ui-card"
-              style={{
-                padding: "1.2rem 1.35rem",
-                textDecoration: "none",
-                color: "inherit",
-                display: "flex",
-                flexDirection: "column",
-                gap: "0.25rem",
-              }}
+              className="sr-more-card"
             >
-              <span style={{ fontSize: "1rem", fontWeight: 700, color: "var(--text-primary)" }}>
-                {other.title} →
-              </span>
-              <span className="deva-text" style={{ fontSize: "0.88rem", color: "var(--accent)" }}>
-                {other.sanskrit}
-              </span>
-              <span style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>
-                {other.subtitle} · {other.languages}
+              <span className="sr-more-title">{other.title} →</span>
+              <span className="deva-text sr-more-sanskrit">{other.sanskrit}</span>
+              <span className="sr-more-sub">
+                {other.volumes.length} {other.volumes.length === 1 ? "PDF" : "PDFs"} · {other.languages}
               </span>
             </Link>
           ))}

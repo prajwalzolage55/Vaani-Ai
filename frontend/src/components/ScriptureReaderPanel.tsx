@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import type { ScriptureEdition } from "@/data/scriptureLibrary";
@@ -8,11 +8,21 @@ import type { ScriptureEdition } from "@/data/scriptureLibrary";
 export default function ScriptureReaderPanel({ scripture }: { scripture: ScriptureEdition }) {
   const { user, loading } = useAuth();
   const [activeIndex, setActiveIndex] = useState(0);
+  const [query, setQuery] = useState("");
   const readerRef = useRef<HTMLElement>(null);
 
+  const totalVolumes = scripture.volumes.length;
   const activeVolume = scripture.volumes[activeIndex] || scripture.volumes[0];
   const activeEmbedUrl = activeVolume?.embedUrl || scripture.embedUrl;
   const loginHref = `/login?next=${encodeURIComponent(`/scriptures/${scripture.slug}`)}`;
+  const showSearch = totalVolumes > 4;
+
+  const filteredVolumes = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return scripture.volumes
+      .map((vol, originalIndex) => ({ vol, originalIndex }))
+      .filter(({ vol }) => !q || vol.label.toLowerCase().includes(q));
+  }, [scripture.volumes, query]);
 
   function handleReadVolume(index: number) {
     setActiveIndex(index);
@@ -21,72 +31,27 @@ export default function ScriptureReaderPanel({ scripture }: { scripture: Scriptu
 
   return (
     <>
-      {/* Embedded Online PDF Reader (Login Required) */}
-      <section
-        ref={readerRef}
-        aria-label="Online PDF Reader"
-        className="ui-card"
-        style={{ padding: "0.75rem", marginBottom: "1.75rem", overflow: "hidden", scrollMarginTop: "84px" }}
-      >
+      {/* Reading Room (Book-Flip Reader kept intact; Login Required) */}
+      <section ref={readerRef} aria-label="Online Book Reader" className="sr-reader-card">
         {loading ? (
-          <div
-            style={{
-              minHeight: "360px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              flexDirection: "column",
-              gap: "0.6rem",
-              color: "var(--text-muted)",
-              fontSize: "0.9rem",
-            }}
-          >
+          <div className="sr-gate">
             <div className="spinner" />
-            <span>Checking your session...</span>
+            <span style={{ fontSize: "0.9rem", color: "var(--text-muted)" }}>Checking your session...</span>
           </div>
         ) : !user ? (
-          <div
-            id="scripture-login-gate"
-            style={{
-              minHeight: "360px",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "center",
-              textAlign: "center",
-              padding: "3rem 1.5rem",
-              borderRadius: "var(--radius-md)",
-              background: "var(--bg-subtle)",
-              border: "1px solid var(--border-subtle)",
-              gap: "0.85rem",
-            }}
-          >
-            <div
-              style={{
-                width: "48px",
-                height: "48px",
-                borderRadius: "14px",
-                background: "var(--accent-soft)",
-                border: "1px solid var(--accent-border)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                color: "var(--accent)",
-              }}
-              aria-hidden="true"
-            >
+          <div id="scripture-login-gate" className="sr-gate">
+            <div className="sr-gate-icon" aria-hidden="true">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
                 <rect x="3" y="11" width="18" height="11" rx="2" />
                 <path d="M7 11V7a5 5 0 0 1 10 0v4" />
               </svg>
             </div>
-            <h2 className="ui-title" style={{ fontSize: "1.35rem" }}>
-              Sign in to read {scripture.title}
-            </h2>
-            <p style={{ fontSize: "0.92rem", color: "var(--text-secondary)", maxWidth: "460px", lineHeight: 1.6 }}>
-              Create a free VaaniAI account or sign in to read full scriptures inline and download PDFs — completely free.
+            <h2 className="sr-gate-title">Sign in to read {scripture.title}</h2>
+            <p className="sr-gate-text">
+              Create a free VaaniAI account or sign in to flip through all{" "}
+              <strong>{totalVolumes} {totalVolumes === 1 ? "edition" : "volumes"}</strong> right inside the reader and download PDFs — completely free.
             </p>
-            <div style={{ display: "flex", gap: "0.65rem", flexWrap: "wrap", justifyContent: "center", marginTop: "0.35rem" }}>
+            <div className="sr-gate-actions">
               <Link href={loginHref} className="ui-btn ui-btn-primary">
                 Sign In to Read Free →
               </Link>
@@ -97,205 +62,186 @@ export default function ScriptureReaderPanel({ scripture }: { scripture: Scriptu
           </div>
         ) : (
           <>
-            <div
-              style={{
-                display: "flex",
-                flexWrap: "wrap",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: "0.5rem",
-                padding: "0.35rem 0.5rem 0.65rem",
-              }}
-            >
-              <div style={{ fontSize: "0.84rem", fontWeight: 600, color: "var(--text-primary)" }}>
-                Now Reading:{" "}
-                <span style={{ color: "var(--accent)" }}>
-                  {activeVolume?.label || scripture.title}
-                </span>
+            <div className="sr-reader-toolbar">
+              <div className="sr-now-reading">
+                <span className="sr-now-kicker">Now Reading</span>
+                <span className="sr-now-title">{activeVolume?.label || scripture.title}</span>
               </div>
-              {activeVolume && (
-                <a
-                  href={activeVolume.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="ui-btn ui-btn-secondary ui-btn-sm"
-                >
-                  Download This PDF ({activeVolume.size}) ↗
-                </a>
-              )}
+
+              <div className="sr-toolbar-actions">
+                {totalVolumes > 1 && (
+                  <div className="sr-nav-group" role="group" aria-label="Switch volume">
+                    <button
+                      type="button"
+                      className="sr-nav-btn"
+                      disabled={activeIndex <= 0}
+                      onClick={() => handleReadVolume(Math.max(0, activeIndex - 1))}
+                      aria-label="Previous volume"
+                    >
+                      ‹ Prev
+                    </button>
+                    <span className="sr-nav-count">
+                      {activeIndex + 1} / {totalVolumes}
+                    </span>
+                    <button
+                      type="button"
+                      className="sr-nav-btn"
+                      disabled={activeIndex >= totalVolumes - 1}
+                      onClick={() => handleReadVolume(Math.min(totalVolumes - 1, activeIndex + 1))}
+                      aria-label="Next volume"
+                    >
+                      Next ›
+                    </button>
+                  </div>
+                )}
+
+                {activeVolume && (
+                  <a
+                    href={activeVolume.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="ui-btn ui-btn-secondary ui-btn-sm"
+                  >
+                    Download PDF ({activeVolume.size})
+                  </a>
+                )}
+              </div>
             </div>
 
-            <iframe
-              key={activeEmbedUrl}
-              src={activeEmbedUrl}
-              title={`${activeVolume?.label || scripture.title} — ${scripture.publisher}`}
-              style={{
-                width: "100%",
-                height: "720px",
-                border: "none",
-                borderRadius: "var(--radius-md)",
-                background: "#f0ebe3",
-              }}
-              allowFullScreen
-              loading="lazy"
-            />
+            <div className="sr-iframe-wrap">
+              <iframe
+                key={activeEmbedUrl}
+                src={activeEmbedUrl}
+                title={`${activeVolume?.label || scripture.title} — ${scripture.publisher}`}
+                className="sr-iframe"
+                allowFullScreen
+                loading="lazy"
+              />
+            </div>
           </>
         )}
 
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: "0.5rem",
-            padding: "0.7rem 0.5rem 0.25rem",
-            fontSize: "0.8rem",
-            color: "var(--text-muted)",
-          }}
-        >
+        <div className="sr-reader-footer">
           <span>{scripture.note}</span>
           <a
             href={scripture.gitaPressPortalUrl}
             target="_blank"
             rel="noopener noreferrer"
-            style={{ color: "var(--accent)", fontWeight: 600, textDecoration: "none" }}
+            className="sr-portal-link"
           >
-            Gita Press Free E-Books Portal →
+            Gita Press Free E-Books →
           </a>
         </div>
       </section>
 
-      {/* Two-Column Volume Switcher/Downloads + Structure */}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
-          gap: "1.25rem",
-          marginBottom: "2.25rem",
-        }}
-      >
-        <section className="ui-card" style={{ padding: "1.4rem" }}>
-          <h2 className="ui-title" style={{ fontSize: "1.12rem", marginBottom: "0.3rem" }}>
-            {user ? "Read or Download PDFs" : "Available Volumes (Sign In Required)"}
-          </h2>
-          <p style={{ fontSize: "0.84rem", color: "var(--text-muted)", marginBottom: "1rem" }}>
-            {user ? (
-              <>
-                Click <strong>Read Here</strong> to open any book inside the reader above, or download the PDF directly.
-              </>
-            ) : (
-              "Sign in free to unlock inline reading and direct PDF downloads for all volumes below."
-            )}
-          </p>
-          <div style={{ display: "flex", flexDirection: "column", gap: "0.6rem" }}>
-            {scripture.volumes.map((vol, idx) => {
-              const isReading = user && idx === activeIndex;
-              const canSwitchInPage = Boolean(vol.embedUrl);
-              return (
-                <div
-                  key={vol.url}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: "0.75rem",
-                    flexWrap: "wrap",
-                    padding: "0.75rem 0.95rem",
-                    borderRadius: "var(--radius-sm)",
-                    background: isReading ? "var(--accent-soft)" : "var(--bg-subtle)",
-                    border: `1px solid ${isReading ? "var(--accent-border)" : "var(--border-subtle)"}`,
-                  }}
-                >
-                  {user ? (
-                    <button
-                      type="button"
-                      onClick={() => handleReadVolume(idx)}
-                      style={{
-                        background: "none",
-                        border: "none",
-                        padding: 0,
-                        textAlign: "left",
-                        cursor: "pointer",
-                        color: isReading ? "var(--accent)" : "var(--text-primary)",
-                        fontSize: "0.88rem",
-                        fontWeight: 600,
-                        flex: "1 1 200px",
-                      }}
-                    >
-                      {vol.label}
-                    </button>
-                  ) : (
-                    <span
-                      style={{
-                        color: "var(--text-primary)",
-                        fontSize: "0.88rem",
-                        fontWeight: 600,
-                        flex: "1 1 200px",
-                      }}
-                    >
-                      {vol.label}
-                    </span>
-                  )}
+      {/* Stacked Responsive Volume Shelf + Structure Breakdown */}
+      <div className="sr-panel-stack">
+        <section className="sr-section-card" aria-label="Volumes and downloads">
+          <div className="sr-section-head">
+            <div>
+              <h2 className="sr-section-title">
+                {user ? "Volumes & PDF Downloads" : `Included Volumes (${totalVolumes})`}
+              </h2>
+              <p className="sr-section-sub">
+                {user
+                  ? "Select any volume to flip through it in the reader above, or download its PDF."
+                  : "Sign in free to unlock inline reading and direct PDF downloads."}
+              </p>
+            </div>
 
-                  <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                    {user ? (
-                      <>
-                        {canSwitchInPage && (
+            {showSearch && (
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search volumes..."
+                aria-label="Filter volumes"
+                className="sr-search-input"
+              />
+            )}
+          </div>
+
+          {filteredVolumes.length === 0 ? (
+            <p style={{ fontSize: "0.88rem", color: "var(--text-muted)", padding: "1rem 0" }}>
+              No volumes matched “{query}”.
+            </p>
+          ) : (
+            <div className="sr-volume-list">
+              {filteredVolumes.map(({ vol, originalIndex }) => {
+                const isReading = Boolean(user) && originalIndex === activeIndex;
+                const displayNum = String(originalIndex + 1).padStart(2, "0");
+                return (
+                  <div
+                    key={vol.url}
+                    className={`sr-volume-row ${isReading ? "is-active" : ""}`}
+                  >
+                    <div className="sr-vol-main">
+                      <span className="sr-vol-index">{displayNum}</span>
+                      {user ? (
+                        <button
+                          type="button"
+                          onClick={() => handleReadVolume(originalIndex)}
+                          className="sr-vol-label-btn"
+                        >
+                          <span>{vol.label}</span>
+                          <span className="sr-vol-size">PDF · {vol.size}</span>
+                        </button>
+                      ) : (
+                        <span className="sr-vol-label-text">
+                          <span>{vol.label}</span>
+                          <span className="sr-vol-size">PDF · {vol.size}</span>
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="sr-vol-actions">
+                      {user ? (
+                        <>
                           <button
                             type="button"
-                            onClick={() => handleReadVolume(idx)}
+                            onClick={() => handleReadVolume(originalIndex)}
                             className={isReading ? "ui-btn ui-btn-primary ui-btn-sm" : "ui-btn ui-btn-secondary ui-btn-sm"}
                           >
                             {isReading ? "Reading" : "Read Here"}
                           </button>
-                        )}
-                        <a
-                          href={vol.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          style={{
-                            fontSize: "0.78rem",
-                            fontWeight: 600,
-                            color: "var(--accent)",
-                            textDecoration: "none",
-                            whiteSpace: "nowrap",
-                          }}
-                        >
-                          PDF · {vol.size} ↗
-                        </a>
-                      </>
-                    ) : (
-                      <Link href={loginHref} className="ui-btn ui-btn-secondary ui-btn-sm">
-                        Sign In to Read
-                      </Link>
-                    )}
+                          <a
+                            href={vol.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="sr-dl-icon-btn"
+                            title={`Download PDF (${vol.size})`}
+                            aria-label={`Download ${vol.label} PDF`}
+                          >
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
+                              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                              <polyline points="7 10 12 15 17 10" />
+                              <line x1="12" y1="15" x2="12" y2="3" />
+                            </svg>
+                          </a>
+                        </>
+                      ) : (
+                        <Link href={loginHref} className="ui-btn ui-btn-secondary ui-btn-sm">
+                          Sign In
+                        </Link>
+                      )}
+                    </div>
                   </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+          )}
         </section>
 
-        <section className="ui-card" style={{ padding: "1.4rem" }}>
-          <h2 className="ui-title" style={{ fontSize: "1.12rem", marginBottom: "0.3rem" }}>
-            {scripture.structureLabel}
-          </h2>
-          <p style={{ fontSize: "0.84rem", color: "var(--text-muted)", marginBottom: "1rem" }}>
-            Complete traditional structure of this scripture.
-          </p>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(210px, 1fr))", gap: "0.45rem" }}>
+        <section className="sr-section-card" aria-label="Scripture structure">
+          <div className="sr-section-head">
+            <div>
+              <h2 className="sr-section-title">{scripture.structureLabel}</h2>
+              <p className="sr-section-sub">Traditional organization of this scripture.</p>
+            </div>
+          </div>
+          <div className="sr-structure-grid">
             {scripture.structureItems.map((item) => (
-              <div
-                key={item}
-                style={{
-                  padding: "0.48rem 0.7rem",
-                  borderRadius: "var(--radius-sm)",
-                  background: "var(--bg-subtle)",
-                  fontSize: "0.82rem",
-                  color: "var(--text-primary)",
-                }}
-              >
+              <div key={item} className="sr-structure-item">
                 {item}
               </div>
             ))}
