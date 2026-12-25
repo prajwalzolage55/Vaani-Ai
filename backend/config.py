@@ -70,12 +70,12 @@ class Config:
 
     # Multilingual Sanskrit Translator (Independent from Gemini)
     OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "").strip()
-    OPENROUTER_MODEL = os.getenv("OPENROUTER_MODEL", "meta/muse-ember-1.1:free").strip()
+    OPENROUTER_MODEL = os.getenv("OPENROUTER_MODEL", "nvidia/nemotron-3.5-lightning:free").strip()
     OPENROUTER_FALLBACK_MODELS = [
         m.strip()
         for m in os.getenv(
             "OPENROUTER_FALLBACK_MODELS",
-            "openrouter/free,google/gemma-4-26b-a4b-it:free,google/gemma-4-31b-it:free",
+            "google/gemma-4-31b-it:free,google/gemma-4-26b-a4b-it:free,openrouter/free",
         ).split(",")
         if m.strip()
     ]
@@ -90,12 +90,12 @@ class Config:
     # Groq (fast, free-tier friendly) - used for STT and also text translation
     GROQ_API_KEY = os.getenv("GROQ_API_KEY", "").strip()
     GROQ_STT_MODEL = os.getenv("GROQ_STT_MODEL", "whisper-large-v3").strip()
-    GROQ_TRANSLATE_MODEL = os.getenv("GROQ_TRANSLATE_MODEL", "llama-3.1-8b-instant").strip()
+    GROQ_TRANSLATE_MODEL = os.getenv("GROQ_TRANSLATE_MODEL", "qwen/qwen3.8-27b").strip()
     GROQ_TRANSLATE_FALLBACK_MODELS = [
         m.strip()
         for m in os.getenv(
             "GROQ_TRANSLATE_FALLBACK_MODELS",
-            "llama-3.3-70b-versatile,gemma2-9b-it",
+            "openai/gpt-oss-120b,openai/gpt-oss-20b",
         ).split(",")
         if m.strip()
     ]
