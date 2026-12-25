@@ -34,7 +34,7 @@ FAKE_USER = {
 @pytest.fixture
 def client(monkeypatch):
     limiter.reset()
-    vaani_main.db_service.use_mongo = False
+    vaani_main.db_service.use_supabase = False
     vaani_main.db_service._attempts = []
     vaani_main.db_service._users = {}
 
@@ -252,10 +252,11 @@ def test_free_mode_demo_fallback_and_pass2_no_audio_reupload(client, monkeypatch
     assert captured["audio_path"] is None
 
 
-def test_requirements_dead_seed_and_mongo_rate_limiter(monkeypatch):
+def test_requirements_dead_seed_and_supabase_rate_limiter(monkeypatch):
     reqs = (BASE_DIR / "requirements.txt").read_text(encoding="utf-8").lower()
     for pkg in ("fastapi", "uvicorn", "python-multipart", "google-auth", "requests"):
         assert pkg in reqs
+    assert "pymongo" not in reqs
     dev_reqs = (BASE_DIR / "requirements-dev.txt").read_text(encoding="utf-8").lower()
     assert "pytest" in dev_reqs
     assert "httpx" in dev_reqs
@@ -265,23 +266,30 @@ def test_requirements_dead_seed_and_mongo_rate_limiter(monkeypatch):
     fresh_db._load_local_seeds()
     assert "student_demo" not in fresh_db._users
 
-    class FakeCollection:
+    class FakeSupabaseResponse:
+        def __init__(self, status_code, body):
+            self.status_code = status_code
+            self.text = ""
+            self._body = body
+
+        def json(self):
+            return self._body
+
+    class FakeSupabaseClient:
         def __init__(self):
             self.counts = {}
-            self.indexes = []
+            self.rpc_calls = []
 
-        def create_index(self, field, **kwargs):
-            self.indexes.append((field, kwargs))
+        def rpc(self, fn_name, payload):
+            assert fn_name == "increment_rate_limit"
+            self.rpc_calls.append(payload)
+            bid = payload["p_bucket_id"]
+            self.counts[bid] = self.counts.get(bid, 0) + 1
+            return FakeSupabaseResponse(200, self.counts[bid])
 
-        def find_one_and_update(self, filt, update, upsert=False, return_document=None):
-            bid = filt["_id"]
-            self.counts[bid] = self.counts.get(bid, 0) + update["$inc"]["count"]
-            return {"_id": bid, "count": self.counts[bid]}
-
-    fake_col = FakeCollection()
-    fake_db = {"rate_limits": fake_col}
-    monkeypatch.setattr(vaani_main.db_service, "use_mongo", True)
-    monkeypatch.setattr(vaani_main.db_service, "db", fake_db)
+    fake_client = FakeSupabaseClient()
+    monkeypatch.setattr(vaani_main.db_service, "use_supabase", True)
+    monkeypatch.setattr(vaani_main.db_service, "client", fake_client)
     limiter.reset()
 
     allowed1, _ = limiter.is_allowed("analyze:uid_1", limit=2, window_seconds=60)
@@ -291,4 +299,76 @@ def test_requirements_dead_seed_and_mongo_rate_limiter(monkeypatch):
     assert allowed2 is True
     assert allowed3 is False
     assert retry >= 1
-    assert any(idx[0] == "expires_at" for idx in fake_col.indexes)
+    assert len(fake_client.rpc_calls) == 3
+
+
+def test_supabase_row_mapping_and_crud(monkeypatch):
+    """Verify PostgREST rows keep the legacy JSON shape expected by the frontend."""
+    from services.db_service import DatabaseService
+
+    class FakeResp:
+        def __init__(self, status_code, body):
+            self.status_code = status_code
+            self.text = ""
+            self._body = body
+
+        @property
+        def ok(self):
+            return 200 <= self.status_code < 400
+
+        def raise_for_status(self):
+            if self.status_code >= 400:
+                raise RuntimeError(f"HTTP {self.status_code}")
+
+        def json(self):
+            return self._body
+
+    class FakeClient:
+        def __init__(self):
+            self.calls = []
+
+        def request(self, method, table, *, params=None, json_body=None, extra_headers=None, timeout=4):
+            self.calls.append((method, table, params, json_body))
+            if method == "GET" and table == "attempts":
+                return FakeResp(200, [{"id": "uuid-1", "user_id": "u1", "score": 90, "errors": [], "created_at": "2026-12-25T00:00:00Z"}])
+            if method == "POST" and table == "attempts":
+                return FakeResp(201, [{"id": "uuid-new", "user_id": "u1", "score": 90, "errors": [], "created_at": "2026-12-25T00:00:00Z"}])
+            if method == "GET" and table == "translations":
+                return FakeResp(200, [{"id": "tr-uuid", "user_id": "u1", "source_text": "Hi", "translated_text": "नमस्ते"}])
+            return FakeResp(200, [])
+
+    fake = FakeClient()
+    svc = DatabaseService()
+    monkeypatch.setattr(svc, "client", fake)
+    monkeypatch.setattr(svc, "use_supabase", True)
+
+    progress = svc.get_user_progress("u1")
+    assert progress["total_attempts"] == 1
+    assert progress["attempts"][0]["_id"] == "uuid-1"
+    assert "id" not in progress["attempts"][0]
+
+    saved = svc.save_attempt("u1", "item_1", 90, [])
+    assert saved["_id"] == "uuid-new"
+
+    history = svc.get_translation_history("u1")
+    assert history[0]["_id"] == "tr-uuid"
+    assert history[0]["translated_text"] == "नमस्ते"
+
+    # Confirm limit(200) is requested on progress
+    progress_calls = [c for c in fake.calls if c[0] == "GET" and c[1] == "attempts"]
+    assert progress_calls[-1][2]["limit"] == 200
+
+
+def test_supabase_client_key_headers():
+    """New sb_secret_ keys use apikey only; legacy JWT keys also send Bearer."""
+    from services.db_service import SupabaseClient
+
+    secret_client = SupabaseClient("https://example.supabase.co", "sb_secret_test_value")
+    assert secret_client.headers["apikey"] == "sb_secret_test_value"
+    assert "Authorization" not in secret_client.headers
+    assert secret_client.session.headers.get("Authorization") is None
+    assert secret_client.session.headers.get("apikey") == "sb_secret_test_value"
+
+    legacy_client = SupabaseClient("https://example.supabase.co", "eyJhbGciOiJIUzI1NiJ9.test")
+    assert legacy_client.headers["apikey"] == "eyJhbGciOiJIUzI1NiJ9.test"
+    assert legacy_client.headers["Authorization"] == "Bearer eyJhbGciOiJIUzI1NiJ9.test"

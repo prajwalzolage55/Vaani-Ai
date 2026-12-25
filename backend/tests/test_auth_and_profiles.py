@@ -35,7 +35,7 @@ FAKE_TOKENS = {
 def client(monkeypatch):
     """Provide an isolated FastAPI TestClient with mocked Firebase token verification."""
     limiter.reset()
-    vaani_main.db_service.use_mongo = False
+    vaani_main.db_service.use_supabase = False
     vaani_main.db_service._attempts = []
     vaani_main.db_service._users = {}
 

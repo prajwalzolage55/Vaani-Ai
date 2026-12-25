@@ -1,6 +1,6 @@
 """
 Multi-worker-ready rate limiter for VaaniAI FastAPI endpoints.
-Uses atomic MongoDB TTL counters when MongoDB is connected, and falls back
+Uses atomic Supabase/Postgres RPC counters when Supabase is connected, and falls back
 automatically to a thread-safe in-memory sliding-window limiter offline.
 """
 
@@ -22,54 +22,38 @@ class SlidingWindowLimiter:
     def __init__(self):
         self._hits = defaultdict(deque)
         self._lock = threading.Lock()
-        self._mongo_index_ready = False
 
-    def _ensure_mongo_ttl_index(self):
-        if self._mongo_index_ready or not db_service.use_mongo or db_service.db is None:
-            return
-        try:
-            db_service.db["rate_limits"].create_index("expires_at", expireAfterSeconds=0)
-            self._mongo_index_ready = True
-        except Exception as e:
-            logger.debug(f"Could not create rate_limits TTL index: {e}")
-
-    def _is_allowed_mongo(self, key: str, limit: int, window_seconds: int) -> tuple[bool, int] | None:
-        if not db_service.use_mongo or db_service.db is None:
+    def _is_allowed_supabase(self, key: str, limit: int, window_seconds: int) -> tuple[bool, int] | None:
+        if not db_service.use_supabase or not db_service.client:
             return None
 
         try:
-            from pymongo import ReturnDocument
-
-            self._ensure_mongo_ttl_index()
             now_epoch = time.time()
             bucket = int(now_epoch // window_seconds)
             bucket_id = f"{key}:{bucket}"
             window_end_epoch = (bucket + 1) * window_seconds
-            expires_at = datetime.fromtimestamp(window_end_epoch + 5, tz=timezone.utc)
+            expires_at = datetime.fromtimestamp(window_end_epoch + 5, tz=timezone.utc).isoformat().replace("+00:00", "Z")
 
-            doc = db_service.db["rate_limits"].find_one_and_update(
-                {"_id": bucket_id},
-                {
-                    "$inc": {"count": 1},
-                    "$setOnInsert": {"expires_at": expires_at},
-                },
-                upsert=True,
-                return_document=ReturnDocument.AFTER,
+            resp = db_service.client.rpc(
+                "increment_rate_limit",
+                {"p_bucket_id": bucket_id, "p_expires_at": expires_at},
             )
-            count = int((doc or {}).get("count", 1))
+            if resp.status_code >= 400:
+                raise RuntimeError(f"HTTP {resp.status_code}: {resp.text[:120]}")
+            count = int(resp.json())
             if count > limit:
                 retry_after = max(1, int(window_end_epoch - now_epoch) + 1)
                 return False, retry_after
             return True, 0
         except Exception as e:
-            logger.warning(f"MongoDB rate limit check failed ({e}); falling back to memory.")
+            logger.warning(f"Supabase rate limit check failed ({e}); falling back to memory.")
             return None
 
     def is_allowed(self, key: str, limit: int, window_seconds: int) -> tuple[bool, int]:
         """Check and record a request for `key`. Returns (allowed, retry_after_seconds)."""
-        mongo_res = self._is_allowed_mongo(key, limit, window_seconds)
-        if mongo_res is not None:
-            return mongo_res
+        sb_res = self._is_allowed_supabase(key, limit, window_seconds)
+        if sb_res is not None:
+            return sb_res
 
         now = time.monotonic()
         cutoff = now - window_seconds
@@ -90,7 +74,6 @@ class SlidingWindowLimiter:
         """Clear recorded rate-limit counters (useful in tests)."""
         with self._lock:
             self._hits.clear()
-        self._mongo_index_ready = False
 
 
 limiter = SlidingWindowLimiter()

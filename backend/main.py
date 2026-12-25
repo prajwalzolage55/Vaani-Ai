@@ -208,7 +208,7 @@ async def health():
         "app": "VaaniAI",
         "version": "2.0.0",
         "iks_foundation": "Pāṇinīya Śikṣā (पाणिनीय शिक्षा)",
-        "mongo_connected": db_service.is_mongo_connected(),
+        "supabase_connected": db_service.is_supabase_connected(),
         "gemini_model": Config.GEMINI_MODEL,
         "gemini_configured": bool(Config.GEMINI_API_KEY),
         "demo_mode": Config.DEMO_MODE,

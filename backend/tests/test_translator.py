@@ -43,7 +43,7 @@ FAKE_USERS = {
 @pytest.fixture
 def client(monkeypatch):
     limiter.reset()
-    vaani_main.db_service.use_mongo = False
+    vaani_main.db_service.use_supabase = False
     vaani_main.db_service._translations = []
     vaani_main.db_service._translation_cache = {}
     vaani_main.translator_service._translation_cache.clear()

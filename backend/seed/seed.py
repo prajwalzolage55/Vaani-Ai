@@ -1,7 +1,7 @@
 """
 Database Seed Script for VaaniAI.
-Upserts seed/sounds.json and seed/practice_items.json into MongoDB,
-or safely reports fallback status if MongoDB is unavailable.
+Upserts seed/sounds.json and seed/practice_items.json into Supabase when configured,
+or safely reports local JSON fallback status if Supabase is unavailable.
 """
 
 import json
@@ -13,6 +13,7 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from config import Config
+from services.db_service import SupabaseClient
 
 
 def seed_database():
@@ -25,22 +26,30 @@ def seed_database():
     with open(items_path, "r", encoding="utf-8") as f:
         items = json.load(f)
 
+    if not Config.SUPABASE_URL or not Config.SUPABASE_SECRET_KEY:
+        print("Supabase credentials missing. Verified local JSON fallback only.")
+        return
+
     try:
-        from pymongo import MongoClient
-
-        client = MongoClient(Config.MONGO_URI, serverSelectionTimeoutMS=2500)
-        client.admin.command("ping")
-        db = client[Config.DB_NAME]
-
-        for sound in sounds:
-            db["sounds"].update_one({"symbol": sound["symbol"]}, {"$set": sound}, upsert=True)
-
-        for item in items:
-            db["practice_items"].update_one({"_id": item["_id"]}, {"$set": item}, upsert=True)
-
-        print(f"Seeded {len(sounds)} sounds and {len(items)} practice items into MongoDB ({Config.DB_NAME}).")
+        client = SupabaseClient(Config.SUPABASE_URL, Config.SUPABASE_SECRET_KEY)
+        client.request(
+            "POST", "sounds",
+            json_body=[{"symbol": s["symbol"], "data": s} for s in sounds],
+            extra_headers={"Prefer": "resolution=merge-duplicates"},
+        ).raise_for_status()
+        client.request(
+            "POST", "practice_items",
+            json_body=[{
+                "id": item["_id"],
+                "level": item.get("level", "beginner"),
+                "language": item.get("language", "sanskrit"),
+                "data": item,
+            } for item in items],
+            extra_headers={"Prefer": "resolution=merge-duplicates"},
+        ).raise_for_status()
+        print(f"Seeded {len(sounds)} sounds and {len(items)} practice items into Supabase.")
     except Exception as e:
-        print(f"MongoDB unavailable ({e}).")
+        print(f"Supabase unavailable ({e}).")
         print(f"Verified {len(sounds)} sounds and {len(items)} practice items in local JSON fallback.")
 
 

@@ -30,9 +30,12 @@ class Config:
     DEBUG = os.getenv("FASTAPI_DEBUG", "False").lower() in ("true", "1", "yes")
     SECRET_KEY = _load_secret_key()
 
-    # MongoDB connection
-    MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017")
-    DB_NAME = os.getenv("DB_NAME", "vaaniai")
+    # Supabase (PostgreSQL) connection - server-side secret key on backend only
+    SUPABASE_URL = os.getenv("SUPABASE_URL", "").strip().rstrip("/")
+    SUPABASE_SECRET_KEY = (
+        os.getenv("SUPABASE_SECRET_KEY", "").strip()
+        or os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").strip()
+    )
 
     # Google Gemini API Settings
     GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
@@ -53,7 +56,7 @@ class Config:
             "ALLOWED_ORIGINS",
             "http://localhost:3000,http://127.0.0.1:3000",
         ).split(",")
-        if o.strip().rstrip("/")
+        if o.strip()
     ]
     RATE_LIMIT_ENABLED = os.getenv("RATE_LIMIT_ENABLED", "true").lower() in ("true", "1", "yes")
 
