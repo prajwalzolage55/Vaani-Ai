@@ -31,6 +31,12 @@ export default function PrivacyPage() {
             <p className="v-body">Authenticated learners can review or delete their saved pronunciation attempts and translation history at any time inside the workspace.</p>
           </section>
           <section>
+            <h2 className="v-h3" style={{ fontSize: "1.25rem", marginBottom: "0.45rem" }}>Third-Party Scripture Embeds &amp; Copyright</h2>
+            <p className="v-body">
+              VaaniAI does not host or store third-party scripture PDFs on its servers. Embedded texts and download links are provided via Internet Archive for non-commercial educational study with credit to their respective publishers and authors. Rights holders may request immediate removal by emailing us below.
+            </p>
+          </section>
+          <section>
             <h2 className="v-h3" style={{ fontSize: "1.25rem", marginBottom: "0.45rem" }}>Contact &amp; Account Requests</h2>
             <p className="v-body">
               For privacy questions, feedback, or data removal requests, email us at{" "}

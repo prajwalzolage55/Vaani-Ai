@@ -122,7 +122,30 @@ export default function ScriptureReaderPanel({ scripture }: { scripture: Scriptu
         )}
 
         <div className="sr-reader-footer">
-          <span>{scripture.note}</span>
+          <div style={{ display: "flex", flexDirection: "column", gap: "0.2rem", flex: "1 1 320px" }}>
+            <span>
+              <strong>Source &amp; Credit:</strong> {scripture.publisher} · Hosted on{" "}
+              <a
+                href={scripture.archivePageUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="sr-portal-link"
+              >
+                Internet Archive
+              </a>
+              . VaaniAI does not host these PDFs.
+            </span>
+            <span>
+              {scripture.note}{" "}
+              <a href="mailto:prajwalzolage55@gmail.com?subject=VaaniAI%20Scripture%20Removal%20Request" className="sr-portal-link">
+                Removal request
+              </a>
+              {" · "}
+              <Link href="/terms" className="sr-portal-link">
+                Copyright notice
+              </Link>
+            </span>
+          </div>
           <a
             href={scripture.gitaPressPortalUrl}
             target="_blank"

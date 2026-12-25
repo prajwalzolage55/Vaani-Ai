@@ -27,6 +27,16 @@ export default function TermsPage() {
             <p className="v-body">To keep VaaniAI free and responsive for all learners, automated scraping and excessive API requests to speech or translation endpoints are rate-limited.</p>
           </section>
           <section>
+            <h2 className="v-h3" style={{ fontSize: "1.25rem", marginBottom: "0.45rem" }}>Copyright &amp; Takedown Notice</h2>
+            <p className="v-body">
+              Original ancient Sanskrit scriptures are in the public domain. Translations, commentaries, and scanned editions linked from Internet Archive remain the property of their respective publishers and authors (such as Gita Press, Gorakhpur, Bhaktivedanta Book Trust, BORI, and classical scholars). VaaniAI does not host these PDFs and links them strictly for non-commercial educational study. If you are a rights holder and wish to have any link or embed removed, please email{" "}
+              <a href="mailto:prajwalzolage55@gmail.com" style={{ color: "var(--v-terracotta)", fontWeight: 600 }}>
+                prajwalzolage55@gmail.com
+              </a>{" "}
+              and we will remove it promptly.
+            </p>
+          </section>
+          <section>
             <h2 className="v-h3" style={{ fontSize: "1.25rem", marginBottom: "0.45rem" }}>Support &amp; Feedback</h2>
             <p className="v-body">
               Questions or suggestions? Reach out at{" "}
