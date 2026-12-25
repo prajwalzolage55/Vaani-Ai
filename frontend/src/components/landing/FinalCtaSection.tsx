@@ -33,10 +33,6 @@ export default function FinalCtaSection() {
                 </a>
               </div>
             </div>
-
-            <div className="v-final-glyph" aria-hidden="true">
-              वाणी
-            </div>
           </div>
         </ScrollReveal>
       </div>

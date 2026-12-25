@@ -1052,10 +1052,8 @@
 }
 
 .v-final-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
-  gap: 3rem;
-  align-items: center;
+  display: block;
+  max-width: 720px;
 }
 
 .v-final-glyph {
