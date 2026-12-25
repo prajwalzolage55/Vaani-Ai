@@ -8,6 +8,7 @@ import {
 } from "@/lib/panchang";
 import { speakSanskritText } from "@/lib/speech";
 import { useToast } from "@/context/ToastContext";
+import JanmaPanchangCard from "@/components/JanmaPanchangCard";
 
 const WEEKDAY_HEADERS = [
   { deva: "रवि", en: "Sun" },
@@ -43,6 +44,7 @@ export default function PanchangPage() {
 
   const [cityId, setCityId] = useState<string>("varanasi");
   const [calendarType, setCalendarType] = useState<CalendarSystemType>("purnimanta");
+  const [activeMode, setActiveMode] = useState<"calendar" | "janma">("calendar");
   const [festFilter, setFestFilter] = useState<"all" | "major" | "ekadashi">("all");
   const [playingTag, setPlayingTag] = useState<string | null>(null);
 
@@ -219,64 +221,91 @@ export default function PanchangPage() {
         </div>
 
         <div className="pc-controls">
-          <div className="ui-segmented" role="group" aria-label="Lunar Month System">
+          <div className="ui-segmented" role="group" aria-label="Panchang View Mode">
             <button
               type="button"
-              id="btn-cal-purnimanta"
-              className={`ui-seg-btn ${calendarType === "purnimanta" ? "active" : ""}`}
-              onClick={() => {
-                if (calendarType !== "purnimanta") {
-                  setLoadingMonth(true);
-                  setCalendarType("purnimanta");
-                }
-              }}
+              id="btn-mode-calendar"
+              className={`ui-seg-btn ${activeMode === "calendar" ? "active" : ""}`}
+              onClick={() => setActiveMode("calendar")}
             >
-              Purnimanta
+              Monthly Calendar
             </button>
             <button
               type="button"
-              id="btn-cal-amanta"
-              className={`ui-seg-btn ${calendarType === "amanta" ? "active" : ""}`}
-              onClick={() => {
-                if (calendarType !== "amanta") {
-                  setLoadingMonth(true);
-                  setCalendarType("amanta");
-                }
-              }}
+              id="btn-mode-janma"
+              className={`ui-seg-btn ${activeMode === "janma" ? "active" : ""}`}
+              onClick={() => setActiveMode("janma")}
             >
-              Amanta
+              Birth Profile
             </button>
           </div>
 
-          <select
-            id="panchang-city-select"
-            aria-label="Select city for sunrise and Muhurta calculations"
-            className="ui-select"
-            style={{ width: "auto", minWidth: "175px", minHeight: "38px", padding: "0.35rem 0.75rem" }}
-            value={cityId}
-            onChange={(e) => {
-              setLoadingMonth(true);
-              setCityId(e.target.value);
-            }}
-          >
-            {PANCHANG_CITIES.map((city) => (
-              <option key={city.id} value={city.id}>
-                {city.name} ({city.tzLabel})
-              </option>
-            ))}
-          </select>
+          {activeMode === "calendar" && (
+            <>
+              <div className="ui-segmented" role="group" aria-label="Lunar Month System">
+                <button
+                  type="button"
+                  id="btn-cal-purnimanta"
+                  className={`ui-seg-btn ${calendarType === "purnimanta" ? "active" : ""}`}
+                  onClick={() => {
+                    if (calendarType !== "purnimanta") {
+                      setLoadingMonth(true);
+                      setCalendarType("purnimanta");
+                    }
+                  }}
+                >
+                  Purnimanta
+                </button>
+                <button
+                  type="button"
+                  id="btn-cal-amanta"
+                  className={`ui-seg-btn ${calendarType === "amanta" ? "active" : ""}`}
+                  onClick={() => {
+                    if (calendarType !== "amanta") {
+                      setLoadingMonth(true);
+                      setCalendarType("amanta");
+                    }
+                  }}
+                >
+                  Amanta
+                </button>
+              </div>
 
-          <button type="button" id="btn-panchang-today" className="ui-btn ui-btn-primary ui-btn-sm" onClick={handleJumpToday}>
-            Today
-          </button>
+              <select
+                id="panchang-city-select"
+                aria-label="Select city for sunrise and Muhurta calculations"
+                className="ui-select"
+                style={{ width: "auto", minWidth: "175px", minHeight: "38px", padding: "0.35rem 0.75rem" }}
+                value={cityId}
+                onChange={(e) => {
+                  setLoadingMonth(true);
+                  setCityId(e.target.value);
+                }}
+              >
+                {PANCHANG_CITIES.map((city) => (
+                  <option key={city.id} value={city.id}>
+                    {city.name} ({city.tzLabel})
+                  </option>
+                ))}
+              </select>
+
+              <button type="button" id="btn-panchang-today" className="ui-btn ui-btn-primary ui-btn-sm" onClick={handleJumpToday}>
+                Today
+              </button>
+            </>
+          )}
         </div>
       </div>
 
-      {fetchError && (
-        <div className="ui-alert ui-alert-error" style={{ marginBottom: "1rem" }}>
-          {fetchError}
-        </div>
-      )}
+      {activeMode === "janma" ? (
+        <JanmaPanchangCard />
+      ) : (
+        <>
+          {fetchError && (
+            <div className="ui-alert ui-alert-error" style={{ marginBottom: "1rem" }}>
+              {fetchError}
+            </div>
+          )}
 
       {/* Main Two-Column Calendar + Inspector Layout */}
       <div className="pc-layout">
@@ -626,6 +655,8 @@ export default function PanchangPage() {
           )}
         </div>
       </div>
+        </>
+      )}
     </main>
   );
 }
