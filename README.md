@@ -6,7 +6,7 @@
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue.svg)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688.svg)](https://fastapi.tiangolo.com/)
 [![Next.js 16](https://img.shields.io/badge/Next.js-16_App_Router-black.svg)](https://nextjs.org/)
-[![MongoDB](https://img.shields.io/badge/MongoDB-pymongo-brightgreen.svg)](https://www.mongodb.com/)
+[![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E.svg)](https://supabase.com/)
 [![Google Gemini API](https://img.shields.io/badge/Google_Gemini-google--genai-orange.svg)](https://aistudio.google.com/)
 
 ---
@@ -22,7 +22,7 @@ Learners of Sanskrit frequently struggle to produce accurate classical pronuncia
 Generic speech-to-text models auto-correct the speaker's mispronunciations instead of reporting what was articulated. **VaaniAI keeps phonetic rules deterministic:**
 
 1. **Acoustic Transcription:** Google Gemini (`google-genai`) transcribes the raw Devanagari sounds articulated in the recording (with `DEMO_MODE` sample fallback when needed).
-2. **Deterministic Pāṇinian Comparative Engine:** FastAPI compares target vs. heard phonemes against our 56-phoneme Sanskrit catalog in `backend/seed/sounds.json` / MongoDB, computing exact differences in **Sthāna** (place of articulation), **Pratna** (aspiration), and **Ghoṣa** (voicing).
+2. **Deterministic Pāṇinian Comparative Engine:** FastAPI compares target vs. heard phonemes against our 56-phoneme Sanskrit catalog in `backend/seed/sounds.json` / Supabase, computing exact differences in **Sthāna** (place of articulation), **Pratna** (aspiration), and **Ghoṣa** (voicing).
 3. **Interactive Sthāna Vocal Tract SVG:** Learners see an anatomical sagittal vocal tract diagram (`SthanaDiagram.tsx`) showing expected vs. articulated tongue placement and classical Pāṇinian sutras.
 
 ---
@@ -31,7 +31,7 @@ Generic speech-to-text models auto-correct the speaker's mispronunciations inste
 
 - **Frontend (`frontend/`):** Next.js 16 (App Router, React 19, TypeScript), Firebase Authentication (Email/Password + Google OAuth), custom interactive SVG vocal tract (`SthanaDiagram`), SVG Accuracy Curve (`AccuracyChart`), and `/api/warmup` edge-cached Render pre-warmer.
 - **Backend (`backend/`):** Python FastAPI (`uvicorn`), Firebase ID token verification (`google-auth`), deterministic Pāṇinian phonetics & scoring engine, per-user rate limiter, and `Dockerfile` (with `ffmpeg` for `.webm` -> `.wav` conversion).
-- **Database:** MongoDB via `pymongo` with automatic in-memory + JSON seed fallback when MongoDB is unreachable locally.
+- **Database:** Supabase (PostgreSQL via PostgREST) with RLS enabled, explicit `service_role` grants, and automatic in-memory + JSON seed fallback when Supabase is unreachable locally.
 
 ---
 
@@ -41,7 +41,7 @@ Generic speech-to-text models auto-correct the speaker's mispronunciations inste
 - **Python 3.11+** (with `.venv` in repo root or `backend/`)
 - **Node.js 20+** and **npm**
 - **ffmpeg** (installed on PATH locally, or bundled inside `backend/Dockerfile` for Docker/Render)
-- Optional **MongoDB** (`MONGO_URI`) and **Google Gemini API Key** (`GEMINI_API_KEY`)
+- Optional **Supabase** (`SUPABASE_URL`, `SUPABASE_SECRET_KEY`) and **Google Gemini API Key** (`GEMINI_API_KEY`)
 - **Firebase project** with Email/Password and Google sign-in enabled
 
 ### 1. Backend Setup (`backend/`)
@@ -60,8 +60,8 @@ Configure `backend/.env` (copy from `backend/.env.example`):
 PORT=8000
 FASTAPI_DEBUG=False
 SECRET_KEY=replace_with_random_64_char_hex_secret
-MONGO_URI=mongodb://localhost:27017
-DB_NAME=vaaniai
+SUPABASE_URL=https://your-project-ref.supabase.co
+SUPABASE_SECRET_KEY=sb_secret_your_secret_key_here
 GEMINI_API_KEY=your_gemini_api_key_here
 GEMINI_MODEL=gemini-2.5-flash
 DEMO_MODE=true
@@ -76,7 +76,7 @@ Start the FastAPI backend (`http://127.0.0.1:8000`):
 uvicorn main:app --app-dir backend --host 127.0.0.1 --port 8000 --reload
 ```
 
-*(Optional)* Seed MongoDB manually:
+*(Optional)* Run `backend/supabase_schema.sql` in Supabase SQL Editor, then seed Supabase manually:
 
 ```bash
 python backend/seed/seed.py
@@ -123,7 +123,7 @@ npm run build --prefix frontend
 
 | Method | Endpoint | Auth | Description |
 |---|---|---|---|
-| `GET` | `/api/health` | Public | Health check, MongoDB status, Gemini config & Demo Mode state |
+| `GET` | `/api/health` | Public | Health check, Supabase status, Gemini config & Demo Mode state |
 | `GET` | `/api/items?level=&language=` | Public | Returns filtered Sanskrit & Hindi practice exercises |
 | `GET` | `/api/sounds` | Public | Returns complete 56-phoneme catalog |
 | `GET` | `/api/sounds/{symbol}` | Public | Retrieves Pāṇinian phonetic metadata (Sthāna, Prayatna, Sutra) |
@@ -149,16 +149,16 @@ vaani/
 │   ├── requirements-dev.txt         # Test dependencies (pytest, httpx)
 │   ├── .env.example                 # Backend environment template
 │   ├── seed/
-│   │   ├── seed.py                  # MongoDB upsert helper
+│   │   ├── seed.py                  # Supabase upsert helper
 │   │   ├── sounds.json              # 56 Devanagari sounds with Sthana & Sutras
 │   │   └── practice_items.json      # 32 Sanskrit & Hindi practice items
 │   ├── services/
 │   │   ├── auth_service.py          # Firebase ID token verification (google-auth)
-│   │   ├── db_service.py            # MongoDB + in-memory fallback + growth stats
+│   │   ├── db_service.py            # Supabase PostgREST + in-memory fallback + growth stats
 │   │   ├── free_mode_service.py     # Free Mode alignment & Paninian diff
 │   │   ├── gemini_service.py        # Google Gemini SDK + retry + DEMO_MODE
 │   │   ├── phonetics_service.py     # Paninian Shiksha comparator
-│   │   ├── rate_limiter.py          # MongoDB TTL / memory sliding-window limiter
+│   │   ├── rate_limiter.py          # Supabase RPC / memory sliding-window limiter
 │   │   └── scoring.py               # Articulatory scoring engine
 │   └── tests/
 │       ├── conftest.py

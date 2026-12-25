@@ -98,5 +98,17 @@ alter table translations enable row level security;
 alter table translation_cache enable row level security;
 alter table rate_limits enable row level security;
 
--- Defense in depth: only the backend secret key (service_role) may call the RPC.
+-- Defense in depth: only the backend secret key (service_role) may access tables or call the RPC.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on table
+  users,
+  sounds,
+  practice_items,
+  attempts,
+  translations,
+  translation_cache,
+  rate_limits
+to service_role;
+
 revoke execute on function increment_rate_limit(text, timestamptz) from public, anon, authenticated;
+grant execute on function increment_rate_limit(text, timestamptz) to service_role;
