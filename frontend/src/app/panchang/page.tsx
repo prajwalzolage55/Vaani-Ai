@@ -201,7 +201,7 @@ export default function PanchangPage() {
   return (
     <main className="pc-container">
       {/* Top Header & Controls */}
-      <div className="pc-header">
+      <div className="pc-header-top">
         <div>
           <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "var(--accent)", textTransform: "uppercase", letterSpacing: "0.04em", marginBottom: "0.25rem" }}>
             Hindu Calendar
@@ -210,7 +210,9 @@ export default function PanchangPage() {
             Panchang
           </h1>
           <p className="ui-subtitle" style={{ fontSize: "0.88rem" }}>
-            {dayDetail ? (
+            {activeMode === "janma" ? (
+              "Sidereal birth chart & classical Avakahada Chakra"
+            ) : dayDetail ? (
               <>
                 Vikram Samvat {dayDetail.samvatVikram} • Saka {dayDetail.samvatShaka} • {selectedCity.name}
               </>
@@ -220,7 +222,7 @@ export default function PanchangPage() {
           </p>
         </div>
 
-        <div className="pc-controls">
+        <div className="pc-mode-row">
           <div className="ui-segmented" role="group" aria-label="Panchang View Mode">
             <button
               type="button"
@@ -239,63 +241,65 @@ export default function PanchangPage() {
               Birth Profile
             </button>
           </div>
-
-          {activeMode === "calendar" && (
-            <>
-              <div className="ui-segmented" role="group" aria-label="Lunar Month System">
-                <button
-                  type="button"
-                  id="btn-cal-purnimanta"
-                  className={`ui-seg-btn ${calendarType === "purnimanta" ? "active" : ""}`}
-                  onClick={() => {
-                    if (calendarType !== "purnimanta") {
-                      setLoadingMonth(true);
-                      setCalendarType("purnimanta");
-                    }
-                  }}
-                >
-                  Purnimanta
-                </button>
-                <button
-                  type="button"
-                  id="btn-cal-amanta"
-                  className={`ui-seg-btn ${calendarType === "amanta" ? "active" : ""}`}
-                  onClick={() => {
-                    if (calendarType !== "amanta") {
-                      setLoadingMonth(true);
-                      setCalendarType("amanta");
-                    }
-                  }}
-                >
-                  Amanta
-                </button>
-              </div>
-
-              <select
-                id="panchang-city-select"
-                aria-label="Select city for sunrise and Muhurta calculations"
-                className="ui-select"
-                style={{ width: "auto", minWidth: "175px", minHeight: "38px", padding: "0.35rem 0.75rem" }}
-                value={cityId}
-                onChange={(e) => {
-                  setLoadingMonth(true);
-                  setCityId(e.target.value);
-                }}
-              >
-                {PANCHANG_CITIES.map((city) => (
-                  <option key={city.id} value={city.id}>
-                    {city.name} ({city.tzLabel})
-                  </option>
-                ))}
-              </select>
-
-              <button type="button" id="btn-panchang-today" className="ui-btn ui-btn-primary ui-btn-sm" onClick={handleJumpToday}>
-                Today
-              </button>
-            </>
-          )}
         </div>
       </div>
+
+      {activeMode === "calendar" && (
+        <div className="pc-subcontrols">
+          <div className="ui-segmented" role="group" aria-label="Lunar Month System">
+            <button
+              type="button"
+              id="btn-cal-purnimanta"
+              className={`ui-seg-btn ${calendarType === "purnimanta" ? "active" : ""}`}
+              onClick={() => {
+                if (calendarType !== "purnimanta") {
+                  setLoadingMonth(true);
+                  setCalendarType("purnimanta");
+                }
+              }}
+            >
+              Purnimanta
+            </button>
+            <button
+              type="button"
+              id="btn-cal-amanta"
+              className={`ui-seg-btn ${calendarType === "amanta" ? "active" : ""}`}
+              onClick={() => {
+                if (calendarType !== "amanta") {
+                  setLoadingMonth(true);
+                  setCalendarType("amanta");
+                }
+              }}
+            >
+              Amanta
+            </button>
+          </div>
+
+          <div className="pc-subcontrols-spacer" />
+
+          <select
+            id="panchang-city-select"
+            aria-label="Select city for sunrise and Muhurta calculations"
+            className="ui-select"
+            style={{ width: "auto", minWidth: "185px", minHeight: "38px", padding: "0.35rem 0.75rem" }}
+            value={cityId}
+            onChange={(e) => {
+              setLoadingMonth(true);
+              setCityId(e.target.value);
+            }}
+          >
+            {PANCHANG_CITIES.map((city) => (
+              <option key={city.id} value={city.id}>
+                {city.name} ({city.tzLabel})
+              </option>
+            ))}
+          </select>
+
+          <button type="button" id="btn-panchang-today" className="ui-btn ui-btn-primary ui-btn-sm" onClick={handleJumpToday}>
+            Today
+          </button>
+        </div>
+      )}
 
       {activeMode === "janma" ? (
         <JanmaPanchangCard />
