@@ -241,8 +241,10 @@ class TranslatorService:
         # across FastAPI worker threads; lock protects the shared cooldown map.
         self._local = threading.local()
         self._model_cooldowns: dict[str, float] = {}
+        self._model_failures: dict[str, int] = {}
         self._cooldown_lock = threading.Lock()
         self._model_cooldown_seconds = 300
+        self._cooldown_failure_threshold = 2
 
     @property
     def _http(self) -> requests.Session:
@@ -349,15 +351,28 @@ class TranslatorService:
                 return False
             return True
 
-    def _mark_model_failure(self, provider: str, model: str) -> None:
+    def _mark_model_failure(self, provider: str, model: str, *, immediate: bool = False) -> None:
         key = self._model_key(provider, model)
         with self._cooldown_lock:
-            self._model_cooldowns[key] = time.time() + self._model_cooldown_seconds
+            failures = self._model_failures.get(key, 0) + 1
+            self._model_failures[key] = failures
+            if immediate or failures >= self._cooldown_failure_threshold:
+                self._model_cooldowns[key] = time.time() + self._model_cooldown_seconds
+                self._model_failures.pop(key, None)
 
     def _mark_model_success(self, provider: str, model: str) -> None:
         key = self._model_key(provider, model)
         with self._cooldown_lock:
             self._model_cooldowns.pop(key, None)
+            self._model_failures.pop(key, None)
+
+    @staticmethod
+    def _compute_max_tokens(text_len: int, include_grammar: bool) -> int:
+        if include_grammar or text_len > 220:
+            return 900
+        if text_len < 120:
+            return 256
+        return 512
 
     @staticmethod
     def _detect_script_language(text: str) -> str:
@@ -603,13 +618,18 @@ class TranslatorService:
         if extra_headers:
             headers.update(extra_headers)
 
-        payload = {
+        payload: dict[str, Any] = {
             "model": model,
             "messages": messages,
             "temperature": 0.2,
             "max_tokens": max_tokens,
+            "response_format": {"type": "json_object"},
         }
         resp = self._http.post(url, headers=headers, json=payload, timeout=timeout)
+        # Some OpenAI-compatible free models reject response_format; retry once without it.
+        if resp.status_code in (400, 422) and "response_format" in (resp.text or "").lower():
+            payload.pop("response_format", None)
+            resp = self._http.post(url, headers=headers, json=payload, timeout=timeout)
         if resp.status_code == 429:
             raise TranslatorError(
                 "Translation provider is currently rate-limited. Please wait a moment and try again.",
@@ -619,8 +639,8 @@ class TranslatorService:
         if resp.status_code >= 400:
             raise TranslatorError(
                 f"Translation provider returned an error (HTTP {resp.status_code}).",
-                status_code=502,
-                code="PROVIDER_HTTP_ERROR",
+                status_code=404 if resp.status_code == 404 else 502,
+                code="PROVIDER_NOT_FOUND" if resp.status_code == 404 else "PROVIDER_HTTP_ERROR",
             )
 
         data = resp.json()
@@ -918,7 +938,7 @@ class TranslatorService:
 
         def _try_models(provider_name: str, url: str, key: str, candidates: list[str], extra_headers: dict[str, str] | None = None, timeout_s: int = 8) -> dict[str, Any] | None:
             last_err: TranslatorError | None = None
-            max_tokens = 256 if (len(clean_text) < 120 and not include_grammar) else (900 if (include_grammar or len(clean_text) > 220) else 512)
+            max_tokens = self._compute_max_tokens(len(clean_text), include_grammar)
             for candidate in candidates:
                 if not candidate or self._is_model_cooled_down(provider_name, candidate):
                     continue
@@ -949,11 +969,13 @@ class TranslatorService:
                         db_service.set_cached_translation(cache_key, result)
                     return result
                 except TranslatorError as te:
-                    self._mark_model_failure(provider_name, candidate)
+                    # Immediate cooldown only on rate-limit / missing model; 2-strike on transient failures.
+                    immediate = te.status_code in (404, 429) or te.code in ("TRANSLATOR_RATE_LIMITED", "PROVIDER_NOT_FOUND")
+                    self._mark_model_failure(provider_name, candidate, immediate=immediate)
                     last_err = te
                     logger.warning(f"{provider_name} model '{candidate}' failed: {te}")
                 except Exception as exc:
-                    self._mark_model_failure(provider_name, candidate)
+                    self._mark_model_failure(provider_name, candidate, immediate=False)
                     last_err = TranslatorError(f"{provider_name} request failed. Please try again.", status_code=502)
                     logger.warning(f"{provider_name} model '{candidate}' exception: {exc}")
             if last_err:
@@ -962,6 +984,13 @@ class TranslatorService:
 
         if norm_provider == "groq":
             candidates = [chosen_model] + [m for m in Config.GROQ_TRANSLATE_FALLBACK_MODELS if m and m != chosen_model]
+            # Auto-route complex Sanskrit shlokas / grammar breakdowns to strongest Groq model first
+            # unless the caller explicitly picked a non-default model.
+            if (include_grammar or norm_lang == "sanskrit") and chosen_model == Config.GROQ_TRANSLATE_MODEL:
+                strong_candidates = [m for m in candidates if "120b" in m or "70b" in m]
+                if strong_candidates:
+                    lead = strong_candidates[0]
+                    candidates = [lead] + [m for m in candidates if m != lead]
             groq_err: TranslatorError | None = None
             try:
                 res = _try_models("groq", "https://api.groq.com/openai/v1/chat/completions", api_key, candidates, timeout_s=6)
@@ -1025,7 +1054,7 @@ class TranslatorService:
                 api_key=api_key,
                 model=chosen_model,
                 messages=messages,
-                max_tokens=256 if len(clean_text) < 120 and not include_grammar else 512,
+                max_tokens=self._compute_max_tokens(len(clean_text), include_grammar),
                 timeout=10,
             )
         except TranslatorError:

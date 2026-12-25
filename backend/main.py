@@ -620,6 +620,17 @@ async def free_transcribe(
         result = await run_in_threadpool(gemini_service.transcribe_audio_free, temp_path)
         if result.get("error"):
             _cleanup_audio_files(temp_path)
+            err_text = str(result.get("error") or "").lower()
+            if "429" in err_text or "quota" in err_text or "rate" in err_text or "resource_exhausted" in err_text:
+                return JSONResponse(
+                    status_code=429,
+                    content={"success": False, "error": "Gemini is temporarily rate-limited. Please wait a moment and try again."},
+                )
+            if "503" in err_text or "unavailable" in err_text or "overloaded" in err_text or "timeout" in err_text:
+                return JSONResponse(
+                    status_code=503,
+                    content={"success": False, "error": "Gemini is temporarily busy. Please try again shortly."},
+                )
             return JSONResponse(status_code=500, content={"success": False, "error": "Transcription failed. Please try again."})
 
         return {
