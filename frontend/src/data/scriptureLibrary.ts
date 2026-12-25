@@ -30,9 +30,9 @@ export const SCRIPTURE_EDITIONS: ScriptureEdition[] = [
     slug: "bhagavad-gita",
     title: "Shrimad Bhagavad Gita",
     sanskrit: "श्रीमद्भगवद्गीता",
-    subtitle: "18 Chapters • 700 Verses",
-    publisher: "Gita Press, Gorakhpur",
-    languages: "Sanskrit, Hindi & English",
+    subtitle: "18 Chapters • 700 Verses (Gita Press & ISKCON)",
+    publisher: "Gita Press, Gorakhpur & ISKCON (BBT)",
+    languages: "Sanskrit, Hindi, English & Marathi",
     structureLabel: "18 Chapters (Adhyayas)",
     structureItems: [
       "1. Arjuna Vishada Yoga",
@@ -65,13 +65,37 @@ export const SCRIPTURE_EDITIONS: ScriptureEdition[] = [
     gitaPressPortalUrl: GITA_PRESS_FREE_PORTAL,
     volumes: [
       {
-        label: "Complete Edition (Sanskrit + Hindi + English)",
+        label: "Gita Press — Complete Edition (Sanskrit + Hindi + English)",
         size: "88.8 MB",
         url: "https://archive.org/download/gWMf_srimad-bhagavad-gita-sanskrit-text-with-hindi-and-english-trans.-gita-press-gorakhpur/Srimad%20Bhagavad%20Gita%20(Sanskrit%20Text%20With%20Hindi%20And%20English%20Trans.)%20-%20Gita%20Press,%20Gorakhpur.pdf",
         embedUrl: "https://archive.org/embed/gWMf_srimad-bhagavad-gita-sanskrit-text-with-hindi-and-english-trans.-gita-press-gorakhpur",
       },
+      {
+        label: "ISKCON — Bhagavad-gītā As It Is (English, Prabhupada)",
+        size: "4.1 MB",
+        url: "https://archive.org/download/bhagavad-gita-as-it-is_202411/Bhagavad_Gita_As_It_Is.pdf",
+        embedUrl: "https://archive.org/embed/bhagavad-gita-as-it-is_202411",
+      },
+      {
+        label: "ISKCON — Bhagavad Gita Yatharoop (Hindi, Prabhupada)",
+        size: "14.2 MB",
+        url: "https://archive.org/download/bhagavad-gita-yatharoop-iskcon/Hindi-Bhagavad-gita-His-Divine-Grace-AC-Bhaktivedanta-Swami-Prabhupada.pdf",
+        embedUrl: "https://archive.org/embed/bhagavad-gita-yatharoop-iskcon",
+      },
+      {
+        label: "ISKCON — Bhagavad Gita Yatharoop (1980 Color Edition, Hindi)",
+        size: "27.9 MB",
+        url: "https://archive.org/download/spiritual-book/Bhagavad-gita_As_It_Is_by_A._C._Bhaktivedanta_Swami_Prabhupada_in_Hindi_Bhagavad-gita_Yatharupa_Yatharup_Yatharoop_1980_ORIGINAL_UNEDITED_COLOR.pdf",
+        embedUrl: "https://archive.org/embed/spiritual-book",
+      },
+      {
+        label: "Srimad Bhagavad Gita (Marathi)",
+        size: "1.1 MB",
+        url: "https://archive.org/download/ODFMARATHIGITA2019.05.19_201905/ODF%20MARATHI%20GITA%202019.05.19.pdf",
+        embedUrl: "https://archive.org/embed/ODFMARATHIGITA2019.05.19_201905",
+      },
     ],
-    note: "Served from Internet Archive's scanned Gita Press Gorakhpur edition. You can also browse Gita Press's official free e-books portal.",
+    note: "Switch between Gita Press (Sanskrit + Hindi + English), ISKCON Bhagavad-gītā As It Is (English & Hindi), and Marathi editions right inside the reader.",
   },
   {
     slug: "valmiki-ramayana",
