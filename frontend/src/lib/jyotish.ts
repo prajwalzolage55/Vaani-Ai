@@ -175,6 +175,7 @@ export function inferNaamRashi(rawName: string): NaamRashiResult | null {
 export interface JanmaPanchangResult {
   input: {
     name: string;
+    gender: string;
     date: string;
     time: string;
     hasExactTime: boolean;

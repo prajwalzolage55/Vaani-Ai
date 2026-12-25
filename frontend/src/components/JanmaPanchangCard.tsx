@@ -16,6 +16,7 @@ function format12Hour(time24: string): string {
 
 export default function JanmaPanchangCard() {
   const [name, setName] = useState("");
+  const [gender, setGender] = useState<"" | "male" | "female" | "other">("");
   const [birthDate, setBirthDate] = useState("2000-01-01");
   const [birthHour12, setBirthHour12] = useState("9");
   const [birthMinute, setBirthMinute] = useState("30");
@@ -48,6 +49,7 @@ export default function JanmaPanchangCard() {
         city: cityId,
       });
       if (name.trim()) params.set("name", name.trim());
+      if (gender) params.set("gender", gender);
 
       const res = await fetch(`/api/janma?${params.toString()}`);
       const json = await res.json();
@@ -112,24 +114,23 @@ export default function JanmaPanchangCard() {
             </div>
 
             <div className="jp-field">
-              <label htmlFor="janma-city" className="jp-field-label">
-                Birth City / Timezone
+              <label htmlFor="janma-gender" className="jp-field-label">
+                Gender <span className="jp-field-optional">(optional)</span>
               </label>
               <select
-                id="janma-city"
-                name="cityId"
+                id="janma-gender"
+                name="gender"
                 className="ui-select"
-                value={cityId}
-                onChange={(e) => setCityId(e.target.value)}
+                value={gender}
+                onChange={(e) => setGender(e.target.value as "" | "male" | "female" | "other")}
               >
-                {PANCHANG_CITIES.map((city) => (
-                  <option key={city.id} value={city.id}>
-                    {city.name} ({city.tzLabel})
-                  </option>
-                ))}
+                <option value="">Select gender</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="other">Other</option>
               </select>
               <span className="jp-field-hint">
-                Choose the nearest city to match your local birth timezone and coordinates.
+                Included in your birth profile summary.
               </span>
             </div>
 
@@ -208,6 +209,28 @@ export default function JanmaPanchangCard() {
                   </button>
                 </div>
               </div>
+            </div>
+
+            <div className="jp-field" style={{ gridColumn: "1 / -1" }}>
+              <label htmlFor="janma-city" className="jp-field-label">
+                Birth City / Timezone
+              </label>
+              <select
+                id="janma-city"
+                name="cityId"
+                className="ui-select"
+                value={cityId}
+                onChange={(e) => setCityId(e.target.value)}
+              >
+                {PANCHANG_CITIES.map((city) => (
+                  <option key={city.id} value={city.id}>
+                    {city.name} ({city.tzLabel})
+                  </option>
+                ))}
+              </select>
+              <span className="jp-field-hint">
+                Choose the nearest city to match your local birth timezone and coordinates.
+              </span>
             </div>
           </div>
 
@@ -318,6 +341,7 @@ export default function JanmaPanchangCard() {
               <div>
                 <div className="jp-hero-meta">
                   {result.input.name ? `${result.input.name} · ` : ""}
+                  {result.input.gender ? `${result.input.gender} · ` : ""}
                   {result.input.date} ·{" "}
                   {result.input.hasExactTime ? format12Hour(result.input.time) : result.input.time} ·{" "}
                   {result.input.cityName} ({result.input.tzLabel})
@@ -560,23 +584,6 @@ export default function JanmaPanchangCard() {
             </section>
           )}
 
-          {/* Honest Kul & Gotra Notice */}
-          <section className="jp-notice-card">
-            <div className="jp-notice-icon" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <circle cx="12" cy="12" r="10" />
-                <path d="M12 16v-4M12 8h.01" />
-              </svg>
-            </div>
-            <div>
-              <div style={{ fontSize: "0.82rem", fontWeight: 700, color: "var(--text-primary)", marginBottom: "0.2rem" }}>
-                About Kul (Kuldevi / Kuldevta) &amp; Gotra
-              </div>
-              <p style={{ fontSize: "0.82rem", color: "var(--text-secondary)", lineHeight: 1.55, margin: 0 }}>
-                {result.kulGotraNote}
-              </p>
-            </div>
-          </section>
         </div>
       )}
     </div>

@@ -58,6 +58,13 @@ export async function GET(req: NextRequest) {
     const unknownTime = searchParams.get("unknownTime") === "true";
     const cityId = (searchParams.get("city") || "mumbai").trim().toLowerCase();
     const rawName = (searchParams.get("name") || "").trim().slice(0, 80);
+    const rawGender = (searchParams.get("gender") || "").trim().toLowerCase();
+    const genderMap: Record<string, string> = {
+      male: "Male",
+      female: "Female",
+      other: "Other",
+    };
+    const gender = genderMap[rawGender] || "";
 
     const dateMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(rawDate);
     if (!dateMatch) {
@@ -173,6 +180,7 @@ export async function GET(req: NextRequest) {
     const result: JanmaPanchangResult = {
       input: {
         name: rawName,
+        gender,
         date: rawDate,
         time: hasExactTime ? rawTime : "12:00 (estimated noon)",
         hasExactTime,
