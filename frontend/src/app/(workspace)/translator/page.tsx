@@ -538,8 +538,32 @@ export default function TranslatorPage() {
       )}
 
       {activeError && (
-        <div role="alert" className="ui-alert ui-alert-error" style={{ marginBottom: "1rem" }}>
-          {activeError}
+        <div
+          role="alert"
+          className="ui-alert ui-alert-error"
+          style={{
+            marginBottom: "1rem",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "0.75rem",
+            flexWrap: "wrap",
+          }}
+        >
+          <span>{activeError}</span>
+          {errorBanner && inputText.trim() && (
+            <button
+              type="button"
+              className="ui-btn ui-btn-secondary ui-btn-sm"
+              disabled={translating}
+              onClick={() => {
+                setErrorBanner(null);
+                void runTranslate();
+              }}
+            >
+              {translating ? "Retrying..." : "Retry"}
+            </button>
+          )}
         </div>
       )}
 
@@ -723,6 +747,28 @@ export default function TranslatorPage() {
                   {result?.transliteration && (
                     <div id="translator-output-iast" style={{ fontSize: "0.88rem", color: "var(--text-secondary)", fontStyle: "italic", marginTop: "0.4rem" }}>
                       {result.transliteration}
+                    </div>
+                  )}
+                  {result?.provider && (
+                    <div
+                      id="translator-provider-badge"
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "0.35rem",
+                        marginTop: "0.6rem",
+                        padding: "0.2rem 0.6rem",
+                        borderRadius: "999px",
+                        fontSize: "0.72rem",
+                        fontWeight: 600,
+                        background: "var(--bg-muted)",
+                        color: "var(--text-secondary)",
+                      }}
+                    >
+                      <span>
+                        {result.provider === provider ? `Via ${result.provider}` : `Via ${result.provider} (fallback)`}
+                      </span>
+                      {result.model && <span style={{ color: "var(--text-muted)" }}>· {result.model}</span>}
                     </div>
                   )}
                 </>
