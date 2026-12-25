@@ -220,6 +220,7 @@ export default function Navbar() {
             <Link href="/alphabet" className="lp-mobile-drawer-link" onClick={() => setMobileOpen(false)}>Sanskrit Alphabet</Link>
             <Link href="/#speech-studio" className="lp-mobile-drawer-link" onClick={() => setMobileOpen(false)}>Speech Studio</Link>
             <Link href="/learn" className="lp-mobile-drawer-link" onClick={() => setMobileOpen(false)}>Study Hub</Link>
+            <Link href="/translator" className="lp-mobile-drawer-link" onClick={() => setMobileOpen(false)}>Translator</Link>
             <Link href="/panchang" className="lp-mobile-drawer-link" onClick={() => setMobileOpen(false)}>Hindu Calendar</Link>
             <Link href="/scriptures" className="lp-mobile-drawer-link" onClick={() => setMobileOpen(false)}>Scriptures</Link>
           </nav>
@@ -232,6 +233,51 @@ export default function Navbar() {
               </>
             ) : (
               <>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "0.65rem",
+                    padding: "0.65rem 0.75rem",
+                    borderRadius: "12px",
+                    background: "var(--v-beige)",
+                    marginBottom: "0.15rem",
+                  }}
+                >
+                  <span
+                    style={{
+                      width: "32px",
+                      height: "32px",
+                      borderRadius: "50%",
+                      background: "var(--v-terracotta)",
+                      color: "#fff",
+                      fontWeight: 700,
+                      fontSize: "0.85rem",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      overflow: "hidden",
+                      flexShrink: 0,
+                    }}
+                  >
+                    {user.photoURL && /^https?:\/\//i.test(user.photoURL) ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={user.photoURL} alt={displayName} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                    ) : (
+                      displayName.charAt(0).toUpperCase()
+                    )}
+                  </span>
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontSize: "0.86rem", fontWeight: 600, color: "var(--v-charcoal)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                      {displayName}
+                    </div>
+                    {user.email && (
+                      <div style={{ fontSize: "0.74rem", color: "var(--v-muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                        {user.email}
+                      </div>
+                    )}
+                  </div>
+                </div>
                 <Link href="/dashboard" className="v-btn v-btn-dark" onClick={() => setMobileOpen(false)}>Open Studio</Link>
                 <button type="button" className="v-btn v-btn-line" onClick={handleLogout}>Sign Out</button>
               </>

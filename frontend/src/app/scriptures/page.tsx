@@ -68,7 +68,7 @@ export default function ScripturesPage() {
             Tree of Hindu Scriptures
           </h1>
           <p className="ui-subtitle" style={{ fontSize: "0.9rem", maxWidth: "600px" }}>
-            Click any box below to see what each scripture teaches and where a beginner should start.
+            Select any box below to see what each scripture teaches and where a beginner should start.
           </p>
         </div>
 

@@ -262,6 +262,26 @@ body {
   border-radius: var(--radius-pill);
 }
 
+@media (max-width: 640px) {
+  .ui-segmented {
+    display: flex;
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .ui-segmented::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ui-segmented .ui-seg-btn {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+}
+
 .ui-seg-btn {
   border: none;
   background: transparent;
@@ -1448,7 +1468,13 @@ body {
 .art-media-wrap img {
   width: 100%;
   height: 100%;
+  object-fit: contain;
+  padding: 1rem;
+}
+
+.art-media-wrap.cover-mode img {
   object-fit: cover;
+  padding: 0;
 }
 
 .art-badge-tag {
@@ -2062,14 +2088,37 @@ body {
 }
 
 @media (max-width: 640px) {
-  .pc-day {
-    min-height: 62px;
-    padding: 0.35rem;
-    border-radius: 10px;
+  .pc-days-grid {
+    gap: 0.25rem;
   }
 
-  .pc-day-tithi {
-    font-size: 0.64rem;
+  .pc-day {
+    min-height: 48px;
+    padding: 0.35rem 0.2rem;
+    border-radius: 10px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.22rem;
+  }
+
+  .pc-day-top {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.22rem;
+  }
+
+  .pc-day-num {
+    font-size: 0.84rem;
+  }
+
+  .pc-moon-dot {
+    width: 6px;
+    height: 6px;
+  }
+
+  .pc-day-tithi,
+  .pc-day-fest-tag {
+    display: none;
   }
 }
 

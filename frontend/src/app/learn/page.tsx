@@ -7,7 +7,7 @@ type NoteTab = "roadmap" | "sandhi" | "vibhakti" | "dhatu" | "pitfalls" | "shiva
 
 const GALLERY_CARDS = [
   {
-    badge: "Pinterest Aesthetic",
+    badge: "Modern Typography",
     goldBadge: true,
     cover: false,
     img: "/images/sanskrit_minimal_badge.jpg",

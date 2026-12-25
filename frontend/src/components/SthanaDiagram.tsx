@@ -71,11 +71,11 @@ export interface SthanaDiagramProps {
 }
 
 const MARKER_NODES = [
-  { key: "kanthya", cx: 195, cy: 255, rDot: 7, rPulse: 14, label: "१. कण्ठ्य", lx: -10, ly: 24, anchor: "end" as const },
-  { key: "talavya", cx: 260, cy: 155, rDot: 7, rPulse: 14, label: "२. तालव्य", lx: 0, ly: -12, anchor: "middle" as const },
-  { key: "murdhanya", cx: 320, cy: 145, rDot: 7, rPulse: 14, label: "३. मूर्धन्य", lx: 5, ly: -12, anchor: "middle" as const },
-  { key: "dantya", cx: 378, cy: 190, rDot: 7, rPulse: 14, label: "४. दन्त्य", lx: 20, ly: 14, anchor: "start" as const },
-  { key: "oshthya", cx: 425, cy: 215, rDot: 7, rPulse: 14, label: "५. ओष्ठ्य", lx: 18, ly: 5, anchor: "start" as const },
+  { key: "kanthya", cx: 195, cy: 255, rDot: 7, rPulse: 14, label: "१. कण्ठ्य", lx: -14, ly: 6, anchor: "end" as const },
+  { key: "talavya", cx: 260, cy: 155, rDot: 7, rPulse: 14, label: "२. तालव्य", lx: -12, ly: -14, anchor: "end" as const },
+  { key: "murdhanya", cx: 320, cy: 145, rDot: 7, rPulse: 14, label: "३. मूर्धन्य", lx: 8, ly: -16, anchor: "start" as const },
+  { key: "dantya", cx: 378, cy: 190, rDot: 7, rPulse: 14, label: "४. दन्त्य", lx: 12, ly: -12, anchor: "start" as const },
+  { key: "oshthya", cx: 425, cy: 215, rDot: 7, rPulse: 14, label: "५. ओष्ठ्य", lx: 16, ly: 5, anchor: "start" as const },
   { key: "nasikya", cx: 335, cy: 118, rDot: 5.5, rPulse: 11 },
   { key: "dantoshthya", cx: 400, cy: 222, rDot: 5.5, rPulse: 11 },
 ];
@@ -154,7 +154,16 @@ export default function SthanaDiagram({
             stroke="#CBD5E1"
             strokeWidth="1.5"
           />
-          <text x="325" y="110" fontFamily="'Eczar', serif" fontSize="11" fontWeight="700" fill="#64748B" textAnchor="middle">
+          <text
+            x="352"
+            y="108"
+            fontFamily="'Eczar', serif"
+            fontSize="11"
+            fontWeight="700"
+            fill="#64748B"
+            textAnchor="middle"
+            style={{ paintOrder: "stroke", stroke: "#F1F5F9", strokeWidth: 3.5 }}
+          >
             नासिक्य
           </text>
 
@@ -188,7 +197,16 @@ export default function SthanaDiagram({
             strokeDasharray="4,4"
             opacity="0.6"
           />
-          <text x="145" y="315" fontFamily="'Plus Jakarta Sans', sans-serif" fontSize="11" fontWeight="700" fill="#E65100">
+          <text
+            x="140"
+            y="346"
+            fontFamily="'Plus Jakarta Sans', sans-serif"
+            fontSize="11"
+            fontWeight="700"
+            fill="#C2410C"
+            textAnchor="end"
+            style={{ paintOrder: "stroke", stroke: "#FFFFFF", strokeWidth: 4 }}
+          >
             स्वरतन्त्री (Glottis)
           </text>
 
@@ -229,10 +247,11 @@ export default function SthanaDiagram({
                     x={node.lx}
                     y={node.ly}
                     fontFamily="'Eczar', serif"
-                    fontSize="13"
+                    fontSize="12.5"
                     fontWeight="700"
                     fill="#0F172A"
                     textAnchor={node.anchor}
+                    style={{ paintOrder: "stroke", stroke: "#FFFFFF", strokeWidth: 4, strokeLinejoin: "round" }}
                   >
                     {node.label}
                   </text>
@@ -241,7 +260,7 @@ export default function SthanaDiagram({
             );
           })}
 
-          {/* Comparison Shift Arrow */}
+          {/* Comparison Shift Arrow & Non-Overlapping Top Callout Pill */}
           {startCoord && endCoord && (
             <g>
               <path
@@ -252,16 +271,26 @@ export default function SthanaDiagram({
                 strokeDasharray="6,4"
                 markerEnd={`url(#${arrowHeadId})`}
               />
+              <rect
+                x="130"
+                y="10"
+                width="240"
+                height="26"
+                rx="13"
+                fill="#ECFDF5"
+                stroke="#A7F3D0"
+                strokeWidth="1.5"
+              />
               <text
-                x={(startCoord.x + endCoord.x) / 2}
-                y={Math.min(startCoord.y, endCoord.y) - 30}
-                fill="#059669"
+                x="250"
+                y="27"
+                fill="#047857"
                 fontFamily="'Plus Jakarta Sans', sans-serif"
-                fontSize="11"
-                fontWeight="800"
+                fontSize="11.5"
+                fontWeight="700"
                 textAnchor="middle"
               >
-                स्थानान्तरणम् (Shift Tongue Here)
+                स्थानान्तरणम् · Shift Tongue Here
               </text>
             </g>
           )}

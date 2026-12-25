@@ -175,6 +175,8 @@ export default function ScriptureReaderPanel({ scripture }: { scripture: Scriptu
             {showSearch && (
               <input
                 type="search"
+                id="scripture-volume-search"
+                name="volume-search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search volumes..."

@@ -130,20 +130,22 @@ export default function VarnamalaExplorer() {
         </div>
 
         {activeTab !== "shiva" && (
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.45rem", alignItems: "center" }}>
-            <span style={{ fontSize: "0.78rem", fontWeight: 600, color: "var(--text-muted)", marginRight: "0.25rem" }}>
-              Articulation Site:
+          <div style={{ display: "flex", flexDirection: "column", gap: "0.45rem" }}>
+            <span style={{ fontSize: "0.76rem", fontWeight: 600, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.04em" }}>
+              Articulation Site
             </span>
-            {STHANA_FILTERS.map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                className={`ui-btn ui-btn-sm ${activeSthana === f.id ? "ui-btn-dark" : "ui-btn-secondary"}`}
-                onClick={() => setActiveSthana(f.id)}
-              >
-                {f.label}
-              </button>
-            ))}
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.45rem", alignItems: "center" }}>
+              {STHANA_FILTERS.map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  className={`ui-btn ui-btn-sm ${activeSthana === f.id ? "ui-btn-dark" : "ui-btn-secondary"}`}
+                  onClick={() => setActiveSthana(f.id)}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
           </div>
         )}
       </div>

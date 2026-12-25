@@ -108,7 +108,7 @@ function LoginFormInner() {
           <h1 className="ui-title" style={{ fontSize: "1.45rem", marginBottom: "0.25rem" }}>
             {mode === "signin" ? "Sign in to VaaniAI" : "Create your account"}
           </h1>
-          <p style={{ fontSize: "0.86rem", color: "var(--text-muted)" }}>
+          <p style={{ fontSize: "0.86rem", color: "var(--text-muted)", textWrap: "balance" }}>
             Practice Sanskrit pronunciation &amp; track your growth
           </p>
         </div>
