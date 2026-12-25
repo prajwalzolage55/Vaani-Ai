@@ -3,12 +3,18 @@ Automated tests for Firebase Bearer Authentication, Authorization, User Isolatio
 and Personal Growth Profiles in the VaaniAI FastAPI backend.
 """
 
+import importlib
+from datetime import datetime, timezone
+
 import pytest
 from fastapi.testclient import TestClient
 
 import main as vaani_main
 from services import auth_service
 from services.rate_limiter import limiter
+
+db_service_mod = importlib.import_module("services.db_service")
+db_service = vaani_main.db_service
 
 
 FAKE_TOKENS = {
@@ -148,6 +154,45 @@ def test_profile_update_and_growth_tracking(client):
     assert upd_data["growth"]["today_attempts"] == 2
     assert upd_data["growth"]["streak_days"] >= 1
     assert upd_data["growth"]["best_score"] >= upd_data["growth"]["average_score"]
+
+
+def test_timezone_preference_controls_streak_and_today_goal(client, monkeypatch):
+    # 20:30 UTC = 02:00 IST the next day: same UTC evening spans two IST dates.
+    class FrozenDatetime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            fixed = datetime(2026, 3, 5, 20, 30, tzinfo=timezone.utc)
+            return fixed.astimezone(tz) if tz else fixed
+
+    monkeypatch.setattr(db_service_mod, "datetime", FrozenDatetime)
+
+    client.post("/api/profile", headers=auth_headers("token_alice"), json={"timezone": "Asia/Kolkata"})
+    db_service._attempts = [
+        {"user_id": "uid_alice_123", "score": 80, "created_at": "2026-03-05T18:00:00Z"},
+        {"user_id": "uid_alice_123", "score": 85, "created_at": "2026-03-05T19:30:00Z"},
+        {"user_id": "uid_alice_123", "score": 90, "created_at": "2026-03-05T20:00:00Z"},
+    ]
+
+    ist = client.get("/api/profile", headers=auth_headers("token_alice")).json()
+    assert ist["profile"]["timezone"] == "Asia/Kolkata"
+    assert ist["growth"]["today_attempts"] == 2
+    assert ist["growth"]["streak_days"] == 2
+
+    offset = client.put(
+        "/api/profile",
+        headers=auth_headers("token_alice"),
+        json={"timezone": "+00:00"},
+    ).json()
+    assert offset["profile"]["timezone"] == "+00:00"
+    assert offset["growth"]["today_attempts"] == 3
+    assert offset["growth"]["streak_days"] == 1
+
+    bad = client.put(
+        "/api/profile",
+        headers=auth_headers("token_alice"),
+        json={"timezone": "Not/A_Real_Zone; DROP TABLE users"},
+    ).json()
+    assert bad["profile"]["timezone"] == "+00:00"
 
 
 def test_real_auth_service_validation_without_mock(monkeypatch):

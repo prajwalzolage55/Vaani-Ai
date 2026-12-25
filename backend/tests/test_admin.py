@@ -481,11 +481,14 @@ def test_admin_content_and_settings_endpoints(admin_env):
     assert db.get_sound("क")["anatomical_tip"] == "Back of tongue"
 
     settings = _call(client, "GET", "/api/admin/settings")
-    assert settings.json()["settings"]["maintenance_mode"] is False
-    assert settings.json()["settings"]["registrations_open"] is True
+    assert settings.json()["settings"]["maintenance_mode"] == {"enabled": False}
+    assert settings.json()["settings"]["registrations_open"] == {"enabled": True}
     put = _call(client, "PUT", "/api/admin/settings/maintenance_mode", {"value": {"enabled": True}})
     assert put.status_code == 200
     assert _call(client, "GET", "/api/admin/settings").json()["settings"]["maintenance_mode"] == {"enabled": True}
+    bool_put = _call(client, "PUT", "/api/admin/settings/maintenance_mode", {"value": False})
+    assert bool_put.status_code == 200
+    assert bool_put.json()["setting"]["value"] == {"enabled": False}
 
     assert len(fake.tables["translation_cache"]) == 1
     cleared = _call(client, "POST", "/api/admin/cache/clear", {"confirm": True})

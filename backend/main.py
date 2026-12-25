@@ -166,6 +166,7 @@ class ProfileUpdateRequest(BaseModel):
     level: str | None = None
     daily_goal: Any = None
     bio: str | None = None
+    timezone: str | None = Field(default=None, max_length=64)
 
 
 class FreeIdentifyRequest(BaseModel):
@@ -280,7 +281,7 @@ async def get_profile(current_user: dict = Depends(get_current_user)):
     """Return authenticated user's profile and personal growth summary."""
     uid = current_user["uid"]
     profile = await run_in_threadpool(_get_or_create_profile, current_user)
-    growth = await run_in_threadpool(db_service.get_user_growth_summary, uid)
+    growth = await run_in_threadpool(db_service.get_user_growth_summary, uid, profile.get("timezone"))
     return {"success": True, "profile": profile, "growth": growth}
 
 
@@ -294,7 +295,7 @@ async def update_profile(
     await run_in_threadpool(_get_or_create_profile, current_user)
     updates = payload.model_dump(exclude_none=True)
     profile = await run_in_threadpool(db_service.update_user_profile, uid, updates)
-    growth = await run_in_threadpool(db_service.get_user_growth_summary, uid)
+    growth = await run_in_threadpool(db_service.get_user_growth_summary, uid, profile.get("timezone"))
     return {"success": True, "profile": profile, "growth": growth}
 
 

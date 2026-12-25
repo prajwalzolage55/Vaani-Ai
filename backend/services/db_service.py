@@ -14,12 +14,48 @@ from collections import OrderedDict
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import requests
 
 from config import Config
 
 logger = logging.getLogger("vaaniai.db")
+
+DEFAULT_TIMEZONE = "Asia/Kolkata"
+_OFFSET_RE = re.compile(r"^([+-])(\d{2}):?(\d{2})$")
+
+
+def normalize_timezone(value: Any) -> str | None:
+    """Accept an IANA timezone or a UTC offset (±HH:MM) and return a canonical string."""
+    if not isinstance(value, str):
+        return None
+    name = value.strip()
+    if not name or len(name) > 64:
+        return None
+    offset = _OFFSET_RE.fullmatch(name)
+    if offset:
+        sign, hh, mm = offset.group(1), int(offset.group(2)), int(offset.group(3))
+        if hh <= 23 and mm <= 59:
+            return f"{sign}{hh:02d}:{mm:02d}"
+        return None
+    try:
+        return str(ZoneInfo(name))
+    except Exception:
+        return None
+
+
+def resolve_timezone(value: Any):
+    """Return a tzinfo for a stored timezone preference, defaulting to Asia/Kolkata."""
+    name = normalize_timezone(value) or DEFAULT_TIMEZONE
+    offset = _OFFSET_RE.fullmatch(name)
+    if offset:
+        sign = 1 if offset.group(1) == "+" else -1
+        return timezone(sign * timedelta(hours=int(offset.group(2)), minutes=int(offset.group(3))))
+    try:
+        return ZoneInfo(name)
+    except Exception:
+        return timezone(timedelta(hours=5, minutes=30))
 
 
 class SupabaseClient:
@@ -458,11 +494,12 @@ class DatabaseService:
     # -----------------------------------------------------------------
     @staticmethod
     def _with_role_defaults(profile):
-        """Expose read-only role/suspension flags on profile responses."""
+        """Expose read-only role/suspension flags and timezone default on profile responses."""
         if profile is None:
             return None
         profile.setdefault("role", "user")
         profile.setdefault("is_suspended", False)
+        profile.setdefault("timezone", DEFAULT_TIMEZONE)
         return profile
 
     def upsert_user_profile(self, uid, email="", display_name="", photo_url="", auth_provider="password"):
@@ -568,6 +605,10 @@ class DatabaseService:
                 pass
         if "bio" in updates:
             allowed["bio"] = str(updates.get("bio") or "").strip()[:280]
+        if "timezone" in updates:
+            tz = normalize_timezone(updates.get("timezone"))
+            if tz:
+                allowed["timezone"] = tz
 
         if allowed:
             allowed["updated_at"] = self._iso_now()
@@ -586,8 +627,8 @@ class DatabaseService:
 
         return self._with_role_defaults(profile)
 
-    def get_user_growth_summary(self, uid):
-        """Compute personal growth metrics from a user's historical attempts."""
+    def get_user_growth_summary(self, uid, tz_name=None):
+        """Compute personal growth metrics using the learner's local calendar day."""
         progress = self.get_user_progress(uid)
         attempts = progress.get("attempts", [])
         weak_sounds = progress.get("weak_sounds", {})
@@ -620,15 +661,22 @@ class DatabaseService:
         else:
             improvement_delta = 0
 
-        today = datetime.now(timezone.utc).date()
+        if tz_name is None:
+            profile = self.get_user_profile(uid) or {}
+            tz_name = profile.get("timezone")
+        local_tz = resolve_timezone(tz_name)
+        today = datetime.now(local_tz).date()
         active_dates = set()
         today_attempts = 0
         for a in attempts:
             ts = a.get("created_at", "")
             try:
-                dt = datetime.fromisoformat(ts.replace("Z", "+00:00")).date()
-                active_dates.add(dt)
-                if dt == today:
+                dt = datetime.fromisoformat(ts.replace("Z", "+00:00"))
+                if dt.tzinfo is None:
+                    dt = dt.replace(tzinfo=timezone.utc)
+                local_day = dt.astimezone(local_tz).date()
+                active_dates.add(local_day)
+                if local_day == today:
                     today_attempts += 1
             except Exception:
                 pass

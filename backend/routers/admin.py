@@ -10,7 +10,7 @@ from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from fastapi.concurrency import run_in_threadpool
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from config import Config
 from services.auth_service import require_admin
@@ -26,9 +26,10 @@ router = APIRouter(prefix="/api/admin", dependencies=[Depends(require_admin)])
 _READ_LIMIT = (60, 60)
 _WRITE_LIMIT = (20, 60)
 
-_DEFAULT_SETTINGS = {
-    "maintenance_mode": False,
-    "registrations_open": True,
+# Settings always use an object shape so GET defaults and PUT payloads agree.
+_DEFAULT_SETTINGS: dict[str, dict[str, Any]] = {
+    "maintenance_mode": {"enabled": False},
+    "registrations_open": {"enabled": True},
 }
 
 
@@ -94,7 +95,20 @@ class ConfirmRequest(BaseModel):
 
 class SettingUpdateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    value: dict[str, Any] = Field(default_factory=dict, max_length=20)
+    # Accept a bare boolean for convenience, but always persist/return the object shape.
+    value: bool | dict[str, Any] = Field(default_factory=dict)
+
+    @field_validator("value")
+    @classmethod
+    def _limit_value_keys(cls, v: bool | dict[str, Any]) -> bool | dict[str, Any]:
+        if isinstance(v, dict) and len(v) > 20:
+            raise ValueError("Setting value must have at most 20 keys")
+        return v
+
+    def normalized_value(self) -> dict[str, Any]:
+        if isinstance(self.value, bool):
+            return {"enabled": self.value}
+        return self.value
 
 
 class PracticeItemRequest(BaseModel):
@@ -454,15 +468,16 @@ async def admin_set_setting(key: str, payload: SettingUpdateRequest, request: Re
     before = dict(_DEFAULT_SETTINGS)
     before.update(await run_in_threadpool(db_service.admin_get_settings))
     previous = before.get(clean_key)
+    value = payload.normalized_value()
     saved = await run_in_threadpool(
         db_service.admin_set_setting,
         clean_key,
-        payload.value,
+        value,
         getattr(request.state, "current_uid", ""),
     )
     await _audit(
         request, "settings.update", "app_settings", clean_key,
-        {"before": previous, "after": payload.value},
+        {"before": previous, "after": value},
     )
     return {"success": True, "setting": saved}
 

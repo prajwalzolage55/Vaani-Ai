@@ -7,6 +7,30 @@ import { useAuth } from "@/context/AuthContext";
 import { VaaniApi } from "@/lib/api";
 import type { GrowthSummary, UserProfile } from "@/types/vaani";
 
+const COMMON_TIMEZONES = [
+  "Asia/Kolkata",
+  "UTC",
+  "Asia/Singapore",
+  "Asia/Tokyo",
+  "Europe/London",
+  "America/New_York",
+  "America/Los_Angeles",
+  "Australia/Sydney",
+];
+
+function browserTimezone(): string {
+  try {
+    const iana = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (iana && iana.includes("/")) return iana;
+  } catch {
+    // fall through to offset
+  }
+  const mins = -new Date().getTimezoneOffset();
+  const sign = mins >= 0 ? "+" : "-";
+  const abs = Math.abs(mins);
+  return `${sign}${String(Math.floor(abs / 60)).padStart(2, "0")}:${String(abs % 60).padStart(2, "0")}`;
+}
+
 export default function ProfilePage() {
   const router = useRouter();
   const { getIdToken, logout } = useAuth();
@@ -18,9 +42,16 @@ export default function ProfilePage() {
   const [dailyGoal, setDailyGoal] = useState(5);
   const [language, setLanguage] = useState("sanskrit");
   const [level, setLevel] = useState("beginner");
+  const [timezone, setTimezone] = useState("Asia/Kolkata");
   const [bio, setBio] = useState("");
+  const [detectedTz, setDetectedTz] = useState("");
   const [saving, setSaving] = useState(false);
   const [alert, setAlert] = useState<{ msg: string; ok: boolean } | null>(null);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDetectedTz(browserTimezone()), 0);
+    return () => clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -37,6 +68,7 @@ export default function ProfilePage() {
         setDailyGoal(prof.daily_goal || 5);
         setLanguage(prof.preferred_language || "sanskrit");
         setLevel(prof.level || "beginner");
+        setTimezone(prof.timezone || "Asia/Kolkata");
         setBio(prof.bio || "");
       } catch (err) {
         if (!active) return;
@@ -61,6 +93,7 @@ export default function ProfilePage() {
         daily_goal: Number(dailyGoal) || 5,
         preferred_language: language,
         level,
+        timezone,
         bio: bio.trim(),
       };
       const res = await VaaniApi.updateProfile(token, payload);
@@ -107,6 +140,7 @@ export default function ProfilePage() {
   const delta = growth?.improvement_delta || 0;
   const trendLabel = total < 2 ? (total === 1 ? "Baseline set" : "--") : `${delta > 0 ? "+" : ""}${delta}%`;
   const days = growth?.streak_days || 0;
+  const tzOptions = Array.from(new Set([...COMMON_TIMEZONES, detectedTz, timezone].filter(Boolean)));
 
   return (
     <>
@@ -244,6 +278,17 @@ export default function ProfilePage() {
               <select id="inp-level" className="ui-select" value={level} onChange={(e) => setLevel(e.target.value)}>
                 <option value="beginner">Beginner</option>
                 <option value="intermediate">Intermediate</option>
+              </select>
+            </div>
+
+            <div>
+              <label htmlFor="inp-timezone" className="ui-label">Local Timezone (Streak &amp; Daily Goal)</label>
+              <select id="inp-timezone" className="ui-select" value={timezone} onChange={(e) => setTimezone(e.target.value)}>
+                {tzOptions.map((tz) => (
+                  <option key={tz} value={tz}>
+                    {tz === detectedTz && tz !== "Asia/Kolkata" ? `${tz} (detected)` : tz}
+                  </option>
+                ))}
               </select>
             </div>
           </div>

@@ -117,6 +117,7 @@ export interface UserProfile {
   level?: string;
   daily_goal?: number;
   bio?: string;
+  timezone?: string;
   created_at?: string;
   role?: "user" | "admin";
   is_suspended?: boolean;

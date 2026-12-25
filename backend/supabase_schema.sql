@@ -10,6 +10,7 @@ create table if not exists users (
   level text not null default 'beginner',
   daily_goal integer not null default 5,
   bio text not null default '',
+  timezone text not null default 'Asia/Kolkata',
   created_at timestamptz not null default now(),
   last_login_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -120,7 +121,8 @@ grant execute on function increment_rate_limit(text, timestamptz) to service_rol
 -- 1. Role & suspension columns on users (DB role is the single source of truth)
 alter table users
   add column if not exists role text not null default 'user',
-  add column if not exists is_suspended boolean not null default false;
+  add column if not exists is_suspended boolean not null default false,
+  add column if not exists timezone text not null default 'Asia/Kolkata';
 
 do $$
 begin
