@@ -43,10 +43,30 @@ const notoDevaSans = Noto_Sans_Devanagari({
   variable: "--font-noto-deva",
 });
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://vaani-ai-blue.vercel.app";
+
 export const metadata: Metadata = {
-  title: "VaaniAI — A Complete Digital Ecosystem for Learning Sanskrit",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "VaaniAI — A Complete Digital Ecosystem for Learning Sanskrit",
+    template: "%s | VaaniAI",
+  },
   description:
     "Discover Sanskrit pronunciation, explore its alphabet, understand phonetics with visual vocal tract guidance, translate across four languages, view the daily Hindu calendar, and explore ancient scriptures — completely free.",
+  openGraph: {
+    type: "website",
+    siteName: "VaaniAI",
+    title: "VaaniAI — Discover Sanskrit. Understand Every Sound.",
+    description:
+      "Learn Sanskrit pronunciation, phonetics, alphabet, translation, daily Hindu calendar, and scriptures — completely free.",
+    url: SITE_URL,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "VaaniAI — Discover Sanskrit. Understand Every Sound.",
+    description:
+      "Learn Sanskrit pronunciation, phonetics, alphabet, translation, daily Hindu calendar, and scriptures — completely free.",
+  },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

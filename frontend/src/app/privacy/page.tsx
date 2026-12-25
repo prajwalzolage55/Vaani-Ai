@@ -1,5 +1,11 @@
 import React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Privacy Policy",
+  description: "How VaaniAI protects learner accounts, audio processing, and practice data.",
+};
 
 export default function PrivacyPage() {
   return (
@@ -23,6 +29,16 @@ export default function PrivacyPage() {
           <section>
             <h2 className="v-h3" style={{ fontSize: "1.25rem", marginBottom: "0.45rem" }}>Practice &amp; Translation History</h2>
             <p className="v-body">Authenticated learners can review or delete their saved pronunciation attempts and translation history at any time inside the workspace.</p>
+          </section>
+          <section>
+            <h2 className="v-h3" style={{ fontSize: "1.25rem", marginBottom: "0.45rem" }}>Contact &amp; Account Requests</h2>
+            <p className="v-body">
+              For privacy questions, feedback, or data removal requests, email us at{" "}
+              <a href="mailto:prajwalzolage55@gmail.com" style={{ color: "var(--v-terracotta)", fontWeight: 600 }}>
+                prajwalzolage55@gmail.com
+              </a>
+              .
+            </p>
           </section>
         </div>
 

@@ -1,5 +1,11 @@
 import React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Terms of Service",
+  description: "Terms of use for VaaniAI's free Sanskrit learning studio.",
+};
 
 export default function TermsPage() {
   return (
@@ -19,6 +25,16 @@ export default function TermsPage() {
           <section>
             <h2 className="v-h3" style={{ fontSize: "1.25rem", marginBottom: "0.45rem" }}>Fair Usage</h2>
             <p className="v-body">To keep VaaniAI free and responsive for all learners, automated scraping and excessive API requests to speech or translation endpoints are rate-limited.</p>
+          </section>
+          <section>
+            <h2 className="v-h3" style={{ fontSize: "1.25rem", marginBottom: "0.45rem" }}>Support &amp; Feedback</h2>
+            <p className="v-body">
+              Questions or suggestions? Reach out at{" "}
+              <a href="mailto:prajwalzolage55@gmail.com" style={{ color: "var(--v-terracotta)", fontWeight: 600 }}>
+                prajwalzolage55@gmail.com
+              </a>
+              .
+            </p>
           </section>
         </div>
 
