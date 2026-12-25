@@ -36,6 +36,49 @@ logger = logging.getLogger("vaaniai.api")
 
 os.makedirs(Config.UPLOAD_FOLDER, exist_ok=True)
 
+_UPLOAD_CHUNK_SIZE = 1024 * 1024  # 1 MB streaming chunks
+_MULTIPART_OVERHEAD = 64 * 1024   # multipart boundaries + form fields
+
+
+class UploadTooLargeError(Exception):
+    """An uploaded file exceeded Config.MAX_CONTENT_LENGTH during streaming."""
+
+
+async def _save_audio_upload(audio: UploadFile, unique_name: str) -> Path:
+    """Stream an upload directly to disk, aborting as soon as the size cap is exceeded.
+
+    Never buffers the full upload in RAM; partial files are removed on failure.
+    """
+    temp_path = Path(Config.UPLOAD_FOLDER) / unique_name
+    total = 0
+    try:
+        with open(temp_path, "wb") as out:
+            while True:
+                chunk = await audio.read(_UPLOAD_CHUNK_SIZE)
+                if not chunk:
+                    break
+                total += len(chunk)
+                if total > Config.MAX_CONTENT_LENGTH:
+                    raise UploadTooLargeError()
+                await run_in_threadpool(out.write, chunk)
+        return temp_path
+    except Exception:
+        _cleanup_audio_files(temp_path)
+        raise
+    finally:
+        await audio.close()
+
+
+def _reject_oversized_content_length(request: Request):
+    """Fast-reject oversized requests before multipart parsing buffers the body."""
+    raw_len = request.headers.get("content-length")
+    if raw_len and raw_len.isdigit():
+        if int(raw_len) > Config.MAX_CONTENT_LENGTH + _MULTIPART_OVERHEAD:
+            raise HTTPException(
+                status_code=413,
+                detail={"success": False, "error": "Audio file exceeds maximum size limit (16 MB)."},
+            )
+
 
 def _safe_filename(filename: str) -> str:
     """Sanitize uploaded filenames without external dependencies."""
@@ -145,6 +188,14 @@ async def add_security_headers(request: Request, call_next):
 async def http_exception_handler(_request: Request, exc: HTTPException):
     content = exc.detail if isinstance(exc.detail, dict) else {"success": False, "error": str(exc.detail)}
     return JSONResponse(status_code=exc.status_code, content=content, headers=exc.headers)
+
+
+@app.exception_handler(UploadTooLargeError)
+async def upload_too_large_handler(_request: Request, _exc: UploadTooLargeError):
+    return JSONResponse(
+        status_code=413,
+        content={"success": False, "error": "Audio file exceeds maximum size limit (16 MB)."},
+    )
 
 
 @app.exception_handler(Exception)
@@ -303,7 +354,7 @@ async def update_profile(
 # Practice Mode Pronunciation Analysis
 # -------------------------------------------------------------
 
-@app.post("/api/analyze")
+@app.post("/api/analyze", dependencies=[Depends(_reject_oversized_content_length)])
 async def analyze_pronunciation(
     item_id: str | None = Form(default=None),
     force_demo: str = Form(default="false"),
@@ -332,15 +383,8 @@ async def analyze_pronunciation(
                     "error": f"Unsupported audio format. Allowed formats: {', '.join(sorted(Config.ALLOWED_AUDIO_EXTENSIONS))}",
                 },
             )
-        raw_bytes = await audio.read()
-        if len(raw_bytes) > Config.MAX_CONTENT_LENGTH:
-            return JSONResponse(
-                status_code=413,
-                content={"success": False, "error": "Audio file exceeds maximum size limit (16 MB)."},
-            )
         unique_name = f"{uuid.uuid4().hex}_{safe_name}"
-        temp_path = Path(Config.UPLOAD_FOLDER) / unique_name
-        temp_path.write_bytes(raw_bytes)
+        temp_path = await _save_audio_upload(audio, unique_name)
         logger.info(f"Saved uploaded audio to: {temp_path}")
 
     try:
@@ -494,7 +538,7 @@ async def delete_attempt_record(
 # Free Mode API Endpoints (3-Pass Pipeline)
 # -------------------------------------------------------------
 
-@app.post("/api/free/transcribe")
+@app.post("/api/free/transcribe", dependencies=[Depends(_reject_oversized_content_length)])
 async def free_transcribe(
     force_demo: str = Form(default="false"),
     audio: UploadFile | None = File(default=None),
@@ -527,16 +571,8 @@ async def free_transcribe(
             },
         )
 
-    raw_bytes = await audio.read()
-    if len(raw_bytes) > Config.MAX_CONTENT_LENGTH:
-        return JSONResponse(
-            status_code=413,
-            content={"success": False, "error": "Audio file exceeds maximum size limit (16 MB)."},
-        )
-
     unique_name = f"free_{_uid_tag(current_user['uid'])}_{uuid.uuid4().hex}_{safe_name}"
-    temp_path = Path(Config.UPLOAD_FOLDER) / unique_name
-    temp_path.write_bytes(raw_bytes)
+    temp_path = await _save_audio_upload(audio, unique_name)
     logger.info(f"Free Mode: saved audio to {temp_path}")
 
     try:
@@ -700,7 +736,7 @@ async def translate_to_sanskrit(
         )
 
 
-@app.post("/api/translate/stt")
+@app.post("/api/translate/stt", dependencies=[Depends(_reject_oversized_content_length)])
 async def translate_speech_to_text(
     source_language: str = Form(default="auto"),
     force_demo: str = Form(default="false"),
@@ -722,15 +758,8 @@ async def translate_speech_to_text(
                     "error": f"Unsupported audio format. Allowed formats: {', '.join(sorted(Config.ALLOWED_AUDIO_EXTENSIONS))}",
                 },
             )
-        raw_bytes = await audio.read()
-        if len(raw_bytes) > Config.MAX_CONTENT_LENGTH:
-            return JSONResponse(
-                status_code=413,
-                content={"success": False, "error": "Audio file exceeds maximum size limit (16 MB)."},
-            )
         unique_name = f"stt_{_uid_tag(current_user['uid'])}_{uuid.uuid4().hex}_{safe_name}"
-        temp_path = Path(Config.UPLOAD_FOLDER) / unique_name
-        temp_path.write_bytes(raw_bytes)
+        temp_path = await _save_audio_upload(audio, unique_name)
 
     try:
         result = await run_in_threadpool(
